@@ -1,0 +1,64 @@
+{
+  "formats": [
+    {
+      "id": "countdown-trap",
+      "label": "Exam trap countdown",
+      "template": "generated/countdown-trap",
+      "origin": "generated",
+      "status": "trial",
+      "designElements": [
+        "kinetic-type",
+        "countdown",
+        "typewriter",
+        "big-number"
+      ],
+      "parent": null,
+      "idea": "3-2-1 of exam traps each with a one-line fix",
+      "createdAt": "2026-12-18T11:12:02.082Z",
+      "history": [
+        {
+          "at": "2026-12-18T11:12:06.413Z",
+          "from": "candidate",
+          "to": "trial",
+          "reason": "passed automated QA"
+        },
+        {
+          "at": "2026-12-18T11:12:42.999Z",
+          "from": "trial",
+          "to": "trial",
+          "reason": "passed automated QA"
+        },
+        {
+          "at": "2026-12-18T11:14:14.635Z",
+          "from": "trial",
+          "to": "trial",
+          "reason": "passed automated QA"
+        }
+      ],
+      "qa": {
+        "ok": true,
+        "at": "2026-12-18T11:14:14.630Z",
+        "stats": [
+          {
+            "durationSec": 15,
+            "distinctFrames": 8,
+            "medianFrameMs": 51,
+            "estRenderSec": 23
+          },
+          {
+            "durationSec": 30,
+            "distinctFrames": 9,
+            "medianFrameMs": 52,
+            "estRenderSec": 47
+          },
+          {
+            "durationSec": 45,
+            "distinctFrames": 9,
+            "medianFrameMs": 49,
+            "estRenderSec": 66
+          }
+        ]
+      }
+    }
+  ]
+}

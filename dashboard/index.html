@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reels control room</title>
+<meta name="claude:search" content="Control room dashboard for an autonomous Instagram Reels system run by a tutoring business. Shows today's four posts, every AI agent's status, the content queue, Reel performance, what the system has learned, and the Chief of Content's reports. Runs on sample data here and on live data when opened from its own server.">
+<style>
+:root{
+  /* layout: fixed left rail, one scrolling main column, summary strip first, detail below */
+  --bg:#F6F4EF;--panel:#FFFFFF;--ink:#14213D;--ink2:#566074;--line:#E3DFD6;
+  --brand:#0C2A5E;--accent:#FF7A3D;--blue:#2F55D4;
+  --good:#1E8E5A;--goodbg:#E3F4EA;--warn:#B7791F;--warnbg:#FBF0D9;--bad:#C0392B;--badbg:#FBE6E3;--idle:#6B7280;--idlebg:#ECEBE7;
+  --font:system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1424;--panel:#161E33;--ink:#EAEDF5;--ink2:#9AA5BD;--line:#27314C;--brand:#8FB0FF;--accent:#FF8F5E;--blue:#7C9BFF;
+  --good:#4CC38A;--goodbg:#17352A;--warn:#E3B04B;--warnbg:#3A2F14;--bad:#F07A6D;--badbg:#3C1D1A;--idle:#9AA5BD;--idlebg:#222B44;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1424;--panel:#161E33;--ink:#EAEDF5;--ink2:#9AA5BD;--line:#27314C;--brand:#8FB0FF;--accent:#FF8F5E;--blue:#7C9BFF;
+  --good:#4CC38A;--goodbg:#17352A;--warn:#E3B04B;--warnbg:#3A2F14;--bad:#F07A6D;--badbg:#3C1D1A;--idle:#9AA5BD;--idlebg:#222B44;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);display:flex;min-height:100vh}
+h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+</style>
+
+<style>
+/* ---- motion + polish layer ---- */
+:root{--shadow:0 1px 2px rgba(12,42,94,.06),0 8px 24px -12px rgba(12,42,94,.18);--shadow-up:0 2px 4px rgba(12,42,94,.08),0 18px 36px -14px rgba(12,42,94,.28);--ease:cubic-bezier(.2,.8,.2,1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);--shadow-up:0 2px 4px rgba(0,0,0,.5),0 18px 36px -14px rgba(0,0,0,.7)}}
+body::before,body::after{content:"";position:fixed;z-index:0;width:520px;height:520px;border-radius:50%;filter:blur(90px);opacity:.28;pointer-events:none;animation:drift 22s ease-in-out infinite alternate}
+body::before{background:var(--accent);top:-180px;right:-120px}
+body::after{background:var(--blue);bottom:-220px;left:30%;animation-duration:28s;animation-delay:-8s;opacity:.2}
+@keyframes drift{to{transform:translate(-90px,70px) scale(1.18)}}
+main,nav{position:relative;z-index:1}
+nav{background:linear-gradient(180deg,var(--brand),#071a3e);overflow:hidden}
+nav::after{content:"";position:absolute;left:-40%;bottom:-30%;width:180%;height:50%;background:radial-gradient(closest-side,rgba(255,122,61,.35),transparent);animation:glow 7s ease-in-out infinite alternate;pointer-events:none}
+@keyframes glow{to{transform:translateX(18%) scale(1.15);opacity:.6}}
+nav .logo{display:flex;flex-direction:column;position:relative}
+nav .logo::before{content:"";width:34px;height:34px;border-radius:10px;margin-bottom:10px;background:conic-gradient(from 0deg,var(--accent),#ffd1b8,var(--blue),var(--accent));animation:spin 8s linear infinite;box-shadow:0 0 22px rgba(255,122,61,.55)}
+@keyframes spin{to{transform:rotate(360deg)}}
+nav a{position:relative;transition:transform .25s var(--ease),background .2s,opacity .2s}
+nav a:hover{transform:translateX(4px)}
+nav a.on::before{content:"";position:absolute;left:-12px;top:20%;height:60%;width:4px;border-radius:0 4px 4px 0;background:var(--accent);animation:pop .35s var(--ease)}
+@keyframes pop{from{transform:scaleY(0)}}
+nav .count{animation:beat 2.2s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.18)}}
+.top h1{font-size:26px;letter-spacing:-.02em;background:linear-gradient(90deg,var(--ink),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{box-shadow:var(--shadow);transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-up);border-color:color-mix(in srgb,var(--blue) 35%,var(--line))}
+.enter .card,.enter .hero,.enter .sec>h2,.enter .issue{animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.985)}}
+.enter .tile .v{animation:fadeup .8s var(--ease) both;animation-delay:calc(var(--i,0)*55ms + 120ms)}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}}
+.enter .bar>i{transform-origin:left;animation:grow 1s var(--ease) both;animation-delay:calc(var(--i,0)*30ms + 200ms)}
+@keyframes grow{from{transform:scaleX(0)}}
+.pill::before{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 50%,transparent)}
+.pill.ok::before,.pill.green::before,.pill.PUBLISHED::before,.pill.active::before{animation:pulse 2.2s ease-out infinite}
+.pill.red::before,.pill.problem::before,.pill.FAILED::before,.pill.blocked::before{animation:pulse 1s ease-out infinite}
+.pill.amber::before,.pill.late::before,.pill.LEASED::before{animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 55%,transparent)}70%,100%{box-shadow:0 0 0 7px transparent}}
+.hero{position:relative;overflow:hidden;padding:20px 22px;background:linear-gradient(110deg,var(--panel),color-mix(in srgb,var(--panel) 80%,var(--blue)));box-shadow:var(--shadow);align-items:center}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);animation:sweep 5.5s ease-in-out infinite;pointer-events:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%)}}
+@keyframes sweep{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.hero .hl{font-size:21px;letter-spacing:-.01em}
+.ring{margin-left:auto;flex:none;position:relative;width:84px;height:84px}
+.ring svg{transform:rotate(-90deg)}
+.ring .tr{stroke:var(--idlebg)}
+.ring .pg{stroke:var(--good);stroke-linecap:round;transition:stroke-dashoffset 1.4s var(--ease)}
+.ring.warn .pg{stroke:var(--warn)}.ring.bad .pg{stroke:var(--bad)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:500 17px var(--mono)}
+.ring small{position:absolute;left:0;right:0;bottom:-18px;text-align:center;font-size:11px;color:var(--ink2)}
+.track{position:relative;height:56px;margin:2px 0 14px;border-radius:12px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/24 - 1px),var(--line) calc(100%/24 - 1px) calc(100%/24)),var(--panel);border:1px solid var(--line);overflow:hidden}
+.track .done{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--blue) 14%,transparent));border-right:2px solid var(--accent)}
+.track .mk{position:absolute;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:500 10px var(--mono);color:#fff;background:var(--idle);box-shadow:0 0 0 3px var(--panel)}
+.track .mk.PUBLISHED{background:var(--good)}.track .mk.FAILED,.track .mk.MISSED{background:var(--bad)}.track .mk.LEASED,.track .mk.CONTAINER_CREATED{background:var(--warn)}
+.track .mk.PENDING{background:var(--blue);animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,-62%)}}
+.track .ph{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.track .ph::before{content:"";position:absolute;top:-1px;left:-4px;width:10px;height:10px;border-radius:50%;background:var(--accent);animation:pulse 1.4s ease-out infinite;color:var(--accent)}
+.hrs{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--ink2);margin:-10px 2px 14px}
+.cron u{box-shadow:0 0 8px var(--accent);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.45}}
+.cron i{animation:tick 3s ease-in-out infinite;animation-delay:calc(var(--i,0)*120ms)}
+@keyframes tick{50%{transform:scaleY(1.5)}}
+.btn{transition:transform .2s var(--ease),border-color .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn:active{transform:scale(.96)}
+.btn.spin{animation:spinb .7s var(--ease)}
+@keyframes spinb{to{transform:rotate(360deg)}}
+.tbl tr{transition:background .2s}
+.tbl tbody tr:hover,.tbl tr:hover td{background:color-mix(in srgb,var(--blue) 6%,transparent)}
+.tile .v{font-size:32px;letter-spacing:-.02em}
+.slot{position:relative;overflow:hidden}
+.slot.LEASED::after,.slot.CONTAINER_CREATED::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,var(--warn),transparent);animation:load 1.4s linear infinite}
+@keyframes load{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.issue{transition:transform .25s var(--ease)}.issue:hover{transform:translateX(4px)}
+@media (prefers-reduced-motion:reduce){body::before,body::after,nav::after,.hero::after{display:none}}
+</style>
+
+<style>
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.toolbar input{flex:1 1 240px;max-width:360px;font:inherit;padding:10px 14px 10px 38px;border-radius:999px;border:1px solid var(--line);background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") 14px 50%/16px no-repeat;color:var(--ink);box-shadow:var(--shadow);transition:box-shadow .25s,border-color .25s}
+.toolbar input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 20%,transparent)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 13px;font-size:13px;transition:transform .2s var(--ease),background .2s,color .2s,border-color .2s}
+.chip:hover{transform:translateY(-2px);border-color:var(--blue)}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.on{color:#0E1424}}
+.gh{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:22px 0 10px}
+.gh span{font:500 12px var(--mono);color:var(--ink2);background:var(--idlebg);border-radius:999px;padding:1px 9px}
+.ag{cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center}
+.ag:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ag .meta2{grid-column:1/-1;font-size:13px;color:var(--ink2);margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;display:flex;justify-content:space-between;gap:8px}
+.ag p{grid-column:1/-1;margin:8px 0 0;font-size:13.5px;color:var(--ink2)}
+.avatar{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:23px;background:linear-gradient(135deg,hsl(var(--h) 85% 62%),hsl(calc(var(--h) + 40) 80% 48%));box-shadow:0 6px 14px -6px hsl(var(--h) 80% 40%);transition:transform .35s var(--ease)}
+.ag:hover .avatar,.dh .avatar{animation:wob .7s var(--ease)}
+@keyframes wob{30%{transform:rotate(-12deg) scale(1.12)}60%{transform:rotate(8deg) scale(1.08)}}
+.ag h3{font-size:16px;line-height:1.15}.ag .ttl{font-size:12.5px;color:var(--ink2)}
+.ag .hint{position:absolute;right:14px;bottom:10px;font-size:11px;color:var(--blue);opacity:0;transform:translateX(-6px);transition:.25s var(--ease)}
+.ag{position:relative}.ag:hover .hint{opacity:1;transform:none}
+.ag.paused{opacity:.7}
+#scrim{position:fixed;inset:0;z-index:40;background:rgba(8,20,48,.45);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s}
+#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;z-index:41;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--panel);border-left:1px solid var(--line);box-shadow:-24px 0 60px -20px rgba(0,0,0,.4);transform:translateX(105%);transition:transform .45s var(--ease);overflow:auto;padding:22px}
+#drawer.on{transform:none}
+#drawer:focus{outline:none}
+.dh{display:flex;gap:14px;align-items:center}
+.dh .avatar{width:68px;height:68px;font-size:34px;border-radius:20px}
+.dh h2{font-size:24px;letter-spacing:-.02em}
+.dx{margin-left:auto;align-self:flex-start;border:1px solid var(--line);background:var(--bg);border-radius:10px;width:34px;height:34px;font-size:18px;line-height:1}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.dgrid div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px}
+.dgrid b{display:block;font:500 11px var(--mono);color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.dnote{border-left:4px solid var(--blue);background:var(--bg);border-radius:0 12px 12px 0;padding:10px 14px;font-size:14px;margin:12px 0}
+.dnote.bad{border-color:var(--bad)}
+.dact{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.dact .btn.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dact .btn.pri{color:#0E1424}}
+.dnav{display:flex;justify-content:space-between;margin-top:22px;font-size:12px;color:var(--ink2)}
+.issue[data-ag]{cursor:pointer}
+.drawer-in>*{animation:rise .5s var(--ease) both}.drawer-in>*:nth-child(2){animation-delay:.06s}.drawer-in>*:nth-child(3){animation-delay:.12s}.drawer-in>*:nth-child(4){animation-delay:.18s}.drawer-in>*:nth-child(5){animation-delay:.24s}
+</style>
+
+<style>
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{padding-left:30px;position:relative}
+.tree li{position:relative;padding:6px 0 6px 0}
+.tree ul>li::before{content:"";position:absolute;left:-18px;top:0;bottom:0;border-left:2px solid var(--line)}
+.tree ul>li::after{content:"";position:absolute;left:-18px;top:27px;width:18px;border-top:2px solid var(--line);transform-origin:left;animation:draw .5s var(--ease) both;animation-delay:calc(var(--d,0)*40ms)}
+.tree ul>li:last-child::before{bottom:auto;height:27px}
+@keyframes draw{from{transform:scaleX(0)}}
+.nd{display:inline-flex;align-items:center;gap:10px;padding:7px 12px 7px 8px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s,border-color .25s;animation:rise .5s var(--ease) both;animation-delay:calc(var(--d,0)*40ms)}
+.nd:hover{transform:translateX(5px);box-shadow:var(--shadow-up);border-color:var(--blue)}
+.nd .avatar{width:32px;height:32px;font-size:17px;border-radius:10px}
+.nd b{font-size:14px;display:block;line-height:1.15}
+.nd small{font-size:11.5px;color:var(--ink2)}
+.nd .dot{width:9px;height:9px;border-radius:50%;background:var(--idle);margin-left:4px;flex:none}
+.nd .dot.ok{background:var(--good);animation:pulse 2.2s infinite;color:var(--good)}
+.nd .dot.late,.nd .dot.never_ran{background:var(--warn);animation:pulse 1.5s infinite;color:var(--warn)}
+.nd .dot.problem{background:var(--bad);animation:pulse 1s infinite;color:var(--bad)}
+.nd.grp{background:var(--bg);cursor:default;border-style:dashed}
+.nd.grp:hover{transform:none;box-shadow:var(--shadow);border-color:var(--line)}
+.nd.sys{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.nd.root{background:linear-gradient(120deg,var(--brand),var(--blue));color:#fff;border:0}
+.nd.root small{color:rgba(255,255,255,.8)}
+.nd.root .avatar{background:rgba(255,255,255,.2);box-shadow:none}
+.tg{border:1px solid var(--line);background:var(--panel);border-radius:8px;width:24px;height:24px;margin-right:6px;font-size:13px;line-height:1;color:var(--ink2);transition:transform .25s var(--ease);vertical-align:middle}
+.tg:hover{border-color:var(--blue)}
+li.cl>ul{display:none}li.cl>.row .tg{transform:rotate(-90deg)}
+.row{display:flex;align-items:center}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:6px 0 14px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+</style>
+</head>
+<body>
+<style>
+nav{width:208px;flex:none;background:var(--brand);color:#fff;padding:20px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav{background:#0A1020}}
+nav .logo{font-weight:700;font-size:17px;padding:4px 10px 14px;line-height:1.2}
+nav .logo small{display:block;font-weight:400;font-size:12px;opacity:.7;margin-top:2px}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:#fff;text-decoration:none;opacity:.78;font-size:14px}
+nav a:hover{opacity:1;background:rgba(255,255,255,.08)}
+nav a.on{opacity:1;background:rgba(255,255,255,.16);font-weight:500}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav .count{margin-left:auto;font:500 11px var(--mono);background:var(--accent);color:#14213D;border-radius:10px;padding:1px 7px}
+nav .foot{margin-top:auto;font-size:12px;opacity:.7;padding:8px 10px;line-height:1.4}
+@media (max-width:760px){body{flex-direction:column}nav{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;padding:10px}nav .logo{width:100%;padding:2px 6px 6px}nav .foot{display:none}}
+</style>
+<nav aria-label="Sections">
+  <div class="logo">Reels control room<small>@atomicacademics</small></div>
+  <a href="#overview" data-v="overview">Overview</a>
+  <a href="#agents" data-v="agents">Agents</a>
+  <a href="#tree" data-v="tree">Connections</a>
+  <a href="#pipeline" data-v="pipeline">Pipeline</a>
+  <a href="#performance" data-v="performance">Performance</a>
+  <a href="#learning" data-v="learning">Learning</a>
+  <a href="#activity" data-v="activity">Activity <span class="count" id="nAlerts" hidden></span></a>
+  <a href="#settings" data-v="settings">Connect</a>
+  <div class="foot" id="navFoot"></div>
+</nav>
+<style>
+main{flex:1;min-width:0;padding:20px clamp(16px,3vw,32px) 48px;max-width:1180px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.top h1{font-size:22px}
+.top .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.green,.pill.PUBLISHED,.pill.ok{background:var(--goodbg);color:var(--good)}
+.pill.amber,.pill.late,.pill.LEASED,.pill.CONTAINER_CREATED,.pill.rendered,.pill.trial{background:var(--warnbg);color:var(--warn)}
+.pill.red,.pill.FAILED,.pill.MISSED,.pill.problem,.pill.blocked,.pill.retired{background:var(--badbg);color:var(--bad)}
+.pill.PENDING,.pill.planned,.pill.never_ran,.pill.candidate,.pill.idle{background:var(--idlebg);color:var(--idle)}
+.pill.active{background:var(--goodbg);color:var(--good)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;font-size:13px}
+.btn:hover{border-color:var(--ink2)}
+.demo{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:14px;color:var(--ink2);font-weight:500;margin-bottom:10px}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.gA{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.sec{margin-top:20px}
+.sec>h2{font-size:15px;margin-bottom:10px}
+.hero{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:12px;border:1px solid var(--line);border-left:6px solid var(--idle);background:var(--panel)}
+.hero.green{border-left-color:var(--good)}.hero.amber{border-left-color:var(--warn)}.hero.red{border-left-color:var(--bad)}
+.hero .hl{font-size:18px;font-weight:700;line-height:1.3}
+.hero .meta{color:var(--ink2);font-size:13px;margin-top:4px}
+.tile .v{font:500 28px/1.1 var(--mono);margin:2px 0 4px}
+.tile .s{font-size:12px;color:var(--ink2)}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-weight:500;color:var(--ink2);font-size:12px;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.wrap{overflow-x:auto}
+.slot{border-top:4px solid var(--line)}
+.slot.PUBLISHED{border-top-color:var(--good)}.slot.FAILED,.slot.MISSED{border-top-color:var(--bad)}.slot.LEASED,.slot.CONTAINER_CREATED{border-top-color:var(--warn)}
+.slot .t{font:500 13px var(--mono);color:var(--ink2)}
+.slot .hk{font-weight:500;margin:6px 0;min-height:42px}
+.slot .m{font-size:12px;color:var(--ink2);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{font-size:11px;padding:1px 7px;border-radius:6px;background:var(--idlebg);color:var(--ink2)}
+.tag.exp{background:var(--warnbg);color:var(--warn)}
+.bar{height:8px;border-radius:4px;background:var(--idlebg);overflow:hidden;min-width:70px}
+.bar>i{display:block;height:100%;background:var(--blue)}
+.bar.neg>i{background:var(--bad)}.bar.pos>i{background:var(--good)}
+.lift{display:flex;align-items:center;gap:8px}
+.issue{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.issue:last-child{border:0}
+.issue b{font:500 11px var(--mono);color:var(--ink2);min-width:120px}
+.empty{color:var(--ink2);font-size:14px;padding:6px 0}
+.cron{position:relative;height:22px;background:var(--idlebg);border-radius:6px;margin-top:10px}
+.cron i{position:absolute;top:5px;width:3px;height:12px;border-radius:2px;background:var(--blue)}
+.cron u{position:absolute;top:0;width:2px;height:22px;background:var(--accent)}
+.hours{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--ink2);margin-top:3px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;max-width:460px}
+.field label{font-size:13px;color:var(--ink2)}
+.field input{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.log{font:12.5px/1.5 var(--mono)}
+.chief{border-left:4px solid var(--line);padding:2px 0 2px 12px;margin:12px 0}
+.chief.green{border-color:var(--good)}.chief.amber{border-color:var(--warn)}.chief.red{border-color:var(--bad)}
+.chief p{margin:3px 0;font-size:14px}.chief .k{color:var(--ink2);font-size:12px}
+</style>
+<main>
+  <div class="top"><h1 id="title">Overview</h1><span class="pill" id="overall"></span><span class="sp"></span><span class="num" id="clock" style="font-size:13px;color:var(--ink2)"></span><button class="btn" id="refresh">Refresh</button></div>
+  <div id="banner"></div>
+  <div id="view"></div>
+</main>
+<script>
+const LIVE={ok:false,at:null,err:'',logOk:false};
+const TZ='Australia/Melbourne';
+const SLOTS=[{id:'S1',time:'07:30',theme:'Winner iteration'},{id:'S2',time:'12:30',theme:'Authority and trust'},{id:'S3',time:'16:00',theme:'Local suburbs and Founders offer'},{id:'S4',time:'19:30',theme:'Experiment slot'}];
+const AGENTS=[
+ {id:'runner',name:'Runner',role:'Renders ahead, posts on schedule, retries, alerts',every:'every 5 min (Mac), every 10 min (GitHub backup)',times:[],always:1},
+ {id:'collector',name:'Insights collector',role:'Pulls each Reel\u2019s numbers and scores them',every:'daily 05:15',times:[5.25],hb:null},
+ {id:'insights-analyst',name:'Insights analyst',role:'Explains why Reels scored as they did',every:'daily 05:20',times:[5.33],h:26},
+ {id:'content',name:'Content agent',role:'Plans the next Reels and writes scripts',every:'daily 05:30',times:[5.5],h:26},
+ {id:'captions',name:'Captions + hashtags',role:'Final captions and 3 to 5 hashtags',every:'daily 06:00',times:[6],h:26},
+ {id:'chief',name:'Chief of Content',role:'Oversees every Reels agent, reports to the Chief of Staff (09:47 daily)',every:'daily 06:45 and 20:30',times:[6.75,20.5],h:14},
+ {id:'format-studio',name:'Format Studio',role:'Invents and tests new video formats',every:'daily 14:00',times:[14],h:26},
+ {id:'watchdog',name:'Watchdog',role:'Checks health, fixes only what is safe',every:'every 3 hours',times:[0,3,6,9,12,15,18,21],h:4},
+ {id:'weekly-report',name:'Weekly report',role:'Sunday summary to your phone',every:'Sundays 18:00',times:[18],h:192}
+];
+
+/* Snapshot of the scheduled tasks on the account, taken 18 Dec 2026. These log to the portal database, not the Worker, so live mode cannot refresh them. */
+const SNAP='18 Dec 2026, 11:20 pm';
+const TASKS=[
+ {n:'Chief of Staff',w:'Daily 09:47',m:'Sonnet',h:26,at:'2026-12-17T22:51:20Z',ok:null,g:'Leadership',d:'Checks every other agent ran, lists what is waiting on you, sends one report. Reads the agent log in the portal database.'},
+ {n:'Morning brief (weekdays)',w:'Mon to Fri 06:46',m:'Opus',h:26,at:'2026-12-17T19:46:35Z',ok:1,g:'Leadership',d:'Calendar, important email, weather and your market positions as a styled page.'},
+ {n:'Morning brief (daily)',w:'Daily 07:49',m:'default',h:26,at:'2026-12-17T13:49:28Z',ok:1,g:'Leadership',d:'Second morning brief, daily. Overlaps with the weekday one.'},
+ {n:'Heartbeat',w:'07:19, 13:19, 19:19',m:'default',h:8,at:'2026-12-18T08:19:38Z',ok:1,g:'Leadership',d:'Three check-ins a day on what is coming up and what needs you.'},
+ {n:'Calendar protection check',w:'Daily 07:12',m:'Haiku',h:26,at:'2026-12-17T20:12:28Z',ok:null,g:'Leadership',d:'Looks for clashes, tight changeovers and free study blocks today and tomorrow.'},
+ {n:'Website agent',w:'Daily 07:43',m:'Sonnet',h:26,at:'2026-12-17T20:44:57Z',ok:null,g:'Centre',d:'Proposes site updates (prices, dates, quotes) for you to approve. Never edits the live site.'},
+ {n:'Enrolment agent',w:'Daily 08:37',m:'Sonnet',h:26,at:'2026-12-17T21:37:24Z',ok:null,g:'Centre',d:'Drafts replies to email enquiries and lists families gone quiet for 3 days.'},
+ {n:'Parent comms agent',w:'Daily 08:52',m:'Sonnet',h:26,at:'2026-12-17T21:52:33Z',ok:null,g:'Centre',d:'Drafts parent messages from Notion board cards for you to approve and send.'},
+ {n:'Enrolment follow-up list',w:'Weekdays 09:14',m:'Sonnet',h:26,at:'2026-12-17T22:14:27Z',ok:null,g:'Centre',d:'Saves follow-up drafts for enquiries quiet for 2 days or more.'},
+ {n:'Waitlist and capacity check',w:'Weekdays 09:21',m:'Haiku',h:26,at:'2026-12-17T22:21:30Z',ok:null,g:'Centre',d:'Tells you when a class has a free place and families are waiting.'},
+ {n:'Founders\u2019 families count',w:'Mondays 09:26',m:'Haiku',h:192,at:'2026-12-13T22:26:31Z',ok:null,g:'Centre',d:'How many of the 30 Founders\u2019 places are left and the days to 31 January.'},
+ {n:'Purchases agent',w:'Daily 08:17 and 20:17',m:'Sonnet',h:14,at:'2026-12-18T09:18:09Z',ok:null,g:'Money',d:'Logs centre purchases you forward by email into the Finance page.'},
+ {n:'Overdue fee reminders',w:'Mondays 09:13',m:'Sonnet',h:192,at:'2026-12-13T22:13:24Z',ok:null,g:'Money',d:'Saves reminder drafts for invoices 7 or more days overdue.'},
+ {n:'Weekly business summary',w:'Mondays 08:07',m:'Haiku',h:192,at:'2026-12-13T21:07:27Z',ok:null,g:'Money',d:'Enquiries, enrolments, drafts waiting and lessons delivered this week.'},
+ {n:'Newsletter agent',w:'Sundays 17:41',m:'Sonnet',h:192,at:'2026-12-18T07:01:26Z',ok:1,g:'Content',d:'Writes the three weekly study newsletter drafts (Years 10, 11, 12). Never sends.'},
+ {n:'Weekly AI account study posts',w:'Mondays 09:00',m:'Sonnet',h:192,at:'2026-12-13T22:04:48Z',ok:0,g:'Content',d:'Plans the next 7 days of study posts for the AI Instagram account.',err:'Failed 14 Dec: usage limit reached'},
+ {n:'Monthly progress report drafts',w:'1st of month 10:19',m:'Sonnet',h:790,at:'2026-11-30T23:19:24Z',ok:null,g:'Students',d:'Drafts a progress report for each active student.'},
+ {n:'Monthly lapsed student check',w:'1st of month 10:11',m:'Haiku',h:790,at:'2026-11-30T23:12:05Z',ok:null,g:'Students',d:'Lists students with no lesson in 28 days.'},
+ {n:'VCAA Study Design watch',w:'1 Jan, Apr, Jul, Oct 10:07',m:'Haiku',h:2400,at:'2026-11-30T06:22:05Z',ok:1,g:'Students',d:'Checks VCAA for study design changes in Chemistry, Methods and General.'},
+ {n:'Monday worksheet drafts',w:'Paused',m:'Haiku',paused:1,g:'Paused',d:'Drafted worksheets from the Weekly class log. Paused.'},
+ {n:'Sunday class log reminder',w:'Paused',m:'Haiku',paused:1,g:'Paused',d:'Weekly nudge to fill in the Notion class log. Paused.'},
+ {n:'Daily enquiry reply drafts',w:'Paused',m:'Haiku',paused:1,g:'Paused',d:'Replaced by the portal, which drafts website enquiries on arrival. Paused.'}
+];
+const NAMES=['slots.json','publish_log.json','content_ledger.json','performance_memory.json','format_registry.json','heartbeat.json'];
+let S=null,mode='demo',err='';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtT=(d,o)=>new Intl.DateTimeFormat('en-AU',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false,...o}).format(new Date(d));
+const fmtD=d=>new Intl.DateTimeFormat('en-AU',{timeZone:TZ,weekday:'short',day:'numeric',month:'short'}).format(new Date(d));
+const ago=(d,now)=>{const m=(now-new Date(d))/60000;if(m<1)return'just now';if(m<60)return Math.round(m)+' min ago';if(m<2880)return (m/60).toFixed(1).replace(/\.0$/,'')+' h ago';return Math.round(m/1440)+' days ago'};
+const inn=(d,now)=>{const m=(new Date(d)-now)/60000;if(m<60)return'in '+Math.max(1,Math.round(m))+' min';if(m<1440)return'in '+(m/60).toFixed(1).replace(/\.0$/,'')+' h';return'in '+Math.round(m/1440)+' days'};
+const dateKey=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date(d));
+function tzOff(d){const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:TZ,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(d).map(x=>[x.type,x.value]));return Date.UTC(+p.year,p.month-1,+p.day,+p.hour,+p.minute,+p.second)-d.getTime()}
+function zoned(ds,ts){const[y,m,d]=ds.split('-').map(Number),[h,mi]=ts.split(':').map(Number);const w=Date.UTC(y,m-1,d,h,mi);let u=w;for(let i=0;i<3;i++)u=w-tzOff(new Date(u));return new Date(u)}
+const addD=(ds,n)=>{const[y,m,d]=ds.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)};
+const med=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y);const k=s.length>>1;return s.length%2?s[k]:(s[k-1]+s[k])/2};
+const rnd=(seed=>()=>(seed=(seed*16807)%2147483647)/2147483647)(42);
+
+/* ---------- sample data, clearly labelled in the banner ---------- */
+function demoData(){
+  const now=new Date(),today=dateKey(now),H=h=>new Date(now-h*3600000).toISOString();
+  const fmts=['whiteboard-solve','countdown-trap','myth-bust','mark-grabber','examiner-says'],hooks=['question','bold-claim','myth','number','if-you-are'];
+  const subj=[['Methods','derivative of x\u00b2e\u00b3\u02e3'],['Chemistry','why the titration endpoint lies'],['General Maths','the one step everyone skips'],['Methods','integration by parts trap']];
+  const slots={},log=[],ledger=[],videos=[];
+  for(let d=-6;d<=3;d++){const ds=addD(today,d);SLOTS.forEach((s,i)=>{const at=zoned(ds,s.time),key=ds+'-'+s.id,past=at<now;
+    let st=past?'PUBLISHED':'PENDING';if(d===-3&&s.id==='S3')st='FAILED';
+    slots[key]={key,status:st,scheduledAt:at.toISOString(),error:st==='FAILED'?'Meta 2207076 after one retry':undefined};
+    const k=(d+6)*4+i,f=fmts[k%5],hs=hooks[(k+2)%5],sj=subj[k%4];
+    const exp=s.id==='S4';
+    const hk=['Methods students lose marks on this one step','Your Chemistry mark is lost before the exam starts','Why 7 in 10 answers skip this line','The question examiners love setting','Small classes of 10 spot this mistake early'][k%5];
+    const tags=[['#vce','#vcemethods','#atar'],['#vce','#vcechemistry','#studytips'],['#vce','#melbourne','#mickleham'],['#vcemethods','#derivatives','#atar']][k%4];
+    if(past&&st==='PUBLISHED'){log.push({slot_key:key,status:'PUBLISHED',published_at:at.toISOString(),format:f,runner:k%7===0?'github':'mac',recovered:k%11===0});
+      const reach=Math.round(900+rnd()*3800*(f==='whiteboard-solve'?1.6:f==='countdown-trap'?1.2:.8)*(s.id==='S2'?1.15:1));
+      videos.push({video_id:key,slot_id:s.id,format:f,hook_structure:hs,hook:hk,hashtags:tags,is_experiment:exp,experiment_id:exp?`${sj[0]}-2026-Q${k}-AI-${k%9}`:undefined,hypothesis:exp?'A cream board lifts saves over navy':undefined,published_at:at.toISOString(),duration_sec:12+Math.round(rnd()*28),
+        metrics:{reach,plays:Math.round(reach*1.35),avg_watch_sec:+(5+rnd()*7).toFixed(1),saves:Math.round(reach*(.01+rnd()*.03)),shares:Math.round(reach*(.005+rnd()*.025)),follows:Math.round(reach*rnd()*.006),age_hours:(now-at)/3600000}})}
+    if(!past||d>=0)ledger.push({slot_key:key,scheduledAt:at.toISOString(),format:f,hook:hk,hook_structure:hs,subject:sj[0],status:past?'published':d===3&&i>1?'planned':(d===3||(d===2&&i>2))?'planned':'rendered',caption_final:!(d===3||(d===2&&i>1)),is_experiment:exp,hashtags:tags,blocked:d===2&&i===3});
+  })}
+  ledger.filter(l=>l.blocked).forEach(l=>{l.status='blocked';l.problems=['6 hashtags (need 3-5)']});
+  const hb={mac:{at:new Date(now-3*60000).toISOString()},github:{at:new Date(now-8*60000).toISOString()},
+   '_agent:insights-analyst':{at:H(7),status:'ok',summary:'Explained 4 Reels; 1 experiment supported'},
+   '_agent:content':{at:H(6.8),status:'ok',summary:'Planned 8 Reels, all passed the rules'},
+   '_agent:captions':{at:H(6.3),status:'ok',summary:'Finalised 6 captions, 1 rejected for hashtag count then fixed'},
+   '_agent:chief':{at:H(5.4),status:'ok',summary:'Amber: Format Studio late'},
+   '_agent:format-studio':{at:H(27),status:'ok',summary:'Proposed countdown-trap variant'},
+   '_agent:watchdog':{at:H(1.9),status:'ok',summary:'All healthy'},
+   '_agent:weekly-report':{at:H(72),status:'ok',summary:'Sent Sunday summary'},
+   '_chief_reports':{at:H(5.4),items:[
+    {at:H(29),status:'green',headline:'All four Reels posted; tomorrow is ready.',posted:'4 of 4 posted. S2 reached 3,900, the best of the week.',coming_up:'Next 24h are rendered with final captions.',learning:'Whiteboard-solve keeps beating other formats on reach, but only 14 Reels are measured, so treat it as a hunch.',agents:'All agents on time.',actions_taken:[],needs_from_chief_of_staff:[]},
+    {at:H(5.4),status:'amber',headline:'Posts are fine; Format Studio is a day late.',posted:'3 of 3 due Reels posted since yesterday evening.',coming_up:'Next 24h ready. Two later items still carry draft captions.',learning:'Local-suburb Reels get more follows per view than trust Reels.',agents:'Format Studio last ran 27h ago.',actions_taken:['Fired Format Studio','Fired Captions agent for 2 pending captions'],needs_from_chief_of_staff:['Tell me where reports should go (Notion, email or another chat).']}]}};
+  const reg={formats:fmts.map((f,i)=>({id:f,status:['active','active','trial','active','candidate'][i],origin:i>1?'generated':'seed',history:[{at:H(24*9),to:'trial'},{at:H(24*4),to:['active','active','trial','active','candidate'][i]}]}))};
+  const perf={videos,notes:[today+': local-suburb hooks beat generic trust hooks on follows','Cream boards outperform navy on saves (n=3, inconclusive)']};
+  return{slots,log,ledger:{items:ledger},perf,registry:reg,heartbeat:hb};
+}
+
+/* ---------- derive everything the screens show ---------- */
+function derive(raw,now){
+  const slots=Object.values(raw.slots||{}).sort((a,b)=>a.scheduledAt.localeCompare(b.scheduledAt));
+  const items=(raw.ledger?.items||[]);const hb=raw.heartbeat||{};
+  const vids=raw.perf?.videos||[];
+  const D={now,slots,items,hb,vids,issues:[]};
+  const add=(level,owner,code,msg)=>D.issues.push({level,owner,code,msg});
+  // runners
+  const runners=Object.entries(hb).filter(([k])=>!k.startsWith('_'));
+  D.runners=runners.map(([n,v])=>({name:n,at:v.at,min:(now-new Date(v.at))/60000}));
+  D.runners.forEach(r=>{if(r.min>360)add('red','runner','RUNNER_DOWN',r.name+' runner silent for '+Math.round(r.min/60)+' h');else if(r.min>60)add('amber','runner','RUNNER_STALE',r.name+' runner silent for '+Math.round(r.min)+' min')});
+  if(!runners.length)add('amber','runner','NO_HEARTBEAT','No runner has ever checked in');
+  // slots last 48h
+  D.recent=slots.filter(s=>now-new Date(s.scheduledAt)<48*3600000&&new Date(s.scheduledAt)<=now);
+  D.recent.forEach(s=>{if(s.status==='FAILED')add('red','runner','SLOT_FAILED',s.key+' failed: '+(s.error||'unknown'));else if(s.status==='MISSED')add('red','runner','SLOT_MISSED',s.key+' was missed');else if(s.status!=='PUBLISHED'&&now-new Date(s.scheduledAt)>2*3600000)add('red','runner','SLOT_OVERDUE',s.key+' is '+s.status+' and over 2 h late')});
+  D.posted24=slots.filter(s=>s.status==='PUBLISHED'&&now-new Date(s.scheduledAt)<24*3600000&&new Date(s.scheduledAt)<=now).length;
+  D.due24=slots.filter(s=>now-new Date(s.scheduledAt)<24*3600000&&new Date(s.scheduledAt)<=now).length;
+  D.next=slots.find(s=>new Date(s.scheduledAt)>now);
+  // runway
+  D.future=items.filter(i=>i.status!=='blocked'&&new Date(i.scheduledAt)>now);
+  const tomorrow=slots.filter(s=>dateKey(s.scheduledAt)===addD(dateKey(now),1)).length||4;
+  D.runway=D.future.length/tomorrow;
+  if(D.runway<.75)add('red','content','RUNWAY_LOW','Only '+D.future.length+' future Reels planned ('+D.runway.toFixed(1)+' days)');else if(D.runway<2)add('amber','content','RUNWAY_THIN',D.future.length+' future Reels planned ('+D.runway.toFixed(1)+' days)');
+  D.blocked=items.filter(i=>i.status==='blocked');
+  if(D.blocked.length)add('amber','content','ITEMS_BLOCKED',D.blocked.length+' planned item(s) failed the rules');
+  const n24=items.filter(i=>i.status!=='blocked'&&new Date(i.scheduledAt)>now&&new Date(i.scheduledAt)-now<864e5&&!i.caption_final).length;
+  if(n24)add('amber','captions','CAPTIONS_PENDING',n24+' Reel(s) in the next 24 h still use the draft caption');
+  // agents
+  D.agents=AGENTS.map(a=>{let st,last=null,sum=null;
+    if(a.id==='runner'){const m=Math.min(...D.runners.map(r=>r.min),1e9);st=!D.runners.length?'never_ran':m>360?'problem':m>60?'late':'ok';last=D.runners.length?new Date(now-m*60000).toISOString():null;sum=D.runners.map(r=>r.name+' '+ago(r.at,now)).join(', ')}
+    else if(a.id==='collector'){const l=vids.map(v=>v.published_at).sort().pop();st=vids.length?'ok':'never_ran';last=null;sum=vids.length+' Reels measured'}
+    else{const r=hb['_agent:'+a.id];if(!r)st='never_ran';else{last=r.at;sum=r.summary;const h=(now-new Date(r.at))/36e5;st=r.status==='problem'?'problem':h>a.h?'late':'ok'}}
+    if(st==='late'||st==='problem'||st==='never_ran')if(a.id!=='runner'&&a.id!=='collector')add(st==='problem'?'red':'amber',a.id,'AGENT_'+st.toUpperCase(),a.name+(st==='never_ran'?' has never reported in':st==='late'?' last ran '+ago(last,now):' reported a problem'));
+    return{...a,st,last,sum}});
+  D.tasks=TASKS.map(t=>{if(t.paused)return{...t,st:'idle',label:'paused'};const age=(now-new Date(t.at))/36e5;
+    const st=(t.ok===0||t.lp)?'problem':age>t.h?'late':'ok';
+    if(st==='problem')add('amber',t.n,'TASK_FAILED',t.n+': '+(t.err||'last run failed'));else if(st==='late')add('amber',t.n,'TASK_LATE',t.n+' last fired '+ago(t.at,now));
+    return{...t,st,age}});
+  // performance with relative lift vs same-slot median reach
+  const bySlot={};vids.forEach(v=>(bySlot[v.slot_id]=bySlot[v.slot_id]||[]).push(v.metrics.reach));
+  D.perf=vids.map(v=>{const m=med(bySlot[v.slot_id]||[1])||1;const eng=(v.metrics.saves+v.metrics.shares)/Math.max(1,v.metrics.reach);return{...v,lift:Math.log((v.metrics.reach+1)/(m+1)),eng,watch:v.metrics.avg_watch_sec/Math.max(1,v.duration_sec)}}).sort((a,b)=>b.published_at.localeCompare(a.published_at));
+  D.level=D.issues.some(i=>i.level==='red')?'red':D.issues.length?'amber':'green';
+  D.reports=(hb._chief_reports?.items||[]).slice().reverse();
+  return D;
+}
+const grp=(D,keyf)=>{const m=new Map();D.perf.forEach(v=>[].concat(keyf(v)||[]).forEach(k=>{(m.get(k)||m.set(k,[]).get(k)).push(v.lift)}));return[...m].map(([k,a])=>({k,n:a.length,mean:a.reduce((x,y)=>x+y,0)/a.length,shr:a.reduce((x,y)=>x+y,0)/(a.length+3)})).sort((a,b)=>b.shr-a.shr)};
+const liftBar=l=>`<div class="lift"><div class="bar ${l<0?'neg':'pos'}" style="width:90px"><i style="width:${Math.min(100,Math.abs(l)/1.0*100)}%"></i></div><span class="num">${l>=0?'+':''}${l.toFixed(2)}</span></div>`;
+const pill=(c,t)=>`<span class="pill ${c}">${esc(t||c.replace('_',' '))}</span>`;
+</script>
+<script>
+/* ---------- views ---------- */
+const V={};
+V.overview=D=>{
+  const rep=D.reports[0];
+  const nextSlot=D.next;
+  const act=D.tasks.filter(t=>!t.paused);const total=D.agents.length+act.length;const live=D.agents.filter(a=>a.st==='ok').length+act.filter(t=>t.st==='ok').length;
+  const head=rep?`<div class="hero ${rep.status}"><div><div class="hl">${esc(rep.headline)}</div><div class="meta">Chief of Content, ${ago(rep.at,D.now)}</div></div></div>`:`<div class="hero ${D.level}"><div><div class="hl">${D.level==='green'?'Everything is running to plan.':D.issues.length+' thing'+(D.issues.length>1?'s':'')+' need a look.'}</div><div class="meta">Computed from the live state. No Chief report yet.</div></div></div>`;
+  const today=dateKey(D.now),ts=D.slots.filter(s=>dateKey(s.scheduledAt)===today);
+  const strip=ts.map(s=>{const it=D.items.find(i=>i.slot_key===s.key)||{};const v=D.vids.find(x=>x.video_id===s.key);const th=SLOTS.find(x=>s.key.endsWith(x.id))?.theme||'';
+    return`<div class="card slot ${s.status}"><div class="t">${fmtT(s.scheduledAt)} \u00b7 ${esc(s.key.slice(-2))}</div><div class="hk">${esc(it.hook||v?.hook||th)}</div><div class="m">${pill(s.status)}${it.format?`<span class="tag">${esc(it.format)}</span>`:''}${it.is_experiment?'<span class="tag exp">experiment</span>':''}${it.caption_final?'<span class="tag">caption final</span>':''}${v?`<span class="tag num">${v.metrics.reach.toLocaleString()} reach</span>`:''}</div></div>`}).join('')||'<div class="empty">No slots today.</div>';
+  const iss=D.issues.length?D.issues.map(i=>`<div class="issue" data-ag="${esc(i.owner)}">${pill(i.level)}<b>${i.code}</b><span>${esc(i.msg)}</span></div>`).join(''):'<div class="empty">No open issues.</div>';
+  return`${head}
+  <div class="grid g4 sec"><div class="card tile"><h2>Posted in last 24 h</h2><div class="v">${D.posted24} / ${D.due24}</div><div class="s">${D.posted24===D.due24?'every due Reel went out':'some did not post'}</div></div>
+  <div class="card tile"><h2>Next post</h2><div class="v">${nextSlot?fmtT(nextSlot.scheduledAt):'\u2014'}</div><div class="s">${nextSlot?fmtD(nextSlot.scheduledAt)+', '+inn(nextSlot.scheduledAt,D.now):'nothing scheduled'}</div></div>
+  <div class="card tile"><h2>Content runway</h2><div class="v">${D.runway.toFixed(1)} days</div><div class="s">${D.future.length} Reels planned ahead</div></div>
+  <div class="card tile"><h2>Agents on time</h2><div class="v">${live} / ${total}</div><div class="s">${total-live?total-live+' late, failed or missing':'all reporting'} (${D.agents.length} Reels, ${act.length} centre)</div></div></div>
+  <div class="sec"><h2>Today</h2><div class="grid g4">${strip}</div></div>
+  <div class="grid g2 sec"><div class="card"><h2>Open issues</h2>${iss}</div>
+  <div class="card"><h2>Latest from the Chief of Content</h2>${rep?reportHtml(rep,1):'<div class="empty">No report yet.</div>'}</div></div>`};
+function reportHtml(r,compact){return`<div class="chief ${r.status}"><p>${pill(r.status)} <span class="k">${fmtD(r.at)} ${fmtT(r.at)}</span></p><p><b>${esc(r.headline)}</b></p>${compact?'':`<p><span class="k">Posted</span><br>${esc(r.posted)}</p><p><span class="k">Coming up</span><br>${esc(r.coming_up)}</p><p><span class="k">Learning</span><br>${esc(r.learning)}</p>`}${r.agents?`<p><span class="k">Agents</span><br>${esc(r.agents)}</p>`:''}${(r.actions_taken||[]).length?`<p><span class="k">Actions taken</span><br>${r.actions_taken.map(esc).join('; ')}</p>`:''}${(r.needs_from_chief_of_staff||[]).length?`<p><span class="k">Needs from Chief of Staff</span><br><b>${r.needs_from_chief_of_staff.map(esc).join('; ')}</b></p>`:''}</div>`}
+function taskCard(D,t){return`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h3 style="font-size:15px">${esc(t.n)}</h3>${pill(t.st,t.label)}</div><p style="margin:6px 0;color:var(--ink2);font-size:13px">${esc(t.d)}</p><div style="font-size:13px"><span style="color:var(--ink2)">Runs</span> ${esc(t.w)} <span class="tag">${esc(t.m)}</span></div>${t.paused?'':`<div style="font-size:13px;margin-top:2px"><span style="color:var(--ink2)">Last fired</span> ${ago(t.at,D.now)}${t.ok===1?' \u00b7 succeeded':''}</div>${t.err?`<div style="font-size:13px;color:var(--bad);margin-top:2px">${esc(t.err)}</div>`:''}`}</div>`}
+function tasksHtml(D){const groups=['Leadership','Centre','Money','Content','Students','Paused'];const act=D.tasks.filter(t=>!t.paused).length;
+  return`<div class="sec"><h2>Centre operations: ${act} scheduled tasks running, ${D.tasks.length-act} paused</h2><p style="font-size:12px;color:var(--ink2);margin:0 0 10px">Snapshot of your scheduled tasks taken ${SNAP}. They log to the portal database, so this page cannot refresh them live. The Chief of Staff reads those logs each morning.</p>${groups.map(g=>{const l=D.tasks.filter(t=>t.g===g);return l.length?`<h3 style="font-size:13px;color:var(--ink2);font-weight:500;margin:14px 0 8px">${g}</h3><div class="grid gA">${l.map(t=>taskCard(D,t)).join('')}</div>`:''}).join('')}</div>`}
+V.agents=D=>{
+  const nowH=+fmtT(D.now,{hour:'2-digit',minute:'2-digit'}).split(':').reduce((h,m,i)=>i?+h+m/60:+m,0);
+  const cur=(+fmtT(D.now).slice(0,2))+(+fmtT(D.now).slice(3))/60;
+  return`<h2 style="font-size:15px;margin-bottom:10px">Reels system: ${D.agents.length} agents</h2><div class="grid gA">${D.agents.map(a=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h3 style="font-size:16px">${esc(a.name)}</h3>${pill(a.st)}</div>
+  <p style="margin:6px 0;color:var(--ink2);font-size:13.5px">${esc(a.role)}</p>
+  <div style="font-size:13px"><span class="k" style="color:var(--ink2)">Runs</span> ${esc(a.every)}</div>
+  <div style="font-size:13px;margin-top:2px"><span style="color:var(--ink2)">Last</span> ${a.last?ago(a.last,D.now):'\u2014'}</div>
+  <div style="font-size:13px;margin-top:2px;min-height:38px"><span style="color:var(--ink2)">Said</span> ${esc(a.sum||'\u2014')}</div>
+  <div class="cron" aria-hidden="true">${a.always?'<i style="left:0;width:100%;height:4px;top:9px;opacity:.35"></i>':a.times.map(t=>`<i style="left:${t/24*100}%"></i>`).join('')}<u style="left:${cur/24*100}%"></u></div><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>`).join('')}</div>
+  <div class="sec card"><h2>Runners</h2>${D.runners.length?`<table class="tbl"><tr><th>Runner</th><th>Last check-in</th><th>State</th></tr>${D.runners.map(r=>`<tr><td>${esc(r.name)}</td><td>${ago(r.at,D.now)}</td><td>${pill(r.min>360?'red':r.min>60?'amber':'green',r.min>360?'down':r.min>60?'stale':'alive')}</td></tr>`).join('')}</table>`:'<div class="empty">No runner has checked in.</div>'}<p style="font-size:12px;color:var(--ink2);margin:8px 0 0">The Mac posts first. The GitHub backup takes over only if a slot is overdue, and checks Instagram before posting so nothing doubles up.</p></div>${tasksHtml(D)}`};
+V.pipeline=D=>{
+  const up=D.items.filter(i=>new Date(i.scheduledAt)>D.now).sort((a,b)=>a.scheduledAt.localeCompare(b.scheduledAt));
+  const rows=up.map(i=>`<tr><td class="num">${fmtD(i.scheduledAt)}<br>${fmtT(i.scheduledAt)}</td><td>${esc(i.hook||'\u2014')}<div style="font-size:12px;color:var(--ink2)">${esc(i.subject||'')}</div></td><td>${esc(i.format||'')}${i.is_experiment?' <span class="tag exp">experiment</span>':''}</td><td>${pill(i.status)}</td><td>${i.caption_final?pill('ok','final'):pill('late','draft')}</td><td style="font-size:12.5px">${(i.hashtags||[]).map(esc).join(' ')}</td></tr>`).join('');
+  const bl=D.blocked.map(i=>`<div class="issue">${pill('blocked')}<b class="num">${esc(i.slot_key)}</b><span>${esc((i.problems||i.blockedReasons||['failed the rules']).join('; '))}</span></div>`).join('');
+  return`<div class="card"><h2>Queued Reels, soonest first (${up.length})</h2><div class="wrap"><table class="tbl"><tr><th>When</th><th>Hook</th><th>Format</th><th>State</th><th>Caption</th><th>Hashtags</th></tr>${rows||'<tr><td colspan="6" class="empty">Nothing queued.</td></tr>'}</table></div></div>
+  <div class="sec card"><h2>Blocked by the rules</h2>${bl||'<div class="empty">Nothing blocked.</div>'}</div>`};
+V.performance=D=>{
+  const P=D.perf;if(!P.length)return'<div class="card empty">No measured Reels yet. Numbers appear about a day after each post.</div>';
+  const slot=grp(D,v=>v.slot_id),tot=P.reduce((a,v)=>a+v.metrics.reach,0);
+  const best=P[0]&&[...P].sort((a,b)=>b.lift-a.lift)[0];
+  const rows=P.slice(0,24).map(v=>`<tr><td class="num">${fmtD(v.published_at)}<br>${fmtT(v.published_at)}</td><td>${esc(v.hook||v.video_id)}<div style="font-size:12px;color:var(--ink2)">${esc(v.format)} \u00b7 ${esc(v.hook_structure||'')}${v.is_experiment?' \u00b7 experiment':''}</div></td><td class="num">${v.metrics.reach.toLocaleString()}</td><td class="num">${Math.round(v.watch*100)}%</td><td class="num">${(v.eng*100).toFixed(1)}%</td><td class="num">${v.metrics.follows}</td><td>${liftBar(v.lift)}</td></tr>`).join('');
+  const exp=P.filter(v=>v.is_experiment).slice(0,6).map(v=>{const verdict=v.lift>=.1?['green','supported']:v.lift<=-.1?['red','not supported']:['idle','inconclusive'];return`<div class="issue">${pill(verdict[0],verdict[1])}<b>${esc(v.experiment_id||'')}</b><span>${esc(v.hypothesis||'')}</span></div>`}).join('');
+  return`<div class="grid g4"><div class="card tile"><h2>Reels measured</h2><div class="v">${P.length}</div><div class="s">${P.length<20?'under 20: treat patterns as hunches':'enough to start trusting patterns'}</div></div>
+  <div class="card tile"><h2>Total reach</h2><div class="v">${tot.toLocaleString()}</div><div class="s">across all measured Reels</div></div>
+  <div class="card tile"><h2>Best Reel</h2><div class="v">${best.metrics.reach.toLocaleString()}</div><div class="s">${esc(best.format)}, ${fmtD(best.published_at)}</div></div>
+  <div class="card tile"><h2>Best slot</h2><div class="v">${slot[0]?slot[0].k:'\u2014'}</div><div class="s">${slot[0]?SLOTS.find(s=>s.id===slot[0].k)?.theme:''}</div></div></div>
+  <div class="sec card"><h2>Recent Reels</h2><div class="wrap"><table class="tbl"><tr><th>Posted</th><th>Reel</th><th>Reach</th><th>Watched</th><th>Saves+shares</th><th>Follows</th><th>Vs usual for slot</th></tr>${rows}</table></div><p style="font-size:12px;color:var(--ink2);margin:8px 0 0">Vs usual is the log ratio of reach to the median for the same slot. The engine's own score also weighs retention, saves, shares and follows.</p></div>
+  <div class="sec card"><h2>Experiments</h2>${exp||'<div class="empty">No experiments measured yet.</div>'}</div>`};
+V.learning=D=>{
+  const reg=(D.raw.registry?.formats||[]);const fm=grp(D,v=>v.format),hk=grp(D,v=>v.hook_structure),tg=grp(D,v=>v.hashtags);
+  const tbl=(rows,name)=>`<table class="tbl"><tr><th>${name}</th><th>Reels</th><th>Learned score</th></tr>${rows.slice(0,10).map(r=>`<tr><td>${esc(r.k)}</td><td class="num">${r.n}</td><td>${liftBar(r.shr)}</td></tr>`).join('')||'<tr><td colspan=3 class="empty">Not enough data yet.</td></tr>'}</table>`;
+  return`<div class="grid g2"><div class="card"><h2>Format lifecycle</h2><table class="tbl"><tr><th>Format</th><th>State</th><th>Origin</th><th>Last change</th></tr>${reg.map(f=>`<tr><td>${esc(f.id)}</td><td>${pill(f.status)}</td><td>${esc(f.origin||'')}</td><td class="num">${f.history?.length?ago(f.history[f.history.length-1].at,D.now):'\u2014'}</td></tr>`).join('')||'<tr><td colspan=4 class="empty">No formats yet.</td></tr>'}</table><p style="font-size:12px;color:var(--ink2);margin:8px 0 0">Candidate, trial, then active. Weak formats are retired automatically.</p></div>
+  <div class="card"><h2>Formats by learned score</h2>${tbl(fm,'Format')}</div></div>
+  <div class="grid g2 sec"><div class="card"><h2>Hook styles</h2>${tbl(hk,'Hook')}</div><div class="card"><h2>Hashtags (max 5 per post)</h2>${tbl(tg,'Tag')}</div></div>
+  <div class="sec card"><h2>Notes the agents left</h2>${(D.raw.perf?.notes||[]).slice().reverse().map(n=>`<div class="issue"><span>${esc(n)}</span></div>`).join('')||'<div class="empty">None yet.</div>'}<p style="font-size:12px;color:var(--ink2);margin:8px 0 0">Scores shrink toward zero until a pattern has 3 or more Reels behind it, so one lucky Reel cannot crown anything.</p></div>`};
+V.activity=D=>{
+  const logs=(D.raw.log||[]).slice().sort((a,b)=>String(b.published_at||b.scheduled_at).localeCompare(String(a.published_at||a.scheduled_at))).slice(0,30);
+  const iss=D.issues.map(i=>`<div class="issue" data-ag="${esc(i.owner)}">${pill(i.level)}<b>${i.code}</b><span>${esc(i.msg)}</span></div>`).join('')||'<div class="empty">No open issues.</div>';
+  const fails=D.slots.filter(s=>s.status==='FAILED'||s.status==='MISSED').slice(-5).reverse();
+  return`<div class="card"><h2>Open issues</h2>${iss}</div>
+  <div class="sec card"><h2>Chief of Content reports</h2>${D.reports.map(r=>reportHtml(r)).join('')||'<div class="empty">No reports yet.</div>'}</div>
+  <div class="sec card"><h2>Recent failures</h2>${fails.map(s=>`<div class="issue">${pill(s.status)}<b class="num">${esc(s.key)}</b><span>${esc(s.error||'')}</span></div>`).join('')||'<div class="empty">None.</div>'}</div>
+  <div class="sec card"><h2>Posting log</h2><div class="log">${logs.map(l=>`${fmtD(l.published_at||l.scheduled_at)} ${fmtT(l.published_at||l.scheduled_at)}  ${esc(l.slot_key)}  ${esc(l.status)}  ${esc(l.format||'')}  ${esc(l.runner||'')}${l.recovered?'  (recovered by backup)':''}`).join('<br>')||'No posts yet.'}</div></div>`};
+V.settings=D=>{let u='',t='';try{u=localStorage.getItem('rc_url')||'';t=localStorage.getItem('rc_tok')||''}catch(e){}
+  return`<div class="card" style="max-width:640px"><h2>Live data</h2><p style="margin:0 0 12px;font-size:14px">This page shows <b>${mode==='live'?'live data from your Worker':'sample data'}</b>. Open the downloaded <span class="num">dashboard/index.html</span> on your Mac, enter your Worker address and token below, and it reads your real state every 30 seconds. The token stays in that browser only, and this page only reads.</p>
+  <div class="field"><label for="url">Worker address</label><input id="url" placeholder="https://atomic-reels.example.workers.dev" value="${esc(u||(location.protocol.startsWith('http')&&!/claude/.test(location.host)?location.origin:''))}"></div>
+  <div class="field"><label for="tok">Worker token</label><input id="tok" type="password" autocomplete="off" placeholder="Paste your WORKER_TOKEN here, not in chat" value="${esc(t)}"></div>
+  <button class="btn" id="save">Connect and refresh</button> <button class="btn" id="demo">Use sample data</button><div id="cerr" style="color:var(--bad);font-size:13px;margin-top:10px">${esc(err)}</div></div>
+  <div class="sec card" style="max-width:640px"><h2>How to open the live app</h2><p style="font-size:14px;margin:0">Deploy the Worker (setup guide step 3), then double-click <span class="num">dashboard/index.html</span> in the project folder. Paste your Worker token into the box yourself, never into a chat. The scheduled centre tasks log to your portal database, so they show as a snapshot here.</p></div>`};
+</script>
+<script>
+/* ---------- app shell ---------- */
+const TITLES={overview:'Overview',agents:'Agents',tree:'Connections',pipeline:'Pipeline',performance:'Performance',learning:'Learning',activity:'Activity',settings:'Connect'};
+function current(){const h=location.hash.slice(1);return V[h]?h:'overview'}
+function render(){
+  if(!S)return;const D=derive(S,new Date());D.raw=S;const v=current();
+  document.title='Reels control room';$('#title').textContent=TITLES[v];
+  const o=$('#overall');o.className='pill '+D.level;o.textContent={green:'All good',amber:'Needs a look',red:'Action needed'}[D.level];
+  document.querySelectorAll('nav a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  const n=D.issues.length,b=$('#nAlerts');b.hidden=!n;b.textContent=n;
+  $('#banner').innerHTML=mode==='demo'?'<div class="demo">Sample data. Nothing here is real yet. Connect your Worker (Connect tab) in the downloaded copy of this page to see live numbers.</div>':'';
+  $('#view').innerHTML=V[v](D);
+  $('#navFoot').textContent=(mode==='live'?'Live \u00b7 ':'Sample \u00b7 ')+fmtT(new Date());
+  if(v==='settings'){$('#save').onclick=()=>{try{localStorage.setItem('rc_url',$('#url').value.trim().replace(/\/$/,''));localStorage.setItem('rc_tok',$('#tok').value.trim())}catch(e){}load()};$('#demo').onclick=()=>{try{localStorage.removeItem('rc_tok')}catch(e){}err='';S=demoData();mode='demo';render()}}
+}
+async function load(){
+  let url='',tok='';try{url=localStorage.getItem('rc_url')||'';tok=localStorage.getItem('rc_tok')||''}catch(e){}
+  if(!url&&/^https?:/.test(location.protocol)&&!/claude/.test(location.host))url='';
+  if(!url||!tok){if(!S){S=demoData();mode='demo'}render();return}
+  try{
+    const r=await Promise.all(NAMES.map(async n=>{const x=await fetch(url+'/state/'+n,{headers:{authorization:'Bearer '+tok}});if(x.status===401)throw new Error('The Worker rejected the token.');if(x.status===404)return null;if(!x.ok)throw new Error('Worker answered '+x.status+' for '+n);return x.json()}));
+    S={slots:r[0]||{},log:r[1]||[],ledger:r[2]||{items:[]},perf:r[3]||{videos:[]},registry:r[4]||{formats:[]},heartbeat:r[5]||{}};mode='live';err='';
+  }catch(e){err='Could not load live data: '+e.message+' Showing sample data.';if(!S||mode==='live'){S=demoData();mode='demo'}}
+  render();
+}
+window.addEventListener('hashchange',()=>render());
+$('#refresh').onclick=load;
+setInterval(()=>{$('#clock').textContent=new Intl.DateTimeFormat('en-AU',{timeZone:TZ,weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date())+' Melbourne'},1000);
+setInterval(()=>{if(mode==='live')load();else render()},30000);
+load();
+</script>
+
+<script>
+/* ---- motion layer: staggered entrance, count-up, live countdown, ring, flight path ---- */
+let lastView=null,NEXT=null,PH=null;
+const _render=render;
+function minsOf(d){const t=fmtT(d);return +t.slice(0,2)*60+ +t.slice(3)}
+function countUp(el){
+  const txt=el.textContent;if(/[:]/.test(txt)||!/\d/.test(txt))return;
+  const nums=[...txt.matchAll(/\d[\d,]*\.?\d*/g)].map(m=>({s:m[0],v:parseFloat(m[0].replace(/,/g,'')),d:(m[0].split('.')[1]||'').length,c:m[0].includes(',')}));
+  const parts=txt.split(/\d[\d,]*\.?\d*/);const t0=performance.now(),dur=900;
+  (function f(t){const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
+    el.textContent=parts.map((x,i)=>x+(nums[i]?(nums[i].v*e).toLocaleString('en-AU',{minimumFractionDigits:nums[i].d,maximumFractionDigits:nums[i].d}):'')).join('');
+    if(p<1)requestAnimationFrame(f);else el.textContent=txt})(t0);
+}
+function enhance(entering){
+  const D=derive(S,new Date());D.raw=S;const view=$('#view');
+  view.classList.toggle('enter',entering);
+  if(entering){view.querySelectorAll('.card,.hero,.sec>h2,.issue,.tile .v,.bar>i').forEach((el,i)=>el.style.setProperty('--i',Math.min(i%40,24)));
+    view.querySelectorAll('.cron i').forEach((el,i)=>el.style.setProperty('--i',i));
+    view.querySelectorAll('.tile .v').forEach(countUp)}
+  if(current()==='overview'){
+    const act=D.tasks.filter(t=>!t.paused),total=D.agents.length+act.length,ok=D.agents.filter(a=>a.st==='ok').length+act.filter(t=>t.st==='ok').length;
+    const hero=view.querySelector('.hero');
+    if(hero&&!hero.querySelector('.ring')){const r=26,c=2*Math.PI*r,pct=total?ok/total:0,cls=pct>.9?'':pct>.7?'warn':'bad';
+      hero.insertAdjacentHTML('beforeend',`<div class="ring ${cls}" title="${ok} of ${total} agents on time"><svg width="84" height="84" viewBox="0 0 64 64"><circle class="tr" cx="32" cy="32" r="${r}" fill="none" stroke-width="7"/><circle class="pg" cx="32" cy="32" r="${r}" fill="none" stroke-width="7" stroke-dasharray="${c}" stroke-dashoffset="${c}"/></svg><b>${ok}/${total}</b><small>on time</small></div>`);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{const p=hero.querySelector('.pg');if(p)p.style.strokeDashoffset=c*(1-pct)}))}
+    const h=[...view.querySelectorAll('.sec>h2')].find(x=>x.textContent==='Today');
+    if(h&&!view.querySelector('.track')){const today=dateKey(D.now),ts=D.slots.filter(s=>dateKey(s.scheduledAt)===today);
+      h.insertAdjacentHTML('afterend',`<div class="track" aria-hidden="true"><div class="done" id="done"></div>${ts.map(s=>`<div class="mk ${s.status}" style="left:${minsOf(s.scheduledAt)/14.4}%" title="${fmtT(s.scheduledAt)} ${s.status}">${s.key.slice(-2)}</div>`).join('')}<div class="ph" id="ph"></div></div><div class="hrs"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>`)}
+    const tile=[...view.querySelectorAll('.tile')].find(x=>x.querySelector('h2').textContent==='Next post');
+    NEXT=D.next?D.next.scheduledAt:null;
+    if(tile&&NEXT){tile.querySelector('.s').innerHTML=fmtD(NEXT)+' \u00b7 <b class="num" id="cd"></b>'}
+  }else NEXT=null;
+  tickLive();
+}
+function tickLive(){
+  const now=new Date(),cd=$('#cd');
+  if(cd&&NEXT){let s=Math.max(0,Math.round((new Date(NEXT)-now)/1000));const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+    cd.textContent='in '+(d?d+'d ':'')+(h?h+'h ':'')+String(m).padStart(2,'0')+'m '+String(x).padStart(2,'0')+'s'}
+  const ph=$('#ph');if(ph){const m=minsOf(now)+now.getSeconds()/60,p=m/14.4;ph.style.left=p+'%';const dn=$('#done');if(dn)dn.style.width=p+'%'}
+}
+render=function(){_render();if(!S)return;const v=current(),entering=v!==lastView;lastView=v;enhance(entering)};
+setInterval(tickLive,1000);
+$('#refresh').addEventListener('click',e=>{const b=e.currentTarget;b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin')});
+if(S)render();
+</script>
+
+<script>
+/* ---- people: every agent gets an icon and a real name ---- */
+const PEOPLE={
+ 'runner':['Rex','\u{1F680}'],'collector':['Cleo','\u{1F4E5}'],'insights-analyst':['Ines','\u{1F50E}'],'content':['Max','\u270D\uFE0F'],'captions':['Cara','\u{1F4AC}'],'chief':['Chloe','\u{1F451}'],'format-studio':['Felix','\u{1F3A8}'],'watchdog':['Wally','\u{1F415}'],'weekly-report':['Wendy','\u{1F4C5}'],
+ 'Chief of Staff':['Sloane','\u{1F9ED}'],'Morning brief (weekdays)':['Morgan','\u2600\uFE0F'],'Morning brief (daily)':['Dawn','\u{1F305}'],'Heartbeat':['Hart','\u{1F493}'],'Calendar protection check':['Cal','\u{1F5D3}\uFE0F'],
+ 'Website agent':['Webb','\u{1F310}'],'Enrolment agent':['Ellie','\u{1F393}'],'Parent comms agent':['Pia','\u{1F48C}'],'Enrolment follow-up list':['Finn','\u{1F4DE}'],'Waitlist and capacity check':['Wade','\u23F3'],'Founders\u2019 families count':['Flo','\u{1F3C6}'],
+ 'Purchases agent':['Penny','\u{1F9FE}'],'Overdue fee reminders':['Fred','\u{1F4B8}'],'Weekly business summary':['Summer','\u{1F4C8}'],
+ 'Newsletter agent':['Nell','\u{1F4F0}'],'Weekly AI account study posts':['Aiden','\u{1F4F1}'],'Monthly progress report drafts':['Prue','\u{1F4DD}'],'Monthly lapsed student check':['Lena','\u{1F514}'],'VCAA Study Design watch':['Vic','\u{1F4DA}'],
+ 'Monday worksheet drafts':['Wes','\u{1F9EA}'],'Sunday class log reminder':['Sunny','\u{1F4D3}'],'Daily enquiry reply drafts':['Ruby','\u2709\uFE0F']};
+AGENTS.forEach(a=>{const p=PEOPLE[a.id];a.who=p[0];a.ico=p[1];a.title=a.name;a.g='Reels';a.key=a.id});
+TASKS.forEach(t=>{const p=PEOPLE[t.n];t.who=p[0];t.ico=p[1];t.title=t.n;t.key=t.n});
+const hue=n=>[...n].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7);
+const GROUPS=['All','Needs attention','Reels','Leadership','Centre','Money','Content','Students','Other','Paused'];
+const AF={q:'',g:'All'};
+let VIS=[],OPEN=null;
+const attn=x=>x.st==='problem'||x.st==='late'||x.st==='never_ran';
+function everyone(D){return D.agents.concat(D.tasks)}
+function agCard(D,x){
+  const run=x.every||x.w,last=x.last||x.at,desc=x.role||x.d;
+  return`<div class="card ag${x.paused?' paused':''}" tabindex="0" role="button" data-ag="${esc(x.key)}" aria-label="${esc(x.who)}, ${esc(x.title)}. Open details"><div class="avatar" style="--h:${hue(x.who)}">${x.ico}</div><div><h3>${esc(x.who)}</h3><div class="ttl">${esc(x.title)}</div></div>${pill(x.st,x.label)}<p>${esc(desc)}</p><div class="meta2"><span>${esc(run)}</span><span>${x.paused?'paused':last?ago(last,D.now):'no run yet'}</span></div><span class="hint">Open \u2192</span></div>`}
+function gridHtml(D){
+  const q=AF.q.trim().toLowerCase();
+  VIS=everyone(D).filter(x=>(AF.g==='All'||(AF.g==='Needs attention'?attn(x):x.g===AF.g))&&(!q||(x.who+' '+x.title+' '+(x.role||x.d)).toLowerCase().includes(q)));
+  if(!VIS.length)return'<div class="card empty">No agents match. Try another filter.</div>';
+  const order=['Reels','Leadership','Centre','Money','Content','Students','Other','Paused'];
+  return order.map(g=>{const l=VIS.filter(x=>x.g===g);return l.length?`<div class="gh">${g==='Reels'?'Reels system':g==='Paused'?'Paused':'Centre: '+g}<span>${l.length}</span></div><div class="grid gA">${l.map(x=>agCard(D,x)).join('')}</div>`:''}).join('')}
+V.agents=D=>`<div class="toolbar"><input id="aq" type="search" placeholder="Search by name or job" aria-label="Search agents" value="${esc(AF.q)}"><div class="chips" role="group" aria-label="Filter agents">${GROUPS.map(g=>`<button class="chip${AF.g===g?' on':''}" data-g="${g}" aria-pressed="${AF.g===g}">${g}</button>`).join('')}</div></div>
+<div id="agrid">${gridHtml(D)}</div>
+<div class="sec card"><h2>Runners</h2>${D.runners.length?`<table class="tbl"><tr><th>Runner</th><th>Last check-in</th><th>State</th></tr>${D.runners.map(r=>`<tr><td>${r.name==='mac'?'\u{1F4BB} Mac (primary)':'\u2601\uFE0F GitHub (backup)'}</td><td>${ago(r.at,D.now)}</td><td>${pill(r.min>360?'red':r.min>60?'amber':'green',r.min>360?'down':r.min>60?'stale':'alive')}</td></tr>`).join('')}</table>`:'<div class="empty">No runner has checked in.</div>'}</div>
+<p style="font-size:12px;color:var(--ink2);margin:14px 0 0">${LIVE.ok?'Centre agents are live from your account, refreshed every minute (last '+ago(LIVE.at,D.now)+').':'Centre agents are a snapshot from '+SNAP+'.'} Click anyone for details.</p>`;
+
+/* drawer */
+document.body.insertAdjacentHTML('beforeend','<div id="scrim"></div><aside id="drawer" role="dialog" aria-modal="true" aria-label="Agent details" tabindex="-1"></aside>');
+let lastFocus=null;
+function openAgent(key,focus=true){
+  const D=derive(S,new Date());const all=everyone(D);const x=all.find(a=>a.key===key);if(!x)return;
+  OPEN=key;const list=(VIS.length&&VIS.some(v=>v.key===key)?VIS:all),i=list.findIndex(v=>v.key===key);
+  const prev=list[(i-1+list.length)%list.length],next=list[(i+1)%list.length];
+  const cur=(+fmtT(D.now).slice(0,2))+(+fmtT(D.now).slice(3))/60;
+  const cron=x.times&&(x.times.length||x.always)?`<div class="cron" aria-hidden="true" style="margin:6px 0 2px">${x.always?'<i style="left:0;width:100%;height:4px;top:9px;opacity:.35"></i>':x.times.map(t=>`<i style="left:${t/24*100}%"></i>`).join('')}<u style="left:${cur/24*100}%"></u></div><div class="hours"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`:'';
+  const issues=D.issues.filter(q=>q.owner===key||q.owner===x.id);
+  const last=x.last||x.at;
+  const d=$('#drawer');
+  d.innerHTML=`<div class="drawer-in"><div class="dh"><div class="avatar" style="--h:${hue(x.who)}">${x.ico}</div><div><h2>${esc(x.who)}</h2><div style="color:var(--ink2);font-size:14px">${esc(x.title)}</div><div style="margin-top:6px">${pill(x.st,x.label)}</div></div><button class="dx" id="dclose" aria-label="Close">\u00d7</button></div>
+  <div><p style="font-size:15px;margin:16px 0 0">${esc(x.role||x.d)}</p></div>
+  <div><div class="dgrid"><div><b>Group</b>${x.g==='Reels'?'Reels system':esc(x.g)}</div><div><b>Runs</b>${esc(x.every||x.w)}</div><div><b>Last run</b>${last?ago(last,D.now):'never'}</div><div><b>${x.m?'Model':'Reports to'}</b>${x.m?esc(x.m):x.id==='chief'?'Sloane (Chief of Staff)':'Chloe (Chief of Content)'}</div>${x.next&&!x.paused?`<div><b>Next run</b>${inn(x.next,D.now)}</div>`:''}${x.live?'<div><b>Data</b>Live from your account</div>':''}</div>${cron}</div>
+  <div>${x.sum?`<div class="dnote"><b style="font-size:11px;font-family:var(--mono);color:var(--ink2)">LAST SAID</b><br>${esc(x.sum)}</div>`:''}${x.err?`<div class="dnote bad">${esc(x.err)}</div>`:''}${issues.map(q=>`<div class="dnote bad">${pill(q.level)} ${esc(q.msg)}</div>`).join('')}${!x.sum&&!x.err&&!issues.length?'<div class="dnote">Nothing to flag.</div>':''}</div>
+  <div class="dact"><button class="btn pri" id="dcopy">Copy a question for Claude</button>${x.paused?'':'<button class="btn" id="dgo">Chief report</button>'}</div>
+  <div class="dnav"><button class="btn" data-ag="${esc(prev.key)}">\u2190 ${esc(prev.who)}</button><button class="btn" data-ag="${esc(next.key)}">${esc(next.who)} \u2192</button></div></div>`;
+  $('#scrim').classList.add('on');d.classList.add('on');
+  if(focus){lastFocus=document.activeElement;d.focus()}
+  $('#dclose').onclick=closeAgent;
+  $('#dcopy').onclick=e=>{const t=`How is ${x.who} (${x.title}) doing? Check its last run and tell me if anything needs fixing.`;try{navigator.clipboard.writeText(t);e.target.textContent='Copied. Paste it into the chat.'}catch(_){e.target.textContent=t}};
+  const g=$('#dgo');if(g)g.onclick=()=>{closeAgent();location.hash='activity'};
+}
+function closeAgent(){OPEN=null;$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.chip');if(c){AF.g=c.dataset.g;document.querySelectorAll('.chip').forEach(b=>{const on=b.dataset.g===AF.g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});refreshGrid();return}
+  if(e.target.id==='scrim'){closeAgent();return}
+  const a=e.target.closest('[data-ag]');if(a){openAgent(a.dataset.ag,!a.closest('#drawer'))}
+});
+document.addEventListener('input',e=>{if(e.target.id==='aq'){AF.q=e.target.value;refreshGrid()}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&OPEN){closeAgent();return}
+  if(OPEN&&(e.key==='ArrowRight'||e.key==='ArrowLeft')&&document.activeElement.tagName!=='INPUT'){const b=document.querySelectorAll('#drawer .dnav .btn')[e.key==='ArrowRight'?1:0];if(b)b.click();return}
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('ag')){e.preventDefault();openAgent(e.target.dataset.ag)}
+  if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&current()==='agents'){e.preventDefault();$('#aq').focus()}
+});
+function refreshGrid(){const g=$('#agrid');if(!g)return;const D=derive(S,new Date());g.innerHTML=gridHtml(D);g.classList.add('enter');g.querySelectorAll('.card').forEach((el,i)=>el.style.setProperty('--i',Math.min(i,16)))}
+const _r2=render;
+render=function(){if(document.activeElement&&document.activeElement.id==='aq')return;_r2();if(OPEN)openAgent(OPEN,false)};
+if(S)render();
+</script>
+
+<script>
+/* ---- connections tree ---- */
+const TR={mode:'org',cl:new Set(['g-lead','g-centre','g-money','g-content','g-stu','g-pause'])};
+const SYSTEMS=[
+ ['\u{1F4F8}','Instagram (Meta API)','Posts and reads Reels numbers',['runner','collector']],
+ ['\u2601\uFE0F','Cloudflare Worker + R2','Shared state, videos and leases',['runner','collector','insights-analyst','content','captions','chief','format-studio','watchdog','weekly-report']],
+ ['\u{1F4BB}','Mac + GitHub Actions','The two machines that post',['runner','watchdog']],
+ ['\u{1F399}\uFE0F','ElevenLabs','Voice-overs',['runner']],
+ ['\u{1F5C4}\uFE0F','Portal database (Supabase)','Enquiries, drafts, invoices, agent log',['Chief of Staff','chief','Calendar protection check','Website agent','Enrolment agent','Parent comms agent','Enrolment follow-up list','Waitlist and capacity check','Founders\u2019 families count','Purchases agent','Overdue fee reminders','Weekly business summary','Newsletter agent','Monthly progress report drafts','Monthly lapsed student check','VCAA Study Design watch']],
+ ['\u2709\uFE0F','Gmail','Reads enquiries, receipts, replies',['Morning brief (weekdays)','Enrolment agent','Purchases agent','Newsletter agent']],
+ ['\u{1F5D3}\uFE0F','Google Calendar','Clashes, events, study blocks',['Morning brief (weekdays)','Calendar protection check','Chief of Staff','Weekly AI account study posts']],
+ ['\u{1F4D3}','Notion','Price sheet, instructions, task board',['Website agent','Enrolment agent','Parent comms agent','Chief of Staff']],
+ ['\u{1F4C1}','Google Drive','Exam reports, textbooks, worksheets',['Newsletter agent','Weekly AI account study posts','Morning brief (weekdays)']],
+ ['\u{1F5BC}\uFE0F','Cloudinary','Newsletter images',['Newsletter agent']],
+ ['\u{1F4C8}','Alpha Vantage','Market data for the brief',['Morning brief (weekdays)']],
+ ['\u{1F50D}','Web search (VCAA)','Study design changes',['Vic'.length?'VCAA Study Design watch':'']],
+ ['\u{1F4F1}','Your phone (push)','Alerts and summaries',['runner','chief','watchdog','weekly-report','Chief of Staff','Calendar protection check','Website agent','Enrolment agent','Parent comms agent','Purchases agent','Overdue fee reminders','Weekly business summary','Newsletter agent','Founders\u2019 families count','Waitlist and capacity check','Enrolment follow-up list']]
+];
+const worst=a=>a.some(x=>x.st==='problem')?'problem':a.some(x=>x.st==='late'||x.st==='never_ran')?'late':a.every(x=>x.st==='idle')?'idle':'ok';
+function nodeHtml(x,d){return`<div class="nd" data-ag="${esc(x.key)}" tabindex="0" role="button" style="--d:${d}"><div class="avatar" style="--h:${hue(x.who)}">${x.ico}</div><div><b>${esc(x.who)}</b><small>${esc(x.title)}</small></div><span class="dot ${x.st}"></span></div>`}
+function branch(id,head,kids,d){const cl=TR.cl.has(id);return`<li class="${cl?'cl':''}"><div class="row">${kids?`<button class="tg" data-tg="${esc(id)}" aria-label="Expand or collapse" aria-expanded="${!cl}">\u25BE</button>`:''}${head}</div>${kids?`<ul>${kids}</ul>`:''}</li>`}
+function grpHead(ico,label,sub,st,d){return`<div class="nd grp" style="--d:${d}"><div style="font-size:18px">${ico}</div><div><b>${esc(label)}</b><small>${esc(sub)}</small></div>${st?`<span class="dot ${st}"></span>`:''}</div>`}
+function treeHtml(D){
+  const M=Object.fromEntries(everyone(D).map(x=>[x.key,x]));let d=0;const L=k=>M[k]&&`<li>${nodeHtml(M[k],d++)}</li>`;
+  if(TR.mode==='org'){
+    const grp=(id,ico,label,keys)=>{const xs=keys.map(k=>M[k]).filter(Boolean);return branch(id,grpHead(ico,label,xs.length+' agents',worst(xs),d++),keys.map(L).join(''))};
+    const reels=['runner','collector','insights-analyst','content','captions','format-studio','watchdog','weekly-report'];
+    const chloe=branch('chloe',nodeHtml(M.chief,d++),reels.map(L).join(''));
+    const T=g=>D.tasks.filter(t=>t.g===g&&!t.paused).map(t=>t.key);
+    const sloane=branch('sloane',nodeHtml(M['Chief of Staff'],d++),
+      chloe+grp('g-lead','\u{1F9ED}','Leadership',T('Leadership').filter(k=>k!=='Chief of Staff'))+grp('g-centre','\u{1F3EB}','Centre',T('Centre'))+grp('g-money','\u{1F4B0}','Money',T('Money'))+grp('g-content','\u{1F4E3}','Content',T('Content'))+grp('g-stu','\u{1F393}','Students',T('Students'))+grp('g-pause','\u23F8\uFE0F','Paused',D.tasks.filter(t=>t.paused).map(t=>t.key)));
+    const root=branch('root',`<div class="nd root" style="--d:0"><div class="avatar">\u{1F9D1}\u200D\u{1F4BC}</div><div><b>Virren</b><small>Owner, Atomic Academics</small></div></div>`,sloane);
+    return`<ul class="tree">${root}</ul>`}
+  const root=branch('root',`<div class="nd root" style="--d:0"><div class="avatar">\u{1F3EB}</div><div><b>Atomic Academics</b><small>${SYSTEMS.length} connected systems</small></div></div>`,
+    SYSTEMS.map(([ico,name,sub,keys],i)=>{const xs=[...new Set(keys)].map(k=>M[k]).filter(Boolean);return branch('s'+i,grpHead(ico,name,sub+' \u00b7 '+xs.length,worst(xs),d++).replace('nd grp','nd grp sys'),xs.map(x=>`<li>${nodeHtml(x,d++)}</li>`).join(''))}).join(''));
+  return`<ul class="tree">${root}</ul>`}
+V.tree=D=>`<div class="toolbar"><div class="chips" role="group" aria-label="Tree mode"><button class="chip${TR.mode==='org'?' on':''}" data-tm="org">Who reports to whom</button><button class="chip${TR.mode==='sys'?' on':''}" data-tm="sys">Systems and who uses them</button></div><button class="btn" id="tx">Expand all</button><button class="btn" id="tc">Collapse all</button></div>
+<div class="legend"><span><i style="background:var(--good)"></i>on time</span><span><i style="background:var(--warn)"></i>late</span><span><i style="background:var(--bad)"></i>problem</span><span><i style="background:var(--idle)"></i>paused</span><span>Click anyone for details</span></div>
+<div class="card" style="overflow-x:auto"><div id="tree">${treeHtml(D)}</div></div>`;
+function redrawTree(){const t=$('#tree');if(!t)return;const D=derive(S,new Date());t.innerHTML=treeHtml(D)}
+document.addEventListener('click',e=>{
+  const tg=e.target.closest('[data-tg]');if(tg){const id=tg.dataset.tg,li=tg.closest('li');li.classList.toggle('cl');li.classList.contains('cl')?TR.cl.add(id):TR.cl.delete(id);tg.setAttribute('aria-expanded',!li.classList.contains('cl'));return}
+  const tm=e.target.closest('[data-tm]');if(tm){TR.mode=tm.dataset.tm;TR.cl.clear();if(TR.mode==='org')['g-lead','g-centre','g-money','g-content','g-stu','g-pause'].forEach(x=>TR.cl.add(x));document.querySelectorAll('[data-tm]').forEach(b=>b.classList.toggle('on',b.dataset.tm===TR.mode));redrawTree();return}
+  if(e.target.id==='tx'){TR.cl.clear();redrawTree()}
+  if(e.target.id==='tc'){document.querySelectorAll('#tree li').forEach(li=>{if(li.querySelector(':scope>ul')&&li.querySelector(':scope>.row .tg')){const id=li.querySelector(':scope>.row .tg').dataset.tg;if(id!=='root')TR.cl.add(id)}});redrawTree()}
+});
+if(S)render();
+</script>
+
+<script>
+/* ---- live data: scheduled tasks + portal agent log, through the viewer's own connectors ---- */
+const MAP={'Chief of Staff':['chief of staff','chief'],'Morning brief (weekdays)':['#wk',null],'Morning brief (daily)':['#daily',null],'Heartbeat':['heartbeat',null],'Calendar protection check':['calendar protection','calendar'],
+'Website agent':['website agent','website'],'Enrolment agent':['enrolment agent','enrolment'],'Parent comms agent':['parent comms','parent-comms'],'Enrolment follow-up list':['enrolment follow-up','followup'],'Waitlist and capacity check':['waitlist','waitlist'],'Founders\u2019 families count':['founders','founders'],
+'Purchases agent':['purchases agent','purchases'],'Overdue fee reminders':['overdue fee','fee-reminders'],'Weekly business summary':['weekly business','weekly-summary'],'Newsletter agent':['newsletter agent','newsletter'],'Weekly AI account study posts':['weekly ai account',null],
+'Monthly progress report drafts':['monthly progress','progress-reports'],'Monthly lapsed student check':['monthly lapsed','lapsed'],'VCAA Study Design watch':['vcaa','vcaa'],'Monday worksheet drafts':['monday worksheet',null],'Sunday class log reminder':['sunday class log',null],'Daily enquiry reply drafts':['daily enquiry reply',null]};
+TASKS.forEach(t=>{const m=MAP[t.n];t.tn=m[0];t.log=m[1]});
+const NICK=['Quinn','Reese','Sage','Tate','Blair','Jules','Kit','Remi'];
+function cronH(c){const f=(c||'').replace(/^CRON_TZ=\S+\s+/,'').split(/\s+/);if(f.length<5)return 26;if(f[2]!=='*')return f[3]!=='*'?2400:790;if(f[4]!=='*'&&f[4]!=='1-5')return 192;return f[1].includes(',')?14:26}
+function matchTrigger(tr,t){const n=tr.name.toLowerCase(),wk=(tr.cron_expression||'').includes('1-5');if(t.tn==='#wk')return n==='morning brief'&&wk;if(t.tn==='#daily')return n==='morning brief'&&!wk;return n.includes(t.tn)}
+function applyTriggers(list){
+  const used=new Set();
+  TASKS.forEach(t=>{const tr=list.find(x=>!used.has(x.id)&&matchTrigger(x,t));if(!tr){t.paused=1;t.g='Paused';t.gone=1;return}
+    used.add(tr.id);t.live=1;t.gone=0;if(!t.g0)t.g0=t.g;t.paused=tr.enabled?0:1;t.g=tr.enabled?(t.g0==='Paused'?'Other':t.g0):'Paused';
+    const lr=tr.last_run;t.at=(lr&&lr.fired_at)||tr.last_fired_at||t.at;t.next=tr.next_run_at;
+    t.ok=lr?(lr.status==='ROUTINE_RUN_STATUS_SUCCEEDED'?1:lr.status==='ROUTINE_RUN_STATUS_FAILED'?0:null):null;
+    t.err=t.ok===0?'Failed: '+String(lr.failure_reason||'unknown').replace('ROUTINE_RUN_FAILURE_REASON_','').replace(/_/g,' ').toLowerCase():'';
+    if(!tr.enabled)t.at=null});
+  list.filter(x=>!used.has(x.id)&&x.enabled!==false).forEach((tr,i)=>{ // a scheduled task we have not met yet: add it automatically
+    const who=NICK[i%NICK.length];const lr=tr.last_run;
+    TASKS.push({n:tr.name,key:tr.name,title:tr.name,who,ico:'\u{1F916}',g:'Other',w:(tr.cron_expression||'').replace(/^CRON_TZ=\S+\s+/,''),m:(tr.derived_state&&tr.derived_state.model)||'default',h:cronH(tr.cron_expression),
+      at:(lr&&lr.fired_at)||tr.last_fired_at,ok:lr?(lr.status==='ROUTINE_RUN_STATUS_SUCCEEDED'?1:lr.status==='ROUTINE_RUN_STATUS_FAILED'?0:null):null,next:tr.next_run_at,live:1,d:'New scheduled task found on your account.'});PEOPLE[tr.name]=[who,'\u{1F916}']})
+}
+function applyLog(rows){
+  const by={};rows.forEach(r=>{if(!by[r.agent])by[r.agent]=r});
+  TASKS.forEach(t=>{const r=t.log&&by[t.log];t.lp=0;if(!r){return}
+    t.sum=r.summary;t.lp=r.status==='problem'?1:0;const ra=new Date(r.ran_at.replace(' ','T').replace(/\+00$/,'Z'));
+    if(!t.at||ra>new Date(t.at))t.at=ra.toISOString()})
+}
+function parseJson(res,open){let p=res&&res.payload;if(typeof p==='object'&&p)return p;let t=typeof p==='string'?p:(res.content||[]).map(c=>c.text||'').join('\n');
+  const a=t.indexOf(open),b=t.lastIndexOf(open==='['?']':'}');if(a<0||b<a)return null;try{return JSON.parse(t.slice(a,b+1))}catch(_){return null}}
+async function pullLive(mcp){
+  try{try{mcp.invalidate&&mcp.invalidate()}catch(_){}
+    let cursor,all=[];for(let i=0;i<10;i++){const res=await mcp.callTool('Claude Code Remote','list_triggers',Object.assign({limit:100,recurring:true},cursor?{cursor}:{}));
+      const j=parseJson(res,'{');if(!j||!Array.isArray(j.data))throw {code:'bad_shape'};all=all.concat(j.data);if(!j.has_more||!j.next_cursor)break;cursor=j.next_cursor}
+    applyTriggers(all);LIVE.ok=true;LIVE.at=new Date().toISOString();LIVE.err='';
+  }catch(e){LIVE.err=(e&&e.code)||'error'}
+  try{const res=await mcp.callTool('Supabase','execute_sql',{project_id:'xcbzolefvaghzuhczber',query:"select agent, status, left(summary,140) as summary, ran_at from public.agent_runs where ran_at > now() - interval '10 days' order by ran_at desc limit 300"});
+    const rows=parseJson(res,'[');if(rows){applyLog(rows);LIVE.logOk=true}}catch(e){LIVE.logOk=false}
+  badge();render();
+}
+function badge(){let b=$('#livebadge');if(!b){$('#clock').insertAdjacentHTML('beforebegin','<span class="pill" id="livebadge"></span>');b=$('#livebadge')}
+  b.className='pill '+(LIVE.ok?'ok':'idle');b.textContent=LIVE.ok?'Live \u00b7 '+(LIVE.logOk?'tasks + agent log':'tasks'):(LIVE.err?'Snapshot \u00b7 '+LIVE.err.replace(/_/g,' '):'Snapshot')}
+const _r4=render;
+render=function(){_r4();if(LIVE.ok&&mode==='demo'){const b=$('#banner');if(b)b.innerHTML='<div class="demo">Reels numbers are sample data until your Worker is connected. The centre agents are live from your account.</div>'}};
+(async()=>{badge();if(!(window.claude&&claude.use))return;let mcp=null;try{mcp=await claude.use('mcp')}catch(_){}
+  if(!mcp){LIVE.err='not connected';badge();return}
+  pullLive(mcp);setInterval(()=>pullLive(mcp),60000)})();
+</script>
+</body>
+</html>

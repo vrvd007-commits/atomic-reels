@@ -1,0 +1,85 @@
+{
+  "timezone": "Australia/Melbourne",
+  "postsPerDay": 4,
+  "slots": [
+    {
+      "id": "S1",
+      "time": "07:30",
+      "theme": "winner_iteration",
+      "durationSec": [
+        12,
+        20
+      ],
+      "renderLeadDays": 3
+    },
+    {
+      "id": "S2",
+      "time": "12:30",
+      "theme": "authority_trust",
+      "durationSec": [
+        12,
+        20
+      ],
+      "renderLeadDays": 3
+    },
+    {
+      "id": "S3",
+      "time": "16:00",
+      "theme": "local_and_founders",
+      "durationSec": [
+        12,
+        20
+      ],
+      "renderLeadDays": 3
+    },
+    {
+      "id": "S4",
+      "time": "19:30",
+      "theme": "experiment",
+      "durationSec": [
+        15,
+        45
+      ],
+      "renderLeadDays": 1,
+      "experiment": true
+    }
+  ],
+  "backup": {
+    "firstAttemptAfterMin": 15,
+    "retryAfterMin": 45,
+    "missedAfterMin": 90
+  },
+  "retry": {
+    "metaErrorCodes": [
+      2207052,
+      2207076,
+      2207117
+    ],
+    "containerStatusesToRetry": [
+      "ERROR",
+      "EXPIRED"
+    ],
+    "retryDelaySec": 60,
+    "maxRetries": 1
+  },
+  "antiRepetition": {
+    "videoHashWindowDays": 7,
+    "noBackToBackHookStructure": true,
+    "noBackToBackFormat": true
+  },
+  "experiment": {
+    "winsToPromote": 3,
+    "baselineWindowDays": 7
+  },
+  "launchAt": null,
+  "_launchAt": "Set to the ISO time you go live (for example 2026-12-20T07:30:00+11:00). Slots before it are ignored instead of being reported as missed.",
+  "aiLabel": true,
+  "ramp": {
+    "days": 7,
+    "slots": [
+      "S2",
+      "S4"
+    ],
+    "_note": "For the first 7 days after launchAt only these slots post (2 a day), then all four."
+  }
+}

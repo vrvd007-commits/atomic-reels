@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><script src="../_shared.js"></script></head><body><script>
+// countdown-trap: a 3-2-1 countdown of exam traps, each with its one-line fix. Kinetic type, no board.
+// data keys: hook, traps: [{ trap, fix }], captions, cta, subjectTag
+const { el, theme, prog, ease, brandBar, captionLayer, endCard } = RK;
+let draw = () => {};
+window.__init = async ({ data, brand, durationSec }) => {
+  theme(brand);
+  const C = brand.colors, F = brand.fonts;
+  const root = el(document.body, 'div', { position: 'absolute', inset: '0', background: C.navy, overflow: 'hidden' });
+  brandBar(root, brand, true);
+
+  const hook = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', top: '230px', font: `400 84px/1.05 '${F.display.family}'`, color: C.cream }, data.hook);
+
+  const traps = data.traps;
+  const n = traps.length;
+  const num = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', top: '560px', height: '420px', textAlign: 'center', font: `400 400px/420px '${F.display.family}'`, color: C.orange, opacity: '0' });
+  const bar = el(root, 'div', { position: 'absolute', left: '140px', top: '1000px', height: '12px', width: '0px', borderRadius: '6px', background: C.blue, opacity: '0' });
+  const trap = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', top: '1040px', textAlign: 'center', font: `800 66px/1.12 '${F.body.family}'`, color: C.cream, minHeight: '150px' });
+  const trapA = el(trap, 'span', {}), trapB = el(trap, 'span', { opacity: '0' }); // typed part + invisible rest, so the line never reflows
+  const fix = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', top: '1230px', textAlign: 'center', font: `700 54px/1.15 '${F.body.family}'`, color: C.orange, opacity: '0' });
+
+  const cap = captionLayer(root, brand, data.captions || []);
+  const end = endCard(root, brand, data.cta, durationSec - 3.0);
+
+  const start = 2.2, stop = durationSec - 3.4, seg = (stop - start) / n;
+  draw = t => {
+    cap(t);
+    const i = t < start ? -1 : Math.min(n - 1, Math.floor((t - start) / seg));
+    if (i < 0) { num.style.opacity = '0'; bar.style.opacity = '0'; trapA.textContent = ''; trapB.textContent = ''; fix.style.opacity = '0'; end(t); return; }
+    const local = (t - start - i * seg) / seg; // 0..1 within this trap
+    const pop = prog(t, start + i * seg, start + i * seg + 0.35, ease.back);
+    num.textContent = String(n - i);
+    num.style.opacity = '1';
+    num.style.transform = `scale(${1.5 - 0.5 * pop})`;
+    bar.style.opacity = '1';
+    bar.style.width = (800 * Math.min(1, local)) + 'px';
+    const text = traps[i].trap;
+    const typed = Math.ceil(text.length * prog(t, start + i * seg + 0.2, start + i * seg + seg * 0.45, ease.lin));
+    trapA.textContent = text.slice(0, typed);
+    trapB.textContent = text.slice(typed);
+    const fk = prog(t, start + i * seg + seg * 0.55, start + i * seg + seg * 0.7);
+    fix.textContent = traps[i].fix;
+    fix.style.opacity = String(fk);
+    fix.style.transform = `translateY(${(1 - fk) * 24}px)`;
+    end(t);
+  };
+};
+window.__seek = t => draw(t);
+</script></body></html>

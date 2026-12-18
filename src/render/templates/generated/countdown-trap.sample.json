@@ -1,0 +1,12 @@
+{ "data": {
+    "hook": "3 traps that cost Methods marks",
+    "subjectTag": "VCE METHODS",
+    "traps": [
+      { "trap": "Forgetting the chain rule on the exponential", "fix": "Differentiate the inside too: multiply by 3" },
+      { "trap": "Dropping the + c", "fix": "Every antiderivative needs + c" },
+      { "trap": "Rounding too early", "fix": "Keep exact values until the last line" }
+    ],
+    "captions": [ { "t0": 0.5, "t1": 4, "text": "Three traps cost marks" }, { "t0": 4, "t1": 8, "text": "Count them down with me" } ],
+    "cta": { "headline": "First week free", "sub": "Small classes. Max 10 students." }
+  },
+  "durations": [15, 30, 45] }

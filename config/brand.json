@@ -1,0 +1,62 @@
+{
+  "handle": "@atomicacademics",
+  "site": "atomicacademics.com.au",
+  "colors": {
+    "navy": "#0C2A5E",
+    "deepNavy": "#081C42",
+    "cream": "#FFF9F1",
+    "orange": "#FF7A3D",
+    "blue": "#2F55D4"
+  },
+  "fonts": {
+    "body": {
+      "family": "DM Sans",
+      "files": {
+        "400": "dm-sans-latin-400-normal.woff2",
+        "500": "dm-sans-latin-500-normal.woff2",
+        "700": "dm-sans-latin-700-normal.woff2",
+        "800": "dm-sans-latin-800-normal.woff2"
+      }
+    },
+    "display": {
+      "family": "Archivo Black",
+      "files": {
+        "400": "archivo-black-latin-400-normal.woff2"
+      }
+    },
+    "hand": {
+      "family": "Kalam",
+      "files": {
+        "400": "kalam-latin-400-normal.woff2",
+        "700": "kalam-latin-700-normal.woff2"
+      }
+    }
+  },
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "codec": "libx264",
+    "pixFmt": "yuv420p",
+    "audioCodec": "aac",
+    "audioBitrate": "160k"
+  },
+  "safeZone": {
+    "top": 220,
+    "bottom": 420,
+    "side": 72
+  },
+  "language": "en-AU",
+  "captionRules": {
+    "hookMaxChars": 125,
+    "benefitLines": [
+      1,
+      2
+    ],
+    "hashtags": [
+      3,
+      5
+    ],
+    "maxEmojis": 3
+  }
+}

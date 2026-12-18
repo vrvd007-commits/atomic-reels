@@ -1,0 +1,35 @@
+# Cloud backup runner. Runs every ~10 minutes. The Mac (Neo) is the primary; this one only acts if the Neo has not.
+name: tick
+on:
+  schedule: [{ cron: '*/10 * * * *' }]
+  workflow_dispatch: {}
+concurrency: { group: reels-tick, cancel-in-progress: false }
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Install Chrome, FFmpeg, fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg chromium-browser fonts-noto-color-emoji || sudo apt-get install -y -qq ffmpeg chromium
+          echo "CHROME_PATH=$(command -v chromium-browser || command -v chromium)" >> "$GITHUB_ENV"
+      - name: Piper fallback voice (only used if ElevenLabs is unavailable)
+        run: bash scripts/install-piper.sh
+      - name: Tick
+        env:
+          RUNNER_ID: github
+          STATE_DIR: ${{ github.workspace }}/data/state
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
+          PUBLIC_VIDEO_BASE: ${{ secrets.PUBLIC_VIDEO_BASE }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ALERT_URL: ${{ secrets.ALERT_URL }}
+          ALERT_KIND: ${{ vars.ALERT_KIND || 'ntfy' }}
+        run: node src/runner.js tick

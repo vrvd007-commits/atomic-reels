@@ -1,0 +1,71 @@
+{
+  "formats": [
+    {
+      "id": "whiteboard-solve",
+      "label": "Handwritten whiteboard solve",
+      "template": "whiteboard-solve",
+      "origin": "seed",
+      "status": "active",
+      "designElements": [
+        "handwriting",
+        "katex-maths",
+        "line-by-line-reveal",
+        "pen-dot",
+        "navy-or-cream-board"
+      ]
+    },
+    {
+      "id": "countdown-trap",
+      "label": "Exam trap countdown",
+      "template": "generated/countdown-trap",
+      "origin": "generated",
+      "status": "trial",
+      "designElements": [
+        "kinetic-type",
+        "countdown",
+        "typewriter",
+        "big-number"
+      ],
+      "idea": "3-2-1 of exam traps each with a one-line fix"
+    }
+  ],
+  "ideaBank": {
+    "note": "Starting points only, never a menu. The Content agent may ignore all of these, combine them, or invent something unrelated, and should prefer ideas that its own results and public-trend research support.",
+    "ideas": [
+      "spot-the-mistake: a worked solution with one wrong step, the error is circled at the end",
+      "exam-trap-countdown: a 3-2-1 build to a classic examiner trap",
+      "wrong-vs-right: split screen of the common answer against the correct one",
+      "text-thread: a fake chat between a student and a tutor that lands on the fix",
+      "notebook-flip: pages flipping with a highlighter pulling out the key line",
+      "graph-animation: a curve that transforms as a parameter changes",
+      "kinetic-type: one big number or word that drives the whole beat",
+      "chem-visual: particles, a titration curve or an equilibrium shift animated",
+      "anything else: different camera, pacing, colour use, data-viz, split timing, text-only, no-voice, ASMR-style writing"
+    ]
+  },
+  "hookStructures": [
+    "question",
+    "mistake-callout",
+    "challenge",
+    "pov",
+    "myth-bust",
+    "countdown",
+    "reveal",
+    "offer-first"
+  ],
+  "pillars": [
+    "small-classes",
+    "recorded-lessons",
+    "biweekly-progress-reports",
+    "founder-virren",
+    "first-week-free-deposit",
+    "founders-offer",
+    "local-suburbs"
+  ],
+  "suburbs": [
+    "Mickleham",
+    "Craigieburn",
+    "Donnybrook",
+    "Kalkallo"
+  ]
+}

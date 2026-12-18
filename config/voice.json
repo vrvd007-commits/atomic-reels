@@ -1,0 +1,27 @@
+{
+  "_note": "Default is 'Ava' (Australian, in the account's own voices, so it works on the free API tier). Library voices such as Ollie, Lachlan, Avi need a paid ElevenLabs plan to be used through the API. Change voiceId any time.",
+  "elevenlabs": {
+    "voiceId": "uTjS2qU5rL7YLLV66XrQ",
+    "model": "eleven_multilingual_v2",
+    "outputFormat": "mp3_44100_128",
+    "voiceSettings": {
+      "stability": 0.5,
+      "similarity_boost": 0.75,
+      "style": 0.2,
+      "use_speaker_boost": true
+    },
+    "maxScriptChars": 230,
+    "lowCreditsAlertAt": 0.2
+  },
+  "fallback": {
+    "macVoice": "Karen",
+    "espeakVoice": "en-au",
+    "piperModelEnv": "PIPER_MODEL"
+  },
+  "mix": {
+    "voiceLeadSec": 0.5,
+    "tailSec": 3.0,
+    "musicVolume": 0.16,
+    "targetLufs": -16
+  }
+}

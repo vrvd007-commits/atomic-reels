@@ -1,0 +1,14 @@
+{
+  "_note": "Placeholder. The Content agent reads the live Founders' count, deadline and opening state from the website settings before writing any caption. Edit only if the site is unreachable.",
+  "centreOpen": false,
+  "centreOpeningText": "opening February 2027",
+  "foundersTotal": 30,
+  "foundersRemaining": null,
+  "foundersDeadline": null,
+  "firstWeekFree": true,
+  "depositAud": 50,
+  "maxClassSize": 10,
+  "founder": { "name": "Virren Sharma", "atar": "96.60" },
+  "source": "manual-placeholder",
+  "fetchedAt": null
+}

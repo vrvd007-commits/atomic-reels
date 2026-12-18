@@ -1,0 +1,11 @@
+name = "atomic-reels-hub"
+main = "index.js"
+compatibility_date = "2026-01-01"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "atomic-reels"
+
+# Set the secret with:  npx wrangler secret put WORKER_TOKEN
+# Add a custom domain (for example reels.atomicacademics.com.au) in the Cloudflare dashboard so Instagram
+# fetches videos from a stable domain you own.

@@ -1,0 +1,92 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { renderVideo, renderStill, ROOT } from './render/engine.js';
+import { synthesize } from './render/voice.js';
+import { mixAudio, pickMusic, placeholderMusic } from './render/audio.js';
+import { buildCaptionTrack, planDuration } from './render/captions.js';
+import { checkVideoSpec, voiceIsAudible } from './render/check.js';
+import { sampleItem } from './samples.js';
+import { Registry } from './learn/registry.js';
+import { submitCandidate, learningReport } from './learn/lifecycle.js';
+import { chooseNext } from './learn/policy.js';
+
+const load = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'config', f), 'utf8'));
+const brand = load('brand.json');
+const voiceCfg = load('voice.json');
+const slots = load('slots.json');
+export const registry = new Registry({ seedsPath: path.join(ROOT, 'config/formats.json'), statePath: path.join(process.env.STATE_DIR || path.join(ROOT, 'data/state'), 'format_registry.json') });
+
+/** Turn a content item into a finished, checked MP4. Returns a report; never silently ships a bad file. */
+export async function produce(item, { slot, outDir, skipElevenLabs = false, log = console.log }) {
+  fs.mkdirSync(outDir, { recursive: true });
+  const cache = path.join(ROOT, 'cache');
+  const voice = await synthesize({ script: item.script, cfg: voiceCfg, cacheDir: path.join(cache, 'voice'), skipElevenLabs });
+  log(`voice: ${voice.engine}${voice.cached ? ' (cached)' : ''} ${voice.durationSec ? voice.durationSec.toFixed(2) + 's' : ''} ${voice.notes.join('; ')}`);
+
+  const mix = voiceCfg.mix;
+  const durationSec = planDuration({ voiceSec: voice.durationSec || 8, leadSec: mix.voiceLeadSec, tailSec: mix.tailSec, range: slot.durationSec });
+
+  let music = pickMusic(path.join(ROOT, 'assets/music'), item.script);
+  let usedPlaceholderMusic = false;
+  if (!music) {
+    music = await placeholderMusic(path.join(cache, 'placeholder-music.wav'), durationSec);
+    usedPlaceholderMusic = true;
+  }
+  const mixed = path.join(outDir, 'mix.m4a');
+  await mixAudio({ voicePath: voice.path, musicPath: music, durationSec, outFile: mixed, mix });
+
+  const spokenStart = mix.voiceLeadSec;
+  const captions = buildCaptionTrack(item.script, { startSec: spokenStart, durationSec: voice.durationSec || Math.max(4, durationSec - mix.tailSec - spokenStart) });
+  const data = { ...(item.data || {}), variant: item.params?.variant, hook: item.hook, problemLatex: item.problemLatex, subjectTag: item.subjectTag, steps: item.steps, captions, cta: item.cta };
+  const out = path.join(outDir, 'reel.mp4');
+  await renderVideo({ template: registry.templateFor(item.format), data, durationSec, audioPath: mixed, outPath: out, brand, onProgress: (i, n) => log(`  frame ${i}/${n}`) });
+
+  const spec = await checkVideoSpec(out, { durationSec: slot.durationSec, brand });
+  const speech = voice.path ? await voiceIsAudible(voice.path) : false;
+  return { out, durationSec, voice, usedPlaceholderMusic, spec, speechAudible: speech };
+}
+
+const [, , cmd, ...rest] = process.argv;
+if (cmd === 'still') {
+  // node src/cli.js still <seconds...>   -> out/still-<t>.png for design review
+  const times = rest.map(Number);
+  const dur = 16;
+  const captions = [{ t0: 0.5, t1: 3, text: 'Differentiate x squared' }, { t0: 3, t1: 6, text: 'times e to the three x.' }];
+  for (const t of times) {
+    const data = { variant: sampleItem.params.variant, hook: sampleItem.hook, problemLatex: sampleItem.problemLatex, subjectTag: sampleItem.subjectTag, steps: sampleItem.steps, captions, cta: sampleItem.cta };
+    const p = await renderStill({ template: sampleItem.format, data, durationSec: dur, t, outPath: path.join(ROOT, 'out', `still-${t}.png`), brand });
+    console.log(p);
+  }
+} else if (cmd === 'register') {
+  // node src/cli.js register <id> "<label>" "<element,element>" "<idea>"
+  const [id, label, els = '', idea = ''] = rest;
+  const f = registry.register({ id, label, template: `generated/${id}`, designElements: els.split(',').map(x => x.trim()).filter(Boolean), idea });
+  console.log(JSON.stringify(f, null, 2));
+} else if (cmd === 'stills') {
+  // node src/cli.js stills <id> [durationSec]  -> out/stills-<id>.png : six frames side by side, to LOOK at
+  const f = registry.get(rest[0]);
+  const sample = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/render/templates', `${f.template}.sample.json`), 'utf8'));
+  const dur = Number(rest[1]) || sample.durations?.[0] || 15;
+  const times = [0, 0.18, 0.36, 0.55, 0.78, 0.97].map(x => +(x * dur).toFixed(2));
+  const files = [];
+  for (const t of times) files.push(await renderStill({ template: f.template, data: sample.data, durationSec: dur, t, outPath: path.join(ROOT, 'out', `stills-${f.id}-${t}.png`), brand }));
+  const sheet = path.join(ROOT, 'out', `stills-${f.id}.png`);
+  const { execFileSync } = await import('node:child_process');
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...files.flatMap(x => ['-i', x]), '-filter_complex', `${files.map((_, i) => `[${i}:v]scale=360:640[s${i}]`).join(';')};${files.map((_, i) => `[s${i}]`).join('')}hstack=inputs=${files.length}`, '-frames:v', '1', sheet]);
+  console.log(sheet);
+} else if (cmd === 'qa') {
+  // node src/cli.js qa <format-id>   -> run the automated gate on a candidate; passing makes it a trial format
+  const r = await submitCandidate({ registry, id: rest[0], brand });
+  console.log(JSON.stringify(r, null, 2));
+  process.exitCode = r.ok ? 0 : 1;
+} else if (cmd === 'formats') {
+  const records = (JSON.parse(fs.existsSync(path.join(ROOT, 'data/state/performance_memory.json')) ? fs.readFileSync(path.join(ROOT, 'data/state/performance_memory.json'), 'utf8') : '{"videos":[]}')).videos;
+  console.log(JSON.stringify(learningReport({ registry, records }), null, 2));
+} else if (cmd === 'choose') {
+  // node src/cli.js choose standard|experiment
+  const records = (JSON.parse(fs.existsSync(path.join(ROOT, 'data/state/performance_memory.json')) ? fs.readFileSync(path.join(ROOT, 'data/state/performance_memory.json'), 'utf8') : '{"videos":[]}')).videos;
+  console.log(JSON.stringify(chooseNext({ registry, records, role: rest[0] || 'standard' }), null, 2));
+} else if (cmd === 'render-sample') {
+  const r = await produce(sampleItem, { slot: slots.slots[0], outDir: path.join(ROOT, 'out/sample') });
+  console.log(JSON.stringify(r, null, 2));
+}

@@ -1,0 +1,18 @@
+{
+  "name": "atomic-reels",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Autonomous Instagram Reels pipeline for @atomicacademics",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "render:sample": "node src/cli.js render-sample"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "katex": "^0.19.1",
+    "playwright-core": "^1.50.0"
+  }
+}

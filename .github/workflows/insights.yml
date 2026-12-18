@@ -1,0 +1,24 @@
+name: insights
+on:
+  schedule: [{ cron: '15 18 * * *' }]   # 18:15 UTC = 05:15 Melbourne (AEDT), before the Content agent at ~05:30
+  workflow_dispatch: {}
+concurrency: { group: reels-insights, cancel-in-progress: false }
+jobs:
+  insights:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Collect insights
+        env:
+          RUNNER_ID: github
+          STATE_DIR: ${{ github.workspace }}/data/state
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          ALERT_URL: ${{ secrets.ALERT_URL }}
+        run: node src/runner.js insights
