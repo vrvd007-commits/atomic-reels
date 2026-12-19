@@ -225,3 +225,10 @@ test('sync: still works when the network strips the ETag header (real Cloudflare
   const remote = JSON.parse(await (await h.fetchImpl(`${h.base}/state/content_ledger.json`, { headers: auth })).text());
   assert.equal(remote.items.length, 2);
 });
+
+test('buildFromEnv works without Instagram credentials (cloud agents) and the stand-in publisher fails loudly', async () => {
+  const { buildFromEnv } = await import('../src/runner.js');
+  const ctx = await buildFromEnv({ STATE_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'st-')) });
+  assert.ok(ctx.store && ctx.notify);
+  await assert.rejects(async () => ctx.publisher.quota(), /Instagram credentials are not set/);
+});

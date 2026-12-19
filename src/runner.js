@@ -68,7 +68,11 @@ export async function buildFromEnv(env = process.env, fetchImpl = globalThis.fet
   const sync = remote ? new RemoteSync({ baseUrl: env.WORKER_URL, token: env.WORKER_TOKEN, dir, fetchImpl }) : null;
   const lease = remote ? new RemoteLease({ baseUrl: env.WORKER_URL, token: env.WORKER_TOKEN, fetchImpl }) : new FileLease(dir);
   const uploader = dry || !remote ? new LocalUploader(path.join(ROOT, 'out/uploads')) : new WorkerUploader({ baseUrl: env.WORKER_URL, token: env.WORKER_TOKEN, publicBase: env.PUBLIC_VIDEO_BASE, fetchImpl });
-  const publisher = dry ? new DryRunPublisher() : new MetaPublisher({ isAiGenerated: cfg.aiLabel !== false, igUserId: env.IG_USER_ID, token: env.META_ACCESS_TOKEN, apiVersion: env.META_API_VERSION || 'v26.0', retryCfg: cfg.retry });
+  // The cloud agents (content, captions, watchdog...) have no Instagram token on purpose. They only read and write shared state,
+  // so build a stand-in that fails loudly if anything tries to post or read Instagram from there.
+  const noIg = !env.IG_USER_ID || !env.META_ACCESS_TOKEN;
+  const noPublisher = () => new Proxy({}, { get: (_, k) => (k === 'then' ? undefined : () => { throw new Error(`Instagram credentials are not set in this environment (tried ${String(k)})`); }) });
+  const publisher = dry ? new DryRunPublisher() : noIg ? noPublisher() : new MetaPublisher({ isAiGenerated: cfg.aiLabel !== false, igUserId: env.IG_USER_ID, token: env.META_ACCESS_TOKEN, apiVersion: env.META_API_VERSION || 'v26.0', retryCfg: cfg.retry });
   const produce = (item, { slot, slotKey }) => cli.produce(item, { slot, outDir: path.join(ROOT, 'out', slotKey), log: () => {} });
   const notify = alerts => sendAlerts(alerts, { url: env.ALERT_URL, kind: env.ALERT_KIND || 'ntfy', fetchImpl });
   return { store, sync, lease, uploader, publisher, produce, notify, cfg, brand, runnerId, registry: cli.registry };
