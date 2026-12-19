@@ -14,13 +14,17 @@ import { sendAlerts } from './core/alerts.js';
 import { MetaPublisher } from './publish/meta.js';
 import { InsightsCollector, collectAll } from './publish/insights.js';
 import { tick } from './pipeline/tick.js';
+import { autoDesignDue } from './agent/design.js';
+import { inspectRender } from './render/check.js';
 
 const PEER_STALE_MIN = 60, PEER_ALERT_EVERY_H = 6;
 
-export async function runTick({ store, sync, lease, publisher, produce, uploader, cfg, brand, runnerId, now = () => new Date(), notify = async () => {} }) {
+export async function runTick({ store, sync, lease, publisher, produce, uploader, cfg, brand, runnerId, registry = null, inspect = null, now = () => new Date(), notify = async () => {} }) {
   if (sync) { await sync.pull(); store.rebuildPublishCsv(); }
+  // Design fallback: a script the Design agent has not dressed yet is designed by plain code so the feed never goes empty.
+  const designer = registry ? t => autoDesignDue({ store, registry, cfg, brand, now: t }) : null;
   const onState = async () => { if (sync) await sync.push(); };
-  const res = await tick({ store, lease, publisher, produce, uploader, cfg, brand, runnerId, now, onState });
+  const res = await tick({ store, lease, publisher, produce, uploader, cfg, brand, runnerId, now, onState, designer, inspect });
 
   const t = now();
   const hb = store.readJson('heartbeat.json', {});
@@ -76,7 +80,7 @@ export async function buildFromEnv(env = process.env, fetchImpl = globalThis.fet
   const publisher = dry ? new DryRunPublisher() : noIg ? noPublisher() : new MetaPublisher({ isAiGenerated: cfg.aiLabel !== false, igUserId: env.IG_USER_ID, token: env.META_ACCESS_TOKEN, apiVersion: env.META_API_VERSION || 'v26.0', retryCfg: cfg.retry });
   const produce = (item, { slot, slotKey }) => cli.produce(item, { slot, outDir: path.join(ROOT, 'out', slotKey), log: () => {} });
   const notify = alerts => sendAlerts(alerts, { url: env.ALERT_URL, kind: env.ALERT_KIND || 'ntfy', fetchImpl });
-  return { store, sync, lease, uploader, publisher, produce, notify, cfg, brand, runnerId, registry: cli.registry };
+  return { store, sync, lease, uploader, publisher, produce, notify, cfg, brand, runnerId, registry: cli.registry, inspect: dry ? null : inspectRender };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {

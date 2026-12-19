@@ -1,6 +1,7 @@
 import { daySchedule, localDate, addDays } from '../core/time.js';
 import { validateItem, checkAntiRepetition, videoHash } from '../core/rules.js';
 import { publishSlot } from './publishSlot.js';
+import { checkRender, checkPost } from '../agent/checks.js';
 
 /**
  * One pass of the pipeline. Safe to run every few minutes from either runner: every step is idempotent.
@@ -8,9 +9,16 @@ import { publishSlot } from './publishSlot.js';
  *   2. For each slot that is due: publish (lease + crash-safe state machine in publishSlot).
  * A problem with one slot never stops the others. Returns what happened and the alerts to send.
  */
-export async function tick({ store, lease, publisher, produce, uploader, cfg, brand, runnerId, now = () => new Date(), leaseTtlSec = 900, onState }) {
+export async function tick({ store, lease, publisher, produce, uploader, cfg, brand, runnerId, now = () => new Date(), leaseTtlSec = 900, onState, designer = null, inspect = null }) {
   const alerts = []; const events = [];
   const nowD = now();
+  // Design step fallback: any script still waiting for a design when its render window opens is dressed by plain code.
+  if (designer) {
+    try { const r = await designer(nowD); for (const k of r?.accepted || []) events.push({ slot: k, outcome: 'DESIGNED_BY_FALLBACK' });
+      for (const u of r?.unresolved || []) alerts.push({ level: 'warn', text: `Slot ${u} has a script but no design and the fallback could not build one. Run the Design agent.` });
+      for (const x of r?.rejected || []) alerts.push({ level: 'warn', text: `Slot ${x.slot_key} fallback design rejected: ${x.problems.join('; ')}` });
+    } catch (e) { alerts.push({ level: 'warn', text: `Design fallback failed: ${e.message}` }); }
+  }
   const today = localDate(nowD, cfg.timezone);
   const maxLead = Math.max(...cfg.slots.map(s => s.renderLeadDays ?? 1));
 
@@ -42,6 +50,7 @@ export async function tick({ store, lease, publisher, produce, uploader, cfg, br
           continue;
         }
         if (item.status === 'blocked') continue;
+        if (item.status === 'scripted') { if (due) { store.upsertSlot(slot.key, { key: slot.key, status: state?.status || 'PENDING', scheduledAt: slot.scheduledAt.toISOString() }); store.transition(slot.key, 'MISSED', { error: 'script was never designed' }); alerts.push({ level: 'warn', text: `Slot ${slot.key} had a script but no design and was skipped` }); events.push({ slot: slot.key, outcome: 'MISSED_NO_DESIGN' }); } continue; }
 
         // ---- validate and render ahead ----
         if (!item.videoUrl) {
@@ -57,8 +66,16 @@ export async function tick({ store, lease, publisher, produce, uploader, cfg, br
           const hash = item.video_hash || videoHash(item);
           const out = await produce({ ...item, video_hash: hash }, { slot: slotCfg, slotKey: slot.key });
           if (!out.spec?.ok) throw new Error(`rendered video failed the spec check: ${(out.spec?.problems || []).join('; ')}`);
+          // Render checker: look inside the finished file (black frames, frozen picture, dead air, clipping, pacing) before it is allowed out.
+          let renderWarnings = [], renderMeasured = null;
+          if (inspect) {
+            const m = await inspect(out.out, { speechFile: out.voice?.path });
+            const rc = checkRender(m, { slotCfg, scriptChars: String(item.script || '').replace(/\*/g, '').length });
+            if (!rc.ok) throw new Error(`render check failed: ${rc.problems.join('; ')}`);
+            renderWarnings = rc.warnings; renderMeasured = m;
+          }
           const url = await uploader.put(out.out, `reels/${slot.key}.mp4`);
-          item = store.updateLedgerItem(slot.key, { status: 'rendered', video_hash: hash, videoUrl: url, durationSec: out.durationSec, voice_engine: out.voice?.engine, renderedAt: nowD.toISOString() });
+          item = store.updateLedgerItem(slot.key, { status: 'rendered', video_hash: hash, videoUrl: url, durationSec: out.durationSec, voice_engine: out.voice?.engine, renderedAt: nowD.toISOString(), render_warnings: renderWarnings, render_checked: !!inspect });
           events.push({ slot: slot.key, outcome: 'RENDERED' });
         }
 
@@ -67,6 +84,11 @@ export async function tick({ store, lease, publisher, produce, uploader, cfg, br
           const r = await publishSlot({ store, lease, publisher, slot: { ...slot, experiment: slot.experiment }, item, videoUrl: item.videoUrl, runnerId, cfg, now, leaseTtlSec, onState });
           alerts.push(...r.alerts);
           events.push({ slot: slot.key, outcome: r.outcome });
+          // Post checker: after a publish, confirm the record matches what was planned.
+          if (r.outcome === 'PUBLISHED') {
+            const pc = checkPost({ item: store.ledger().items.find(i => i.slot_key === slot.key), slotState: store.getSlot(slot.key) });
+            if (!pc.ok) alerts.push({ level: 'warn', text: `Post check for ${slot.key}: ${pc.problems.join('; ')}` });
+          }
         }
       } catch (err) {
         const lateH = (nowD - slot.scheduledAt) / 3600000;

@@ -13,7 +13,11 @@
         "pen-dot",
         "navy-or-cream-board"
       ],
-      "idea": "Handwritten whiteboard solve. A very different look from the house card style, so it runs in the experiment slot."
+      "idea": "Handwritten whiteboard solve. A very different look from the house card style, so it runs in the experiment slot.",
+      "variants": [
+        "navy",
+        "cream"
+      ]
     },
     {
       "id": "diagram-build",
@@ -28,7 +32,12 @@
         "karaoke-captions",
         "orange-site-pill"
       ],
-      "idea": "One or two chart panels whose parts appear exactly as the voice names them, with word-by-word captions"
+      "idea": "One or two chart panels whose parts appear exactly as the voice names them, with word-by-word captions",
+      "variants": [
+        "dark",
+        "blue",
+        "clean"
+      ]
     },
     {
       "id": "card-trap",
@@ -43,7 +52,12 @@
         "orange-site-pill",
         "kinetic-title"
       ],
-      "idea": "A headline question, the common mistake, then the fix, as cards that slide in one by one"
+      "idea": "A headline question, the common mistake, then the fix, as cards that slide in one by one",
+      "variants": [
+        "dark",
+        "blue",
+        "clean"
+      ]
     },
     {
       "id": "countdown-trap",
@@ -57,7 +71,8 @@
         "typewriter",
         "big-number"
       ],
-      "idea": "3-2-1 of exam traps each with a one-line fix"
+      "idea": "3-2-1 of exam traps each with a one-line fix",
+      "variants": []
     }
   ],
   "ideaBank": {
@@ -98,5 +113,13 @@
     "Craigieburn",
     "Donnybrook",
     "Kalkallo"
-  ]
+  ],
+  "design": {
+    "note": "Design is decided AFTER the script, by the design stage, never by the Content agent.",
+    "maxSecondsPerScriptChar": 0.0769,
+    "speechCharsPerSec": 13,
+    "palettes": {
+      "note": "Colours come only from config/brand.json. A variant picks the look; nobody invents hex colours."
+    }
+  }
 }

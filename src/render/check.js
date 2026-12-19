@@ -50,3 +50,32 @@ export async function checkVideoSpec(file, { durationSec, brand, minMeanVolumeDb
 export async function voiceIsAudible(voiceFile, minMeanVolumeDb = -40) {
   return (await meanVolume(voiceFile)) > minMeanVolumeDb;
 }
+
+/**
+ * Measures a finished video for the render checker (src/agent/checks.js: checkRender).
+ * Uses ffmpeg's own detectors: black frames, frozen picture, silence, peak loudness, and how many distinct moments the picture has.
+ */
+export async function inspectRender(file, { speechFile = null } = {}) {
+  const info = await probe(file);
+  const durationSec = parseFloat(info.format.duration);
+  const ff = async args => (await run('ffmpeg', ['-hide_banner', '-nostats', ...args]).catch(e => e)).stderr || '';
+  const sum = (text, re) => { let t = 0, m; while ((m = re.exec(text))) t += parseFloat(m[1]); return t; };
+  const longest = (text, re) => { let t = 0, m; while ((m = re.exec(text))) t = Math.max(t, parseFloat(m[1])); return t; };
+  const black = await ff(['-i', file, '-vf', 'blackdetect=d=0.2:pic_th=0.98', '-an', '-f', 'null', '-']);
+  const frozen = await ff(['-i', file, '-vf', 'freezedetect=n=-60dB:d=0.8', '-an', '-f', 'null', '-']);
+  const quiet = await ff(['-i', file, '-vn', '-af', 'silencedetect=n=-45dB:d=1.0', '-f', 'null', '-']);
+  const vol = await ff(['-i', file, '-vn', '-af', 'volumedetect', '-f', 'null', '-']);
+  const mean = /mean_volume:\s*(-?[\d.]+|-inf) dB/.exec(vol), max = /max_volume:\s*(-?[\d.]+|-inf) dB/.exec(vol);
+  const num = m => (m && m[1] !== '-inf' ? parseFloat(m[1]) : null);
+  // Distinct moments: sample 8 frames, hash their raw bytes, count different ones.
+  const hashes = new Set();
+  for (let i = 1; i <= 8; i++) {
+    const t = (durationSec * i) / 9;
+    const { stdout } = await run('ffmpeg', ['-v', 'error', '-ss', t.toFixed(2), '-i', file, '-frames:v', '1', '-vf', 'scale=48:86', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], { encoding: 'buffer', maxBuffer: 1 << 20 }).catch(() => ({ stdout: Buffer.alloc(0) }));
+    let h = 0; const b = stdout; for (let k = 0; k < b.length; k += 7) h = (h * 31 + (b[k] >> 3)) | 0; hashes.add(h);
+  }
+  let speechSec = null;
+  if (speechFile) { const sp = await probe(speechFile); speechSec = parseFloat(sp.format.duration); }
+  return { durationSec, meanVolumeDb: num(mean), maxVolumeDb: num(max), blackSec: sum(black, /black_duration:([\d.]+)/g), frozenSec: longest(frozen, /freeze_duration:\s*([\d.]+)/g),
+    silentLongestSec: longest(quiet, /silence_duration:\s*([\d.]+)/g), distinctFrames: hashes.size, speechSec };
+}

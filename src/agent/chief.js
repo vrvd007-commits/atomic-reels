@@ -7,6 +7,9 @@ import { DAY_MS } from './util.js';
 export const AGENTS = {
   'insights-analyst': { everyH: 26, label: 'Insights analyst' },
   'content': { everyH: 26, label: 'Content agent' },
+  'script-checker': { everyH: 26, label: 'Script checker' },
+  'design': { everyH: 26, label: 'Design agent' },
+  'design-checker': { everyH: 26, label: 'Design checker' },
   'captions': { everyH: 26, label: 'Captions + hashtags' },
   'format-studio': { everyH: 26, label: 'Format Studio' },
   'watchdog': { everyH: 4, label: 'Watchdog' },
@@ -49,9 +52,16 @@ export function chiefBrief({ store, registry, brand, cfg, offer = {}, now = new 
   for (const f of health.findings || []) if (f.level !== 'ok') issues.push({ owner: 'watchdog', code: f.code, detail: f.message, fix: f.fix });
   const undone = next24.filter(i => !i.caption_final);
   if (undone.length) issues.push({ owner: 'captions', code: 'CAPTIONS_PENDING', detail: `${undone.length} Reel(s) in the next 24h still use the draft caption` });
+  const undesigned = next24.filter(i => !i.format);
+  if (undesigned.length) issues.push({ owner: 'design', code: 'DESIGN_PENDING', detail: `${undesigned.length} Reel(s) in the next 24h have a script but no design yet (the code fallback will dress them if the Design agent does not)` });
+  const warned = ledger.filter(i => i.render_warnings?.length && now - new Date(i.renderedAt || 0) < DAY_MS);
+  if (warned.length) issues.push({ owner: 'watchdog', code: 'RENDER_WARNINGS', detail: `${warned.length} Reel(s) rendered with warnings: ${warned.slice(0, 3).map(i => `${i.slot_key} (${i.render_warnings.join('; ')})`).join(' | ')}` });
+  const stages = ledger.filter(i => new Date(i.scheduledAt) > now && i.status !== 'blocked').reduce((a, i) => { a[i.status] = (a[i.status] || 0) + 1; return a; }, {});
+  const unreviewed = ledger.filter(i => new Date(i.scheduledAt) > now && !['blocked', 'published'].includes(i.status) && !i.reviews?.script).length;
+  if (unreviewed) issues.push({ owner: 'script-checker', code: 'UNREVIEWED', detail: `${unreviewed} upcoming Reel(s) have not had a script review` });
   if (blocked.length) issues.push({ owner: 'content', code: 'ITEMS_BLOCKED', detail: `${blocked.length} planned item(s) failed the rules` });
   const status = issues.some(i => /URGENT|FAILED|MISSED|DOWN|OVERDUE|RUNWAY_LOW/.test(i.code) || health.level === 'urgent') ? 'red' : issues.length ? 'amber' : 'green';
-  return { generated_at: now.toISOString(), suggested_status: status, health_level: health.level, agents, issues, next_24h: next24, last_24h: last24, blocked,
+  return { generated_at: now.toISOString(), pipeline_stages: stages, suggested_status: status, health_level: health.level, agents, issues, next_24h: next24, last_24h: last24, blocked,
     learning: (({ measured, caution, top, bottom, experiments, by_format }) => ({ measured, caution, top, bottom, experiments, by_format: by_format.slice(0, 5) }))(buildAnalysis({ store, registry, cfg, now })), delegation: 'You oversee only. To get something fixed, fire the owning agent (fire_trigger) or alert; never edit scripts yourself.' };
 }
 
