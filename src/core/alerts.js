@@ -4,10 +4,12 @@ export async function sendAlerts(alerts, { url, kind = 'ntfy', fetchImpl = globa
   let sent = 0;
   for (const a of alerts) {
     try {
-      if (kind === 'ntfy') await fetchImpl(url, { method: 'POST', headers: { Title: title, Priority: a.level === 'urgent' ? 'urgent' : 'default' }, body: a.text });
-      else await fetchImpl(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: `${a.level === 'urgent' ? '🚨 ' : ''}${title}: ${a.text}`, content: `${title}: ${a.text}` }) });
+      let res;
+      if (kind === 'ntfy') res = await fetchImpl(url, { method: 'POST', headers: { Title: title, Priority: a.level === 'urgent' ? 'urgent' : 'default' }, body: a.text });
+      else res = await fetchImpl(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: `${a.level === 'urgent' ? '🚨 ' : ''}${title}: ${a.text}`, content: `${title}: ${a.text}` }) });
+      if (res && res.ok === false) throw new Error(`HTTP ${res.status}`);
       sent++;
-    } catch { /* an alert that cannot be delivered must never break the pipeline */ }
+    } catch (e) { console.error(`alert not delivered: ${e.cause?.code || e.message}`); /* an alert that cannot be delivered must never break the pipeline */ }
   }
-  return { sent };
+  return { sent, failed: alerts.length - sent };
 }

@@ -2,6 +2,7 @@
 //   node src/agent.js brief                -> prints the JSON brief (after pulling the latest shared state)
 //   node src/agent.js plan <plan.json>     -> validates the plan, writes accepted items to the ledger, pushes shared state, prints the verdict
 //   node src/agent.js note "<text>"        -> appends a lesson to performance memory notes
+import './core/proxy.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildFromEnv } from './runner.js';

@@ -3,6 +3,7 @@
 //   RUNNER_ID=neo|github     WORKER_URL, WORKER_TOKEN, PUBLIC_VIDEO_BASE (optional custom domain)
 //   META_ACCESS_TOKEN, IG_USER_ID, META_API_VERSION      ELEVENLABS_API_KEY
 //   ALERT_URL, ALERT_KIND=ntfy|json      DRY_RUN=1 (posts nothing, uploads nowhere)      STATE_DIR
+import './core/proxy.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Store } from './core/state.js';
