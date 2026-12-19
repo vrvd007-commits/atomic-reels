@@ -16,7 +16,7 @@ const goodCaption = [
   'Methods students lose marks on this one step every year',
   'Learn the exam trap and fix it in under a minute.',
   'Small classes of 10 mean every mistake gets caught.',
-  'Book your first week free at atomicacademics.com.au',
+  'Book your first week free at atomicacademics.com.au/study',
   '#vce #methods #vcemethods #atar #melbourne'
 ].join('\n');
 

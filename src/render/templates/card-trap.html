@@ -1,0 +1,135 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+<script src="../../../assets/katex/katex.min.js"></script>
+<script src="_shared.js"></script>
+<style>
+  html, body { background: #081C42; }
+  .katex { font-size: 1em; }
+</style>
+</head>
+<body>
+<div id="root" style="position:relative;width:1080px;height:1920px;overflow:hidden"></div>
+<script>
+/*
+  Format: "card trap" (the house style): a dark grid, a big headline with one orange word, and cards that
+  slide in one after another (question, the common mistake, the fix), ending on an orange website pill.
+  data = {
+    variant: 'dark' | 'blue' | 'clean',   // look; rotate it so back-to-back Reels differ
+    title: 'FORGOT *+ c*?',            // use \n for a second line; *orange* marks the accent
+    cards: [
+      { type: 'question', latex: '\\int 6x\\,dx = ?' },
+      { type: 'wrong',    latex: '3x^{2}', tag: 'Missing + c (-1 mark)' },
+      { type: 'work',     lines: ['latex', 'latex'], foot: 'constants vanish' },
+      { type: 'right',    latex: '3x^{2} + c', tag: 'add the constant' },
+      { type: 'pill',     text: 'Boundary given? f(0) = 4, solve for c' }
+    ],
+    subjectTag, captions: [{t0,t1,text}], cta: {headline, sub}
+  }
+*/
+(function () {
+  let draw;
+  window.__init = async function ({ data, brand, durationSec }) {
+    const { el, prog, ease, theme, brandBar, captionLayer } = RK;
+    theme(brand);
+    const C = brand.colors, F = brand.fonts;
+    const root = document.getElementById('root');
+    const variant = data.variant || 'dark';
+    // three looks of the same house style, so consecutive Reels are not identical: dark (orange glow), blue (blue glow), clean (no grid, navy gradient)
+    const glow = variant === 'blue' ? `radial-gradient(1000px 800px at 85% 92%, rgba(47,85,212,0.38), rgba(47,85,212,0) 70%)`
+      : variant === 'clean' ? `linear-gradient(180deg, ${C.navy}, ${C.deepNavy} 70%)`
+      : `radial-gradient(900px 700px at 50% 6%, rgba(255,122,61,0.10), rgba(255,122,61,0) 70%)`;
+    root.style.background = variant === 'clean' ? glow : `${glow}, ${C.deepNavy}`;
+    if (variant !== 'clean') el(root, 'div', { position: 'absolute', inset: '0', opacity: '0.55',
+      backgroundImage: 'linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px)',
+      backgroundSize: '54px 54px' });
+    brandBar(root, brand, true);
+    el(root, 'div', { position: 'absolute', right: '72px', top: '124px', font: `500 34px '${F.body.family}'`, color: C.cream, opacity: '0.7' }, brand.handle);
+
+    // headline: lines split on \n, *accent* in orange
+    const title = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', top: '215px', textAlign: 'center', font: `400 118px/1.04 '${F.display.family}'`, color: C.cream });
+    String(data.title || data.hook).split('\n').forEach(line => {
+      const row = el(title, 'div', {});
+      line.split(/(\*[^*]+\*)/).filter(Boolean).forEach(part => {
+        const acc = part.startsWith('*');
+        el(row, 'span', { color: acc ? C.orange : C.cream }, acc ? part.slice(1, -1) : part);
+      });
+    });
+    const tlines = String(data.title || data.hook).split('\n').length;
+    const top0 = 215 + tlines * 124 + 40;
+
+    const icon = (parent, ok) => {
+      const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      s.setAttribute('width', '54'); s.setAttribute('height', '54'); s.setAttribute('viewBox', '0 0 24 24');
+      s.style.flex = 'none';
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', ok ? 'M4 12.5 L9.5 18 L20 6.5' : 'M5 5 L19 19 M19 5 L5 19');
+      p.setAttribute('fill', 'none'); p.setAttribute('stroke', ok ? C.good : C.bad); p.setAttribute('stroke-width', '3.4'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+      s.appendChild(p); parent.appendChild(s); return s;
+    };
+    const tex = (parent, latex, size, color) => { const d = el(parent, 'div', { font: `400 ${size}px '${F.body.family}'`, color: color || C.cream }); katex.render(latex, d, { throwOnError: false }); return d; };
+
+    const H = { question: 150, wrong: 150, right: 150, work: 232, pill: 92 };
+    const GAP = 28;
+    const cards = [];
+    let y = top0;
+    (data.cards || []).forEach(c => {
+      const h = H[c.type] || 150;
+      const card = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', top: y + 'px', height: h + 'px', boxSizing: 'border-box', opacity: '0' });
+      y += h + GAP;
+      if (c.type === 'pill') {
+        Object.assign(card.style, { border: `3px solid ${C.orange}`, borderRadius: '999px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,122,61,0.08)' });
+        el(card, 'div', { font: `700 40px '${F.body.family}'`, color: C.cream, textAlign: 'center', padding: '0 30px' }, c.text);
+        cards.push({ card, c });
+        return;
+      }
+      const border = c.type === 'wrong' ? 'rgba(229,72,77,0.55)' : c.type === 'right' ? 'rgba(46,194,126,0.55)' : 'rgba(255,255,255,0.10)';
+      Object.assign(card.style, { background: 'rgba(12,42,94,0.78)', border: `2px solid ${border}`, borderRadius: '26px', display: 'flex', alignItems: 'center', gap: '24px', padding: '0 36px' });
+      let mark = null, tag = null;
+      if (c.type === 'work') {
+        card.style.flexDirection = 'column'; card.style.alignItems = 'flex-start'; card.style.justifyContent = 'center'; card.style.gap = '6px';
+        (c.lines || []).forEach(l => tex(card, l, 46));
+        el(card, 'div', { font: `700 34px '${F.body.family}'`, color: '#5BB8FF' }, c.foot || '');
+      } else {
+        tex(card, c.latex, c.type === 'question' ? 72 : 78, c.type === 'question' ? C.cream : C.cream);
+        if (c.type === 'wrong' || c.type === 'right') {
+          el(card, 'div', { flex: '1' });
+          mark = icon(card, c.type === 'right');
+          if (c.tag) tag = el(card, 'div', { font: `700 34px '${F.body.family}'`, color: c.type === 'right' ? C.good : C.bad, border: `2px solid ${c.type === 'right' ? C.good : C.bad}`, borderRadius: '999px', padding: '8px 22px', whiteSpace: 'nowrap', maxWidth: '420px', overflow: 'hidden' }, c.tag);
+        }
+      }
+      cards.push({ card, c, mark, tag });
+    });
+
+    const ctaTop = Math.min(y + 8, 1390);
+    const cta = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', top: ctaTop + 'px', display: 'flex', justifyContent: 'center', opacity: '0' });
+    el(cta, 'div', { font: `800 50px '${F.body.family}'`, color: C.deepNavy, background: C.orange, padding: '22px 52px', borderRadius: '999px', boxShadow: '0 10px 40px rgba(255,122,61,0.35)' }, brand.site);
+    const cap = captionLayer(root, brand, data.captions || [], { top: 1440 });
+
+    const n = cards.length;
+    const t0 = 0.2, t1 = Math.max(t0 + n * 0.8, durationSec - 5.0);
+    const step = n > 1 ? (t1 - t0) / n : 1;
+    const ctaAt = durationSec - 3.3;
+
+    draw = function (t) {
+      cap(t);
+      cards.forEach((k, i) => {
+        const at = t0 + i * step, a = prog(t, at, at + 0.42, ease.back);
+        const o = prog(t, at, at + 0.25, ease.out);
+        k.card.style.opacity = String(o);
+        k.card.style.transform = `translateY(${(1 - Math.min(1, a)) * 36}px)`;
+        if (k.mark) { const m = prog(t, at + 0.35, at + 0.75, ease.back); k.mark.style.transform = `scale(${m})`; k.mark.style.opacity = String(Math.min(1, m)); }
+        if (k.tag) { k.tag.style.opacity = String(prog(t, at + 0.5, at + 0.8)); }
+      });
+      const c = prog(t, ctaAt, ctaAt + 0.4, ease.back);
+      cta.style.opacity = String(Math.min(1, c));
+      cta.style.transform = `translateY(${(1 - Math.min(1, c)) * 30}px) scale(${0.94 + 0.06 * Math.min(1, c)})`;
+    };
+  };
+  window.__seek = t => draw(t);
+})();
+</script>
+</body>
+</html>

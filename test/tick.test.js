@@ -105,3 +105,16 @@ test('a video that fails the spec check is not uploaded or posted', async () => 
   assert.equal(uploaded, false);
   assert.ok(r.alerts.some(a => /spec check/.test(a.text)));
 });
+
+test('a due slot whose render keeps failing is given up after 3 hours, not retried forever', async () => {
+  const day = '2026-12-20', slot = daySchedule(day, cfg).find(s => s.slotId === 'S1');
+  const late = new Date(slot.scheduledAt.getTime() + 4 * 3600000);
+  const e = env(late); e.store.addLedgerItem(item(day, 'S1', { status: 'planned' }));
+  const r = await e.run({ produce: async () => { throw new Error('Voice problem'); } });
+  assert.ok(r.events.some(x => x.slot === slot.key && x.outcome === 'MISSED_AFTER_ERRORS'));
+  assert.equal(e.store.getSlot(slot.key).status, 'MISSED');
+  const soon = new Date(slot.scheduledAt.getTime() + 10 * 60000);
+  const e2 = env(soon); e2.store.addLedgerItem(item(day, 'S1', { status: 'planned' }));
+  const r2 = await e2.run({ produce: async () => { throw new Error('Voice problem'); } });
+  assert.ok(r2.events.some(x => x.slot === slot.key && x.outcome === 'ERROR'), 'an early failure is just retried');
+});

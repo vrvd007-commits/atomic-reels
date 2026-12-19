@@ -20,15 +20,33 @@ function isCreditProblem(status, body) {
   return status === 401 || status === 402 || /quota|credit|exceeded/i.test(body || '');
 }
 
+/** ElevenLabs gives a start and end time for every character; fold that into one entry per word. */
+export function wordsFromAlignment(al) {
+  const ch = al?.characters || [], st = al?.character_start_times_seconds || [], en = al?.character_end_times_seconds || [];
+  const words = []; let cur = null;
+  ch.forEach((c, i) => {
+    if (/\s/.test(c)) { if (cur) { words.push(cur); cur = null; } return; }
+    if (!cur) cur = { w: '', t0: st[i], t1: en[i] };
+    cur.w += c; cur.t1 = en[i];
+  });
+  if (cur) words.push(cur);
+  return words;
+}
+
 async function elevenlabs({ script, cfg, apiKey, fetchImpl, outFile }) {
-  const url = `https://api.elevenlabs.io/v1/text-to-speech/${cfg.voiceId}?output_format=${cfg.outputFormat}`;
+  const url = `https://api.elevenlabs.io/v1/text-to-speech/${cfg.voiceId}/with-timestamps?output_format=${cfg.outputFormat}`;
   const body = JSON.stringify({ text: script, model_id: cfg.model, voice_settings: cfg.voiceSettings });
   let lastErr;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await fetchImpl(url, { method: 'POST', headers: { 'xi-api-key': apiKey, 'content-type': 'application/json', accept: 'audio/mpeg' }, body });
+    const res = await fetchImpl(url, { method: 'POST', headers: { 'xi-api-key': apiKey, 'content-type': 'application/json', accept: 'application/json' }, body });
+    if ([404, 405, 422].includes(res.status)) { // timestamps not available for this voice or model: plain audio, captions are then timed by length
+      const plain = await fetchImpl(url.replace('/with-timestamps', ''), { method: 'POST', headers: { 'xi-api-key': apiKey, 'content-type': 'application/json', accept: 'audio/mpeg' }, body });
+      if (plain.ok) { fs.writeFileSync(outFile, Buffer.from(await plain.arrayBuffer())); return null; }
+    }
     if (res.ok) {
-      fs.writeFileSync(outFile, Buffer.from(await res.arrayBuffer()));
-      return;
+      const j = await res.json();
+      fs.writeFileSync(outFile, Buffer.from(j.audio_base64, 'base64'));
+      return wordsFromAlignment(j.alignment || j.normalized_alignment);
     }
     const text = await res.text().catch(() => '');
     lastErr = Object.assign(new Error(`ElevenLabs ${res.status}: ${text.slice(0, 200)}`), { status: res.status, creditProblem: isCreditProblem(res.status, text) });
@@ -82,19 +100,21 @@ export async function localTts({ script, cfg, outFile, env = process.env }) {
 export async function synthesize({ script, cfg, cacheDir, env = process.env, fetchImpl = globalThis.fetch, skipElevenLabs = false }) {
   fs.mkdirSync(cacheDir, { recursive: true });
   const ttsCfg = cfg.elevenlabs;
-  const key = cacheKey({ script, voice: ttsCfg.voiceId, model: ttsCfg.model, s: ttsCfg.voiceSettings });
+  const key = cacheKey({ v: 2, script, voice: ttsCfg.voiceId, model: ttsCfg.model, s: ttsCfg.voiceSettings });
+  const wordsFile = path.join(cacheDir, `${key}.words.json`);
   const cached = path.join(cacheDir, `${key}.mp3`);
   const notes = [];
 
   if (fs.existsSync(cached)) {
-    return { path: cached, engine: 'elevenlabs', cached: true, durationSec: await audioDuration(cached), notes };
+    return { path: cached, engine: 'elevenlabs', cached: true, durationSec: await audioDuration(cached), words: fs.existsSync(wordsFile) ? JSON.parse(fs.readFileSync(wordsFile, 'utf8')) : null, notes };
   }
   if (script.length > ttsCfg.maxScriptChars) notes.push(`script is ${script.length} chars (budget ${ttsCfg.maxScriptChars})`);
 
   if (!skipElevenLabs && env.ELEVENLABS_API_KEY && ttsCfg.voiceId) {
     try {
-      await elevenlabs({ script, cfg: ttsCfg, apiKey: env.ELEVENLABS_API_KEY, fetchImpl, outFile: cached });
-      return { path: cached, engine: 'elevenlabs', cached: false, durationSec: await audioDuration(cached), notes };
+      const words = await elevenlabs({ script, cfg: ttsCfg, apiKey: env.ELEVENLABS_API_KEY, fetchImpl, outFile: cached });
+      fs.writeFileSync(wordsFile, JSON.stringify(words));
+      return { path: cached, engine: 'elevenlabs', cached: false, durationSec: await audioDuration(cached), words, notes };
     } catch (e) {
       notes.push(`elevenlabs failed: ${e.message}`);
       if (e.creditProblem) notes.push('CREDIT_OR_KEY_PROBLEM');

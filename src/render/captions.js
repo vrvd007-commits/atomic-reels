@@ -29,3 +29,25 @@ export function planDuration({ voiceSec, leadSec, tailSec, range }) {
   const wanted = voiceSec + leadSec + tailSec;
   return Math.min(range[1], Math.max(range[0], Math.ceil(wanted * 2) / 2));
 }
+
+
+/** The script as spoken: *word* markers (which mark orange key words on screen) are removed. */
+export const spokenText = script => String(script).replace(/\*/g, '');
+
+/**
+ * One entry per spoken word: { w, key, t0, t1 } on the Reel's own clock (seconds).
+ * `words` are the voice engine's own timings (relative to the start of the speech) when it gave them; otherwise
+ * the words are spread over the speech in proportion to their length. `*word*` in the script marks a key word.
+ */
+export function buildWordTrack(script, { words, startSec, durationSec }) {
+  const toks = String(script).trim().split(/\s+/).filter(Boolean);
+  const out = toks.map(tok => ({ w: tok.replace(/\*/g, ''), key: tok.includes('*') }));
+  if (Array.isArray(words) && words.length === toks.length) {
+    words.forEach((x, i) => { out[i].t0 = +(startSec + x.t0).toFixed(3); out[i].t1 = +(startSec + x.t1).toFixed(3); });
+  } else {
+    const total = out.reduce((n, x) => n + x.w.length + 1, 0) || 1;
+    let t = startSec;
+    for (const x of out) { const len = ((x.w.length + 1) / total) * durationSec; x.t0 = +t.toFixed(3); x.t1 = +(t + len).toFixed(3); t += len; }
+  }
+  return out;
+}

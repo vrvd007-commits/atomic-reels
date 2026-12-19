@@ -112,7 +112,7 @@ export async function qaTemplate({ template, data, durationSec, brand, chromePat
     if (!hasContract) { addProblem(problems, 'NO_CONTRACT', 'template must define window.__init and window.__seek'); return { ok: false, problems, stats }; }
 
     try {
-      await page.evaluate(async ctx => { await window.__init(ctx); await document.fonts.ready; }, { data, brand, durationSec });
+      await page.evaluate(async ctx => { window.__karaokeWords = (ctx.data && ctx.data.words) || null; await window.__init(ctx); await document.fonts.ready; }, { data, brand, durationSec });
     } catch (e) { addProblem(problems, 'INIT_FAILED', String(e.message || e)); return { ok: false, problems, stats }; }
 
     const allowed = new Set([...Object.values(brand.fonts).map(f => f.family.toLowerCase()), 'sans-serif', 'serif', 'monospace', 'system-ui']);

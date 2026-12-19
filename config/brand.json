@@ -1,12 +1,14 @@
 {
-  "handle": "@atomicacademics",
-  "site": "atomicacademics.com.au",
+  "handle": "@ai.atomic.academics",
+  "site": "atomicacademics.com.au/study",
   "colors": {
     "navy": "#0C2A5E",
     "deepNavy": "#081C42",
     "cream": "#FFF9F1",
     "orange": "#FF7A3D",
-    "blue": "#2F55D4"
+    "blue": "#2F55D4",
+    "good": "#2EC27E",
+    "bad": "#E5484D"
   },
   "fonts": {
     "body": {

@@ -48,6 +48,8 @@ export const MERGES = {
   'performance_memory.json': mergePerf, 'format_registry.json': mergeRegistry, 'heartbeat.json': mergeHeartbeat
 };
 
+const bareEtag = v => (v ? v.trim().replace(/^W\//, '').replace(/^"(.*)"$/, '$1') : v);
+
 export class RemoteSync {
   constructor({ baseUrl, token, dir, fetchImpl = globalThis.fetch, maxAttempts = 6 }) {
     Object.assign(this, { baseUrl, token, dir, fetchImpl, maxAttempts }); this.etags = {};
@@ -59,14 +61,14 @@ export class RemoteSync {
     const r = await this.fetchImpl(`${this.baseUrl}/state/${name}`, { headers: { authorization: `Bearer ${this.token}` } });
     if (r.status === 404) return null;
     if (!r.ok) throw new Error(`state read ${name}: HTTP ${r.status}`);
-    return { data: JSON.parse(await r.text()), etag: r.headers.get('etag') };
+    return { data: JSON.parse(await r.text()), etag: r.headers.get('x-state-etag') || r.headers.get('etag') }; // the network can strip ETag; x-state-etag is ours
   }
   /** Bring the other runner's changes in. */
   async pull() {
     for (const [name, merge] of Object.entries(MERGES)) {
       const remote = await this._get(name);
       if (!remote) { delete this.etags[name]; continue; }
-      this.etags[name] = remote.etag;
+      this.etags[name] = bareEtag(remote.etag);
       this._write(name, merge(this._local(name), remote.data));
     }
   }
@@ -78,11 +80,11 @@ export class RemoteSync {
         if (local === undefined) break;
         const headers = { authorization: `Bearer ${this.token}`, 'content-type': 'application/json', ...(this.etags[name] ? { 'if-match': this.etags[name] } : { 'if-none-match': '*' }) };
         const r = await this.fetchImpl(`${this.baseUrl}/state/${name}`, { method: 'PUT', headers, body: JSON.stringify(local) });
-        if (r.ok) { this.etags[name] = r.headers.get('etag'); break; }
+        if (r.ok) { this.etags[name] = bareEtag(r.headers.get('x-state-etag') || r.headers.get('etag')); break; }
         if (r.status !== 412) throw new Error(`state write ${name}: HTTP ${r.status}`);
         if (attempt >= this.maxAttempts) throw new Error(`state write ${name}: still conflicting after ${attempt} merges`);
         const remote = await this._get(name);
-        if (remote) { this.etags[name] = remote.etag; this._write(name, merge(local, remote.data)); } else delete this.etags[name];
+        if (remote) { this.etags[name] = bareEtag(remote.etag); this._write(name, merge(local, remote.data)); } else delete this.etags[name];
       }
     }
   }

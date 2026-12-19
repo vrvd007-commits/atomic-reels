@@ -13,7 +13,7 @@ import { aggregate } from '../src/learn/score.js';
 const cfg = JSON.parse(fs.readFileSync(new URL('../config/slots.json', import.meta.url)));
 const brand = JSON.parse(fs.readFileSync(new URL('../config/brand.json', import.meta.url)));
 const NOW = new Date('2026-12-19T20:00:00Z');
-const cap = (hook, tags = '#vce #vcemethods #atar') => [hook, 'Small classes of 10 catch every slip early.', 'Book your first week free at atomicacademics.com.au', tags].join('\n');
+const cap = (hook, tags = '#vce #vcemethods #atar') => [hook, 'Small classes of 10 catch every slip early.', 'Book your first week free at atomicacademics.com.au/study', tags].join('\n');
 function setup(n = 2) {
   const store = new Store(fs.mkdtempSync(path.join(os.tmpdir(), 'c-')));
   const keys = daySchedule('2026-12-20', cfg).slice(0, n).map(s => s.key);
@@ -77,11 +77,16 @@ test('AI label: is_ai_generated is sent when creating the container, and only th
   assert.match(seen[0], /is_ai_generated=true/); assert.doesNotMatch(seen[1], /is_ai_generated/);
 });
 
-test('ramp-up: only two slots a day for the first week after launch, then four', () => {
-  const c = { ...cfg, launchAt: '2026-12-20T07:30:00+11:00' };
+test('ramp-up (when switched on): only two slots a day for the first week after launch, then four', () => {
+  const c = { ...cfg, launchAt: '2026-12-20T07:30:00+11:00', ramp: { days: 7, slots: ['S2', 'S4'] } };
   assert.deepEqual(daySchedule('2026-12-20', c).map(s => s.slotId), ['S2', 'S4']);
   assert.deepEqual(daySchedule('2026-12-26', c).map(s => s.slotId), ['S2', 'S4']);
   assert.equal(daySchedule('2026-12-27', c).length, 4);
   assert.equal(daySchedule('2026-12-19', c).length, 4, 'before launch is unaffected (those slots are ignored by launchAt instead)');
   assert.equal(daySchedule('2026-12-20', cfg).length, 4, 'no launchAt means no ramp');
+});
+
+test('ramp is off in the shipped config: all four slots post from the first day', () => {
+  const c = { ...cfg, launchAt: '2026-12-20T07:30:00+11:00' };
+  assert.equal(daySchedule('2026-12-20', c).length, 4);
 });

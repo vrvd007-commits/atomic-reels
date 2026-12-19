@@ -19,6 +19,24 @@ function authorised(request, env) {
   return diff === 0;
 }
 
+
+// Conditional writes. R2 documents etagMatches but real-world ETag formats vary (bare hex, quoted, weak), so we compare the
+// bare values ourselves and then try R2's own condition with each form. A genuine race still loses (null).
+const bareEtag = v => (v ? String(v).trim().replace(/^W\//, '').replace(/^"(.*)"$/, '$1') : v);
+async function casPut(env, key, value, expectedEtag, opts = {}) {
+  const cur = await env.BUCKET.head(key);
+  if (!cur || bareEtag(cur.etag) !== bareEtag(expectedEtag)) return null;
+  for (const e of [cur.etag, cur.httpEtag || `"${cur.etag}"`]) {
+    const put = await env.BUCKET.put(key, value, { ...opts, onlyIf: { etagMatches: e } });
+    if (put) return put;
+  }
+  return null;
+}
+async function createOnly(env, key, value, opts = {}) {
+  if (await env.BUCKET.head(key)) return null;
+  return env.BUCKET.put(key, value, { ...opts, onlyIf: { etagDoesNotMatch: '*' } }); // atomic where R2 honours the wildcard, and the head check above covers the rest
+}
+
 export async function handle(request, env, now = () => Date.now()) {
   const url = new URL(request.url);
   const parts = url.pathname.split('/').filter(Boolean);
@@ -60,16 +78,16 @@ export async function handle(request, env, now = () => Date.now()) {
     if (method === 'GET') {
       const obj = await env.BUCKET.get(key);
       if (!obj) return json({ error: 'absent' }, 404);
-      return new Response(await obj.text(), { status: 200, headers: { 'content-type': 'application/json', etag: obj.etag } });
+      return new Response(await obj.text(), { status: 200, headers: { 'content-type': 'application/json', etag: obj.etag, 'x-state-etag': bareEtag(obj.etag) } });
     }
     if (method === 'PUT') {
       const ifMatch = request.headers.get('if-match');
       const ifNone = request.headers.get('if-none-match');
-      const onlyIf = ifMatch ? { etagMatches: ifMatch } : ifNone === '*' ? { etagDoesNotMatch: '*' } : null;
-      if (!onlyIf) return json({ error: 'send If-Match or If-None-Match: *' }, 428);
-      const put = await env.BUCKET.put(key, await request.text(), { onlyIf, httpMetadata: { contentType: 'application/json' } });
+      if (!ifMatch && ifNone !== '*') return json({ error: 'send If-Match or If-None-Match: *' }, 428);
+      const text = await request.text(), meta = { httpMetadata: { contentType: 'application/json' } };
+      const put = ifMatch ? await casPut(env, key, text, ifMatch, meta) : await createOnly(env, key, text, meta);
       if (!put) return json({ error: 'conflict' }, 412);
-      return json({ ok: true }, 200, { etag: put.etag });
+      return json({ ok: true }, 200, { etag: put.etag, 'x-state-etag': bareEtag(put.etag) });
     }
   }
 
@@ -87,13 +105,13 @@ export async function handle(request, env, now = () => Date.now()) {
       if (b === 'acquire') {
         if (live && cur.runnerId !== body.runnerId) return json({ ok: false, holder: cur.runnerId, expiresAt: new Date(cur.expiresAtMs).toISOString() });
         const next = { runnerId: body.runnerId, expiresAtMs: t + Math.min(Math.max(Number(body.ttlSec) || 600, 30), 3600) * 1000 };
-        const put = await env.BUCKET.put(key, JSON.stringify(next), { onlyIf: obj ? { etagMatches: obj.etag } : { etagDoesNotMatch: '*' } });
+        const put = obj ? await casPut(env, key, JSON.stringify(next), obj.etag) : await createOnly(env, key, JSON.stringify(next));
         if (put) return json({ ok: true, holder: next.runnerId, expiresAt: new Date(next.expiresAtMs).toISOString() });
         continue; // lost a race: look again
       }
       if (b === 'release') {
         if (cur && cur.runnerId === body.runnerId) {
-          const put = await env.BUCKET.put(key, JSON.stringify({ runnerId: body.runnerId, expiresAtMs: 0 }), { onlyIf: { etagMatches: obj.etag } });
+          const put = await casPut(env, key, JSON.stringify({ runnerId: body.runnerId, expiresAtMs: 0 }), obj.etag);
           if (!put) continue;
         }
         return json({ ok: true });
@@ -112,7 +130,7 @@ const CORS = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': 'authorization, content-type, if-match, if-none-match',
   'access-control-allow-methods': 'GET, HEAD, OPTIONS',
-  'access-control-expose-headers': 'etag',
+  'access-control-expose-headers': 'etag, x-state-etag',
 };
 async function withCors(request, env) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });

@@ -49,11 +49,11 @@ export async function preflight({ env = process.env, fetchImpl = globalThis.fetc
     const v = env.META_API_VERSION || 'v26.0';
     const g = async (p, params = {}) => { const u = new URL(`https://graph.facebook.com/${v}/${p}`); for (const [k, x] of Object.entries({ ...params, access_token: env.META_ACCESS_TOKEN })) u.searchParams.set(k, x); const r = await fetchImpl(u); return { ok: r.ok, body: await r.json().catch(() => ({})) }; };
     try {
-      const me = await g(env.IG_USER_ID, { fields: 'username,account_type,media_count' });
+      const me = await g(env.IG_USER_ID, { fields: 'username,media_count' });
       if (!me.ok) add('FAIL', 'instagram account', `${me.body.error?.message || 'error'} (code ${me.body.error?.code}). ${me.body.error?.code === 190 ? 'The token is invalid or expired: make a new one.' : 'Check IG_USER_ID and the token permissions.'}`);
       else {
         add('PASS', 'instagram account', `@${me.body.username} (${me.body.account_type || 'type unknown'}, ${me.body.media_count} posts)`);
-        if (me.body.username && me.body.username.toLowerCase() !== 'atomicacademics') add('WARN', 'instagram account', `expected @atomicacademics but the token points at @${me.body.username}`);
+        if (me.body.username && me.body.username.toLowerCase() !== 'ai.atomic.academics') add('WARN', 'instagram account', `expected @ai.atomic.academics but the token points at @${me.body.username}`);
         if (me.body.account_type && !/BUSINESS/i.test(me.body.account_type)) add('WARN', 'instagram account', 'API publishing is most reliable on a Business account; this one reports ' + me.body.account_type);
       }
       const q = await g(`${env.IG_USER_ID}/content_publishing_limit`, { fields: 'quota_usage,config' });

@@ -736,5 +736,19 @@ render=function(){_r4();if(LIVE.ok&&mode==='demo'){const b=$('#banner');if(b)b.i
   if(!mcp){LIVE.err='not connected';badge();return}
   pullLive(mcp);setInterval(()=>pullLive(mcp),60000)})();
 </script>
+
+<script>
+/* ---- install as a Mac app (Claude desktop) ---- */
+(async()=>{
+  if(!(window.claude&&claude.use))return;let d=null;try{d=await claude.use('desktop')}catch(_){}
+  if(!d||!d.install)return;let st='';try{st=await d.install.state()}catch(_){return}
+  const foot=$('#navFoot');if(!foot)return;
+  const b=document.createElement('button');b.className='btn';b.style.cssText='margin:10px 0 0;width:100%;background:var(--accent);color:#14213D;border:0;font-weight:500';
+  if(st==='available'){b.textContent='Install as Mac app';b.onclick=async()=>{b.textContent='Installing\u2026';try{await d.install.request();b.textContent='Installed'}catch(_){b.textContent='Install as Mac app'}}}
+  else if(st==='installed'&&d.install.open){b.textContent='Open the app';b.onclick=()=>d.install.open()}
+  else return;
+  foot.parentElement.insertBefore(b,foot);
+})();
+</script>
 </body>
 </html>

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { renderVideo, renderStill, ROOT } from './render/engine.js';
 import { synthesize } from './render/voice.js';
 import { mixAudio, pickMusic, placeholderMusic } from './render/audio.js';
-import { buildCaptionTrack, planDuration } from './render/captions.js';
+import { buildCaptionTrack, buildWordTrack, spokenText, planDuration } from './render/captions.js';
 import { checkVideoSpec, voiceIsAudible } from './render/check.js';
 import { sampleItem } from './samples.js';
 import { Registry } from './learn/registry.js';
@@ -17,10 +17,11 @@ const slots = load('slots.json');
 export const registry = new Registry({ seedsPath: path.join(ROOT, 'config/formats.json'), statePath: path.join(process.env.STATE_DIR || path.join(ROOT, 'data/state'), 'format_registry.json') });
 
 /** Turn a content item into a finished, checked MP4. Returns a report; never silently ships a bad file. */
-export async function produce(item, { slot, outDir, skipElevenLabs = false, log = console.log }) {
+export async function produce(item, { slot, outDir, skipElevenLabs = false, allowFallbackVoice = false, log = console.log }) {
   fs.mkdirSync(outDir, { recursive: true });
   const cache = path.join(ROOT, 'cache');
-  const voice = await synthesize({ script: item.script, cfg: voiceCfg, cacheDir: path.join(cache, 'voice'), skipElevenLabs });
+  const voice = await synthesize({ script: spokenText(item.script), cfg: voiceCfg, cacheDir: path.join(cache, 'voice'), skipElevenLabs });
+  if (voiceCfg.requireElevenLabs && !allowFallbackVoice && voice.engine !== 'elevenlabs') throw new Error(`Voice problem, holding this Reel (not posting with the backup voice): ${voice.notes.filter(n => !/USED_FALLBACK|NO_VOICE/.test(n)).join('; ') || 'ElevenLabs unavailable'}`);
   log(`voice: ${voice.engine}${voice.cached ? ' (cached)' : ''} ${voice.durationSec ? voice.durationSec.toFixed(2) + 's' : ''} ${voice.notes.join('; ')}`);
 
   const mix = voiceCfg.mix;
@@ -36,8 +37,10 @@ export async function produce(item, { slot, outDir, skipElevenLabs = false, log 
   await mixAudio({ voicePath: voice.path, musicPath: music, durationSec, outFile: mixed, mix });
 
   const spokenStart = mix.voiceLeadSec;
-  const captions = buildCaptionTrack(item.script, { startSec: spokenStart, durationSec: voice.durationSec || Math.max(4, durationSec - mix.tailSec - spokenStart) });
-  const data = { ...(item.data || {}), variant: item.params?.variant, hook: item.hook, problemLatex: item.problemLatex, subjectTag: item.subjectTag, steps: item.steps, captions, cta: item.cta };
+  const speechSec = voice.durationSec || Math.max(4, durationSec - mix.tailSec - spokenStart);
+  const captions = buildCaptionTrack(spokenText(item.script), { startSec: spokenStart, durationSec: speechSec });
+  const words = buildWordTrack(item.script, { words: voice.words, startSec: spokenStart, durationSec: speechSec });
+  const data = { ...(item.data || {}), variant: item.params?.variant, hook: item.hook, problemLatex: item.problemLatex, subjectTag: item.subjectTag, steps: item.steps, captions, words, cta: item.cta };
   const out = path.join(outDir, 'reel.mp4');
   await renderVideo({ template: registry.templateFor(item.format), data, durationSec, audioPath: mixed, outPath: out, brand, onProgress: (i, n) => log(`  frame ${i}/${n}`) });
 
@@ -88,5 +91,10 @@ if (cmd === 'still') {
   console.log(JSON.stringify(chooseNext({ registry, records, role: rest[0] || 'standard' }), null, 2));
 } else if (cmd === 'render-sample') {
   const r = await produce(sampleItem, { slot: slots.slots[0], outDir: path.join(ROOT, 'out/sample') });
+  console.log(JSON.stringify(r, null, 2));
+} else if (cmd === 'render-item') {
+  // node src/cli.js render-item <item.json> [outDir]  -> renders the Reel to look at. Posts nothing.
+  const item = JSON.parse(fs.readFileSync(rest[0], 'utf8'));
+  const r = await produce(item, { slot: { ...slots.slots[0], durationSec: item.durationRange || slots.slots[0].durationSec }, outDir: path.resolve(rest[1] || path.join(ROOT, 'out/proof')), allowFallbackVoice: true });
   console.log(JSON.stringify(r, null, 2));
 }

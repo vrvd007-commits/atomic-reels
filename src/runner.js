@@ -37,7 +37,12 @@ export async function runTick({ store, sync, lease, publisher, produce, uploader
   store.writeJson('heartbeat.json', hb);
   store.rebuildPublishCsv();
   if (sync) await sync.push();
-  await notify(res.alerts);
+  // The same alert text is sent at most once every 3 hours, so a stuck Reel does not buzz your phone every 5 minutes.
+  const seen = hb._alertSeen || {}; const fresh = [];
+  for (const a of res.alerts) { const last = seen[a.text] ? (t - new Date(seen[a.text])) / 3600000 : Infinity; if (last > 3) { fresh.push(a); seen[a.text] = t.toISOString(); } }
+  for (const k of Object.keys(seen)) if ((t - new Date(seen[k])) / 3600000 > 24) delete seen[k];
+  hb._alertSeen = seen; store.writeJson('heartbeat.json', hb);
+  await notify(fresh);
   return res;
 }
 

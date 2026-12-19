@@ -7,28 +7,28 @@
       "time": "07:30",
       "theme": "winner_iteration",
       "durationSec": [
-        12,
-        20
+        14,
+        30
       ],
       "renderLeadDays": 3
     },
     {
       "id": "S2",
       "time": "12:30",
-      "theme": "authority_trust",
+      "theme": "authority_study",
       "durationSec": [
-        12,
-        20
+        14,
+        30
       ],
       "renderLeadDays": 3
     },
     {
       "id": "S3",
       "time": "16:00",
-      "theme": "local_and_founders",
+      "theme": "newsletter_and_study",
       "durationSec": [
-        12,
-        20
+        14,
+        30
       ],
       "renderLeadDays": 3
     },
@@ -75,11 +75,12 @@
   "_launchAt": "Set to the ISO time you go live (for example 2026-12-20T07:30:00+11:00). Slots before it are ignored instead of being reported as missed.",
   "aiLabel": true,
   "ramp": {
-    "days": 7,
+    "days": 0,
     "slots": [
       "S2",
       "S4"
     ],
-    "_note": "For the first 7 days after launchAt only these slots post (2 a day), then all four."
-  }
+    "_note": "Ramp is off (days: 0): all four slots post from the first day. Set days to 7 and keep slots S2, S4 to ramp up again."
+  },
+  "giveUpAfterHours": 3
 }

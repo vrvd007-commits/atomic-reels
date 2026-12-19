@@ -37,13 +37,17 @@ test('ElevenLabs success is used and then served from cache', async () => {
   const dir = tmp();
   const bytes = makeTone(path.join(dir, 'src.mp3'));
   let calls = 0;
-  const fetchImpl = async () => { calls++; return { ok: true, status: 200, arrayBuffer: async () => bytes, text: async () => '' }; };
+  const text = 'hello there', chars = [...text];
+  const alignment = { characters: chars, character_start_times_seconds: chars.map((_, i) => i * 0.05), character_end_times_seconds: chars.map((_, i) => i * 0.05 + 0.05) };
+  const fetchImpl = async () => { calls++; return { ok: true, status: 200, json: async () => ({ audio_base64: Buffer.from(bytes).toString('base64'), alignment }), text: async () => '' }; };
   const env = { ELEVENLABS_API_KEY: 'k' };
   const a = await synthesize({ script: 'hello there', cfg, cacheDir: dir, env, fetchImpl });
   assert.equal(a.engine, 'elevenlabs');
   assert.equal(a.cached, false);
+  assert.deepEqual(a.words.map(w => w.w), ['hello', 'there'], 'word timings come back with the audio');
   const b = await synthesize({ script: 'hello there', cfg, cacheDir: dir, env, fetchImpl });
   assert.equal(b.cached, true);
+  assert.deepEqual(b.words.map(w => w.w), ['hello', 'there'], 'and are cached with it');
   assert.equal(calls, 1, 'a retry or re-render must not spend credits twice');
 });
 

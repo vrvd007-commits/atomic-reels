@@ -25,6 +25,18 @@ if (cmd === 'brief') {
   if (ctx.sync) await ctx.sync.push();
   console.log(JSON.stringify(r, null, 1));
   process.exitCode = r.rejected.length ? 2 : 0;
+} else if (cmd === 'reset-renders') {
+  // Forget every finished render that has not been posted, so the next tick makes them again (new voice, new look).
+  // Pause the background job first so it does not render while this runs.
+  const reset = [];
+  for (const i of ctx.store.ledger().items) {
+    const st = ctx.store.getSlot(i.slot_key)?.status;
+    if (['PUBLISHED', 'LEASED', 'CONTAINER_CREATED'].includes(st) || i.status === 'published' || !i.videoUrl) continue;
+    ctx.store.updateLedgerItem(i.slot_key, { status: 'planned', videoUrl: null, video_hash: null, durationSec: null, voice_engine: null, renderedAt: null });
+    reset.push(i.slot_key);
+  }
+  if (ctx.sync) await ctx.sync.push();
+  console.log(JSON.stringify({ reset }, null, 1));
 } else if (cmd === 'captions-brief') {
   console.log(JSON.stringify(captionBrief({ store: ctx.store, brand: ctx.brand, cfg: ctx.cfg, offer }), null, 1));
 } else if (cmd === 'captions-apply') {

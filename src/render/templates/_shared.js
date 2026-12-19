@@ -40,6 +40,39 @@
 
   // Burned-in captions: one chunk at a time, popping in, inside the lower safe area.
   function captionLayer(root, brand, track, opts = {}) {
+    const words = window.__karaokeWords;
+    return words && words.length ? karaokeLayer(root, brand, words, opts) : plainCaptionLayer(root, brand, track, opts);
+  }
+
+  // Word-by-word captions that follow the voice: spoken words are bright (orange for key words), upcoming words are dim.
+  function karaokeLayer(root, brand, words, opts = {}) {
+    const C = brand.colors, fam = brand.fonts.body.family;
+    const box = el(root, 'div', { position: 'absolute', left: brand.safeZone.side + 'px', right: brand.safeZone.side + 'px', top: (opts.top || 1380) + 'px', height: '190px' });
+    const pages = []; let cur = [];
+    const textLen = ws => ws.map(x => x.w).join(' ').length;
+    for (const w of words) {
+      const prev = cur[cur.length - 1];
+      if (cur.length && (textLen([...cur, w]) > 26 || /[.?!]$/.test(prev.w) || (/[,;:]$/.test(prev.w) && cur.length >= 3))) { pages.push(cur); cur = []; }
+      cur.push(w);
+    }
+    if (cur.length) pages.push(cur);
+    const els = pages.map(pg => {
+      const d = el(box, 'div', { position: 'absolute', inset: '0', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: '0' });
+      const inner = el(d, 'div', { font: `800 62px/1.18 '${fam}'`, textAlign: 'center', maxWidth: '100%' });
+      return { d, t0: pg[0].t0, spans: pg.map((w, i) => ({ w, s: el(inner, 'span', {}, w.w + (i < pg.length - 1 ? ' ' : '')) })) };
+    });
+    const lastEnd = words[words.length - 1].t1;
+    return t => {
+      let idx = -1; els.forEach((e, i) => { if (e.t0 - 0.12 <= t) idx = i; });
+      els.forEach((e, i) => {
+        const on = i === idx && (i < els.length - 1 || t < lastEnd + 0.9);
+        e.d.style.opacity = on ? '1' : '0';
+        if (on) e.spans.forEach(({ w, s }) => { s.style.color = t >= w.t0 ? (w.key ? C.orange : C.cream) : 'rgba(255,249,241,0.30)'; });
+      });
+    };
+  }
+
+  function plainCaptionLayer(root, brand, track, opts = {}) {
     const box = el(root, 'div', {
       position: 'absolute', left: brand.safeZone.side + 'px', right: brand.safeZone.side + 'px',
       top: (opts.top || 1380) + 'px', height: '150px', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center'

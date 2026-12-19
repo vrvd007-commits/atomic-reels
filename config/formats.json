@@ -5,14 +5,45 @@
       "label": "Handwritten whiteboard solve",
       "template": "whiteboard-solve",
       "origin": "seed",
-      "status": "active",
+      "status": "trial",
       "designElements": [
         "handwriting",
         "katex-maths",
         "line-by-line-reveal",
         "pen-dot",
         "navy-or-cream-board"
-      ]
+      ],
+      "idea": "Handwritten whiteboard solve. A very different look from the house card style, so it runs in the experiment slot."
+    },
+    {
+      "id": "diagram-build",
+      "label": "Diagram builds with the voice (house style)",
+      "template": "diagram-build",
+      "origin": "seed",
+      "status": "active",
+      "designElements": [
+        "big-stat-headline",
+        "diagram-build",
+        "word-synced-captions",
+        "karaoke-captions",
+        "orange-site-pill"
+      ],
+      "idea": "One or two chart panels whose parts appear exactly as the voice names them, with word-by-word captions"
+    },
+    {
+      "id": "card-trap",
+      "label": "Card trap (house style)",
+      "template": "card-trap",
+      "origin": "seed",
+      "status": "active",
+      "designElements": [
+        "dark-grid",
+        "card-reveal",
+        "check-cross-marks",
+        "orange-site-pill",
+        "kinetic-title"
+      ],
+      "idea": "A headline question, the common mistake, then the fix, as cards that slide in one by one"
     },
     {
       "id": "countdown-trap",

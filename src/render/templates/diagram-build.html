@@ -1,0 +1,135 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="_shared.js"></script>
+<style>html, body { background: #081C42; }</style>
+</head>
+<body>
+<div id="root" style="position:relative;width:1080px;height:1920px;overflow:hidden"></div>
+<script>
+/*
+  Format: "diagram builds with the voice". A big headline, then one or two chart panels whose parts appear exactly
+  when the voice says the word they are tied to. Captions follow the voice word by word.
+  data = {
+    variant: 'dark' | 'blue' | 'clean',          // background look; rotate it so back-to-back Reels differ
+    headline: 'r = 0.97', headlineSize: 150,     // big orange text, visible from the first frame (lower the size for long text)
+    subline:  { text: 'so a straight line fits?', cue: { word: 'line' } },   // optional
+    panels: [ { box: [x, y, w, h],               // pixels on the 1080 x 1920 canvas
+                elements: [ ... ] } ],
+    cta: { headline, sub }, captions, words
+  }
+  Element cue: { word: 'plot', n: 1 } = when the n-th (default 1st) spoken "plot" begins; or { at: 0.4 } = fraction of the speech.
+  Element dur: seconds it takes to appear (default 0.8). Coordinates inside a panel run 0..100 on both axes, y upwards.
+  Elements:
+    { type:'axes' }                                   L-shaped axes
+    { type:'hline', y: 50, color }                    dashed horizontal guide
+    { type:'dots', pts:[[x,y],...], color, r }        dots appear one after another
+    { type:'line', from:[x,y], to:[x,y], color, w }   a line that draws itself
+    { type:'curve', pts:[[x,y],...], color, w }       a curve that draws itself
+    { type:'sticks', pts:[[x,y0,y1],...], color }     vertical gaps (residuals)
+    { type:'label', at:[x,y], text, color, size, align }
+    { type:'stamp', text, at:[x,y], color, size, rot }
+  Colours: 'orange' | 'blue' | 'red' | 'green' | 'dim' | 'cream'
+*/
+(function () {
+  let draw;
+  window.__init = async function ({ data, brand, durationSec }) {
+    const { el, prog, ease, theme, brandBar, captionLayer } = RK;
+    theme(brand);
+    const C = brand.colors, F = brand.fonts;
+    const root = document.getElementById('root');
+    const variant = data.variant || 'dark';
+    root.style.background = variant === 'blue' ? `radial-gradient(1000px 800px at 85% 95%, rgba(47,85,212,0.40), rgba(47,85,212,0) 70%), ${C.deepNavy}`
+      : variant === 'clean' ? `linear-gradient(180deg, ${C.navy}, ${C.deepNavy} 70%)`
+      : `radial-gradient(1000px 800px at 50% 0%, rgba(255,122,61,0.08), rgba(255,122,61,0) 70%), ${C.deepNavy}`;
+    brandBar(root, brand, true);
+    el(root, 'div', { position: 'absolute', right: '72px', top: '124px', font: `500 34px '${F.body.family}'`, color: C.cream, opacity: '0.7' }, brand.handle);
+    const col = { orange: C.orange, blue: '#7C8CFF', red: C.bad || '#E5484D', green: C.good || '#2EC27E', dim: 'rgba(255,249,241,0.35)', cream: C.cream };
+
+    // ---- timing: the words, or an even spread when there are no voice timings (stills, QA)
+    const words = (data.words && data.words.length) ? data.words : null;
+    const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const speechStart = words ? words[0].t0 : 0.5, speechEnd = words ? words[words.length - 1].t1 : durationSec - 3.5;
+    const when = (cue, idx, total) => {
+      if (cue && cue.word && words) {
+        let k = cue.n || 1;
+        for (const w of words) if (norm(w.w) === norm(cue.word) && --k === 0) return w.t0;
+      }
+      if (cue && typeof cue.at === 'number') return speechStart + cue.at * (speechEnd - speechStart);
+      return speechStart + ((idx + 0.5) / Math.max(1, total)) * (speechEnd - speechStart) * 0.9; // fallback: in order, evenly
+    };
+
+    // ---- headline and subline
+    // one line, shrunk until it fits between the margins
+    const head = el(root, 'div', { position: 'absolute', left: '72px', width: '936px', top: '215px', textAlign: 'center', whiteSpace: 'nowrap', color: C.orange }, data.headline);
+    let hs = data.headlineSize || 150;
+    for (; hs > 60; hs -= 4) { head.style.font = `400 ${hs}px/1 '${F.display.family}'`; if (head.scrollWidth <= 936) break; }
+    head.style.top = (215 + (150 - hs) / 2) + 'px';
+    let sub = null, subAt = 0;
+    if (data.subline) {
+      sub = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', top: '400px', textAlign: 'center', font: `800 60px/1.1 '${F.body.family}'`, color: C.cream, opacity: '0' }, data.subline.text);
+      subAt = when(data.subline.cue, 0, 1);
+    }
+
+    // ---- panels
+    const NS = 'http://www.w3.org/2000/svg';
+    const mk = (parent, tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+    const items = []; // { t0, dur, set(k) }
+    let order = 0; const totalEls = (data.panels || []).reduce((n, p) => n + p.elements.length, 0);
+    (data.panels || []).forEach(p => {
+      const [bx, by, bw, bh] = p.box, pad = 26;
+      const svg = mk(root, 'svg', { width: bw, height: bh, viewBox: `0 0 ${bw} ${bh}` });
+      Object.assign(svg.style, { position: 'absolute', left: bx + 'px', top: by + 'px', overflow: 'visible' });
+      const X = x => pad + (x / 100) * (bw - 2 * pad), Y = y => bh - pad - (y / 100) * (bh - 2 * pad);
+      p.elements.forEach(e => {
+        const t0 = when(e.cue, order++, totalEls), dur = e.dur || 0.8, c = col[e.color] || e.color || C.cream;
+        if (e.type === 'axes') {
+          const a = mk(svg, 'path', { d: `M ${pad} ${pad} L ${pad} ${bh - pad} L ${bw - pad} ${bh - pad}`, fill: 'none', stroke: col.dim, 'stroke-width': 4, 'stroke-linecap': 'round', pathLength: 1 });
+          a.style.strokeDasharray = '1'; items.push({ t0, dur, set: k => { a.style.strokeDashoffset = String(1 - k); a.style.opacity = k > 0 ? '1' : '0'; } });
+        } else if (e.type === 'hline') {
+          const l = mk(svg, 'line', { x1: pad, x2: bw - pad, y1: Y(e.y), y2: Y(e.y), stroke: c, 'stroke-width': 3, 'stroke-dasharray': '10 10', opacity: 0 });
+          items.push({ t0, dur, set: k => { l.setAttribute('opacity', String(k)); } });
+        } else if (e.type === 'dots') {
+          const ds = e.pts.map(([x, y]) => mk(svg, 'circle', { cx: X(x), cy: Y(y), r: 0, fill: c }));
+          items.push({ t0, dur, set: k => ds.forEach((d, i) => { const a = Math.min(1, Math.max(0, k * ds.length - i)); d.setAttribute('r', String((e.r || 11) * RK.ease.back(a))); }) });
+        } else if (e.type === 'line' || e.type === 'curve') {
+          const pts = e.type === 'line' ? [e.from, e.to] : e.pts;
+          const path = mk(svg, 'path', { d: 'M ' + pts.map(([x, y]) => `${X(x)} ${Y(y)}`).join(' L '), fill: 'none', stroke: c, 'stroke-width': e.w || 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1 });
+          path.style.strokeDasharray = '1'; path.style.strokeDashoffset = '1';
+          items.push({ t0, dur, set: k => { path.style.strokeDashoffset = String(1 - k); path.style.opacity = k > 0 ? '1' : '0'; } });
+        } else if (e.type === 'sticks') {
+          const ls = e.pts.map(([x, y0, y1]) => mk(svg, 'line', { x1: X(x), x2: X(x), y1: Y(y0), y2: Y(y0), stroke: c, 'stroke-width': 5, 'stroke-linecap': 'round' }));
+          items.push({ t0, dur, set: k => ls.forEach((l, i) => { const a = Math.min(1, Math.max(0, k * ls.length - i)); l.setAttribute('opacity', a > 0 ? '1' : '0'); const [, y0, y1] = e.pts[i]; l.setAttribute('y2', String(Y(y0 + (y1 - y0) * a))); }) });
+        } else if (e.type === 'label') {
+          const t = mk(svg, 'text', { x: X(e.at[0]), y: Y(e.at[1]), fill: c, 'text-anchor': e.align || 'start', opacity: 0 });
+          t.style.font = `800 ${e.size || 40}px '${F.body.family}'`; t.textContent = e.text;
+          items.push({ t0, dur: Math.min(dur, 0.5), set: k => { t.setAttribute('opacity', String(k)); } });
+        } else if (e.type === 'stamp') {
+          const g = mk(svg, 'g', { opacity: 0 });
+          const t = mk(g, 'text', { x: X(e.at[0]), y: Y(e.at[1]), fill: c, 'text-anchor': 'middle' });
+          t.style.font = `400 ${e.size || 96}px '${F.display.family}'`; t.textContent = e.text;
+          items.push({ t0, dur: 0.35, set: k => { const s = 1.6 - 0.6 * RK.ease.back(k); g.setAttribute('opacity', String(Math.min(1, k * 2))); g.setAttribute('transform', `rotate(${e.rot || -8} ${X(e.at[0])} ${Y(e.at[1])}) translate(${X(e.at[0]) * (1 - s)} ${Y(e.at[1]) * (1 - s)}) scale(${s})`); } });
+        }
+      });
+    });
+
+    // ---- captions (word by word when the voice timings exist) and the closing pill
+    const cap = captionLayer(root, brand, data.captions || [], { top: 1440 });
+    const cta = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', top: '1395px', display: 'flex', justifyContent: 'center', opacity: '0' });
+    el(cta, 'div', { font: `800 50px '${F.body.family}'`, color: C.deepNavy, background: C.orange, padding: '22px 52px', borderRadius: '999px', boxShadow: '0 10px 40px rgba(255,122,61,0.35)' }, brand.site);
+    const ctaAt = durationSec - 3.3;
+
+    draw = function (t) {
+      cap(t);
+      if (sub) { const k = prog(t, subAt, subAt + 0.4); sub.style.opacity = String(k); sub.style.transform = `translateY(${(1 - k) * 18}px)`; }
+      items.forEach(it => it.set(prog(t, it.t0, it.t0 + it.dur, RK.ease.inOut)));
+      const c = prog(t, ctaAt, ctaAt + 0.4, ease.back);
+      cta.style.opacity = String(Math.min(1, c)); cta.style.transform = `translateY(${(1 - Math.min(1, c)) * 30}px)`;
+    };
+  };
+  window.__seek = t => draw(t);
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # atomic-reels
 
-Autonomous Instagram Reels pipeline for @atomicacademics (4 Reels a day, Australia/Melbourne).
+Autonomous Instagram Reels pipeline for @ai.atomic.academics (4 Reels a day, Australia/Melbourne).
 
 ## Status (v0.1, 18 Dec 2026)
 

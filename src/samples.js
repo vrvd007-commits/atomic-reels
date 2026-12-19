@@ -13,8 +13,7 @@ export const sampleItem = {
   caption: [
     'Differentiating x² e³ˣ? Most marks are lost on one step.',
     'See the product rule and chain rule done cleanly in 15 seconds.',
-    'Small classes of 10 mean every slip gets caught early.',
-    'Book your first week free at atomicacademics.com.au',
+    'Get one VCE study tip like this in your inbox every week, free: atomicacademics.com.au/study',
     '#vce #vcemethods #atar #melbourne #mickleham'
   ].join('\n'),
   steps: [
@@ -22,6 +21,6 @@ export const sampleItem = {
     { latex: '\\dfrac{dy}{dx} = 2xe^{3x} + x^{2}\\cdot 3e^{3x}', note: 'Chain rule on the exponential' },
     { latex: '= xe^{3x}(2 + 3x)', note: 'Factorise' }
   ],
-  cta: { headline: 'First week free', sub: 'Small classes. Max 10 students.' },
+  cta: { headline: 'Free weekly study email', sub: 'atomicacademics.com.au/study' },
   params: { variant: 'navy' }
 };

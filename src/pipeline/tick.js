@@ -69,8 +69,17 @@ export async function tick({ store, lease, publisher, produce, uploader, cfg, br
           events.push({ slot: slot.key, outcome: r.outcome });
         }
       } catch (err) {
-        alerts.push({ level: 'warn', text: `Slot ${slot.key}: ${err.message}` });
-        events.push({ slot: slot.key, outcome: 'ERROR', error: err.message });
+        const lateH = (nowD - slot.scheduledAt) / 3600000;
+        if (due && lateH > (cfg.giveUpAfterHours ?? 3)) {
+          store.upsertSlot(slot.key, { key: slot.key, status: state?.status || 'PENDING', scheduledAt: slot.scheduledAt.toISOString() });
+          store.transition(slot.key, 'MISSED', { error: err.message });
+          store.appendPublishLog({ slot_key: slot.key, date, slot_id: slot.slotId, status: 'MISSED', runner: runnerId, scheduled_at: slot.scheduledAt.toISOString(), error: err.message });
+          alerts.push({ level: 'warn', text: `Slot ${slot.key} was given up after ${Math.round(lateH)} h: ${err.message}` });
+          events.push({ slot: slot.key, outcome: 'MISSED_AFTER_ERRORS', error: err.message });
+        } else {
+          alerts.push({ level: 'warn', text: `Slot ${slot.key}: ${err.message}` });
+          events.push({ slot: slot.key, outcome: 'ERROR', error: err.message });
+        }
       }
     }
   }

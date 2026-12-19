@@ -58,12 +58,12 @@ export async function renderVideo({ template, data, durationSec, audioPath, outP
     await page.addStyleTag({ content: fontCss(brand) });
     const families = Object.values(brand.fonts).flatMap(f => Object.keys(f.files).map(w => `${w} 40px "${f.family}"`));
     await page.evaluate(async fams => { await Promise.all(fams.map(f => document.fonts.load(f))); }, families);
-    await page.evaluate(async ctx => { await window.__init(ctx); await document.fonts.ready; }, { data, brand, durationSec });
+    await page.evaluate(async ctx => { window.__karaokeWords = (ctx.data && ctx.data.words) || null; await window.__init(ctx); await document.fonts.ready; }, { data, brand, durationSec });
     if (errors.length) throw new Error(`Template error: ${errors[0]}`);
 
     const args = ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-'];
     if (audioPath) args.push('-i', audioPath);
-    args.push('-t', String(durationSec), '-c:v', brand.video.codec, '-preset', 'veryfast', '-crf', '20', '-pix_fmt', brand.video.pixFmt, '-r', String(fps));
+    args.push('-t', String(durationSec), '-c:v', brand.video.codec, '-preset', 'veryfast', '-crf', '20', '-vf', 'scale=in_range=pc:out_range=tv,format=' + brand.video.pixFmt, '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-pix_fmt', brand.video.pixFmt, '-r', String(fps));
     if (audioPath) args.push('-c:a', brand.video.audioCodec, '-b:a', brand.video.audioBitrate, '-ar', '44100', '-ac', '2');
     else args.push('-an');
     args.push('-movflags', '+faststart', outPath);
@@ -103,7 +103,7 @@ export async function renderStill({ template, data, durationSec, t, outPath, bra
     await page.addStyleTag({ content: fontCss(brand) });
     const families = Object.values(brand.fonts).flatMap(f => Object.keys(f.files).map(w => `${w} 40px "${f.family}"`));
     await page.evaluate(async fams => { await Promise.all(fams.map(f => document.fonts.load(f))); }, families);
-    await page.evaluate(async ctx => { await window.__init(ctx); await document.fonts.ready; }, { data, brand, durationSec });
+    await page.evaluate(async ctx => { window.__karaokeWords = (ctx.data && ctx.data.words) || null; await window.__init(ctx); await document.fonts.ready; }, { data, brand, durationSec });
     await page.evaluate(x => window.__seek(x), t);
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     await page.screenshot({ type: 'png', path: outPath });

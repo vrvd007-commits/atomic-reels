@@ -1,0 +1,14 @@
+{ "data": {
+    "title": "FORGOT *+ c*?",
+    "subjectTag": "VCE METHODS",
+    "cards": [
+      { "type": "question", "latex": "\\int 6x\\,dx = \\,?" },
+      { "type": "wrong", "latex": "3x^{2}", "tag": "Missing + c (-1 mark)" },
+      { "type": "work", "lines": ["\\tfrac{d}{dx}(3x^{2}+5) = 6x", "\\tfrac{d}{dx}(3x^{2}-2) = 6x"], "foot": "constants vanish: derivative of c is 0" },
+      { "type": "right", "latex": "3x^{2} + c", "tag": "add the constant" },
+      { "type": "pill", "text": "Boundary given? f(0) = 4, solve for c" }
+    ],
+    "captions": [ { "t0": 0.4, "t1": 4, "text": "Most students lose this mark" }, { "t0": 4, "t1": 9, "text": "Every antiderivative needs plus c" }, { "t0": 9, "t1": 13, "text": "Check the boundary, then solve for c" } ],
+    "cta": { "headline": "Free weekly study email", "sub": "atomicacademics.com.au/study" }
+  },
+  "durations": [15, 18, 20] }

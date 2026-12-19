@@ -1,0 +1,26 @@
+{
+  "subject": "methods",
+  "format": "card-trap",
+  "hook_structure": "mistake-callout",
+  "hook": "Forgot the chain rule?",
+  "subjectTag": "VCE METHODS",
+  "hasMaths": true,
+  "mathChecks": [
+    { "kind": "derivative", "expr": "exp(3*x)", "result": "3*exp(3*x)", "var": "x" },
+    { "kind": "derivative", "expr": "exp(3*x)", "result": "exp(3*x)", "var": "x" }
+  ],
+  "script": "Differentiate e to the three x. Most students write e to the three x again, and lose a mark. The chain rule says multiply by the derivative of the inside, which is three. So the answer is three e to the three x.",
+  "caption": "Differentiating e to the 3x? One missing step costs a mark.\nMultiply by the derivative of the inside, every time.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vce #vcemethods #atar #studytips",
+  "cta": { "headline": "Free weekly study email", "sub": "atomicacademics.com.au/study" },
+  "params": { "variant": "card" },
+  "data": {
+    "title": "FORGOT THE\n*CHAIN RULE*?",
+    "cards": [
+      { "type": "question", "latex": "\\dfrac{d}{dx}\\,e^{3x} = \\,?" },
+      { "type": "wrong", "latex": "e^{3x}", "tag": "Missing x3 (-1 mark)" },
+      { "type": "work", "lines": ["u = 3x, \\quad \\dfrac{du}{dx} = 3", "\\dfrac{d}{dx}\\,e^{u} = e^{u}\\cdot\\dfrac{du}{dx}"], "foot": "multiply by the inside's derivative" },
+      { "type": "right", "latex": "3e^{3x}", "tag": "chain rule applied" },
+      { "type": "pill", "text": "Always check the inside function" }
+    ]
+  }
+}

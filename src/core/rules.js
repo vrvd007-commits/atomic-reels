@@ -44,6 +44,15 @@ export function checkAntiRepetition(item, history, cfg) {
       reasons.push(`layout "${layout(item)}" repeats the previous post`);
     }
   }
+  // The experiment slot (every fourth Reel) must change the style completely: a different FORMAT from each of
+  // the three standard posts before it, not just another colour of the same template.
+  if (item.is_experiment) {
+    const standard = history
+      .filter(h => !h.is_experiment && new Date(h.scheduledAt).getTime() < at)
+      .sort((a, b) => new Date(b.scheduledAt) - new Date(a.scheduledAt)).slice(0, 3);
+    const clash = standard.find(h => h.format === item.format);
+    if (clash) reasons.push(`experiment must look completely different: format "${item.format}" was used in ${clash.slot_key}`);
+  }
   return { ok: reasons.length === 0, reasons };
 }
 

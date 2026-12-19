@@ -28,6 +28,9 @@ class FakeR2 {
     const etag = `e${++this.n}`; this.m.set(k, { bytes, etag }); return { etag };
   }
 }
+class QuotedFakeR2 extends FakeR2 { // a bucket whose etagMatches only accepts the quoted httpEtag form
+  async put(k, v, opts) { const c = opts?.onlyIf; if (c?.etagMatches) { const cur = this.m.get(k); if (!cur || `"${cur.etag}"` !== c.etagMatches) return null; return super.put(k, v, { ...opts, onlyIf: { etagMatches: cur.etag } }); } return super.put(k, v, opts); }
+}
 const TOKEN = 'secret';
 function hub(clock = { t: Date.parse('2026-12-20T00:00:00Z') }) {
   const env = { BUCKET: new FakeR2(), WORKER_TOKEN: TOKEN };
@@ -63,6 +66,16 @@ test('worker: state files are compare-and-swap', async () => {
   const etag = c.headers.get('etag');
   assert.equal((await put('{"a":3}', { 'if-match': etag })).status, 200);
   assert.equal((await put('{"a":4}', { 'if-match': etag })).status, 412, 'stale etag');
+});
+
+test('worker: a quoted or weak ETag from the network still works as If-Match', async () => {
+  const h = hub(); const put = (body, hdr) => h.fetchImpl(`${h.base}/state/y.json`, { method: 'PUT', headers: { ...auth, ...hdr }, body });
+  const c = await put('{"a":1}', { 'if-none-match': '*' });
+  const e1 = c.headers.get('etag');
+  const w = await put('{"a":2}', { 'if-match': `W/"${e1}"` });
+  assert.equal(w.status, 200, 'weak quoted etag accepted');
+  const e2 = w.headers.get('etag');
+  assert.equal((await put('{"a":3}', { 'if-match': `"${e2}"` })).status, 200, 'quoted etag accepted');
 });
 
 test('leases: one holder, expiry, release, and a simultaneous race has exactly one winner', async () => {
@@ -181,4 +194,34 @@ test('a silent peer runner triggers one alert, not one every tick', async () => 
   await runTick({ ...ctx, now: () => T0 });
   await runTick({ ...ctx, now: () => new Date(T0.getTime() + 600000) });
   assert.equal(sent.filter(a => /has not checked in/.test(a.text)).length, 1);
+});
+
+test('worker: compare-and-swap and leases still work if the bucket only accepts quoted etags', async () => {
+  const env = { BUCKET: new QuotedFakeR2(), WORKER_TOKEN: TOKEN };
+  const f = (url, init = {}) => handle(new Request(url, init), env, () => Date.parse('2026-12-20T00:00:00Z'));
+  const put = (body, hdr) => f('https://hub.test/state/q.json', { method: 'PUT', headers: { ...auth, ...hdr }, body });
+  const c = await put('{"a":1}', { 'if-none-match': '*' }); assert.equal(c.status, 200);
+  assert.equal((await put('{"a":0}', { 'if-none-match': '*' })).status, 412);
+  const e = c.headers.get('etag');
+  const w = await put('{"a":2}', { 'if-match': e }); assert.equal(w.status, 200);
+  assert.equal((await put('{"a":3}', { 'if-match': e })).status, 412, 'stale');
+  const lease = (id) => f('https://hub.test/lease/k/acquire', { method: 'POST', headers: { ...auth, 'content-type': 'application/json' }, body: JSON.stringify({ runnerId: id, ttlSec: 600 }) }).then(r => r.json());
+  assert.equal((await lease('neo')).ok, true);
+  assert.equal((await lease('neo')).ok, true, 'renewal needs a conditional write');
+  assert.equal((await lease('github')).ok, false);
+});
+
+test('sync: still works when the network strips the ETag header (real Cloudflare behaviour)', async () => {
+  const h = hub();
+  const stripping = async (url, init) => { const r = await h.fetchImpl(url, init); const hd = new Headers(r.headers); hd.delete('etag'); return new Response(await r.text(), { status: r.status, headers: hd }); };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sync-'));
+  const ledger = items => fs.writeFileSync(path.join(dir, 'content_ledger.json'), JSON.stringify({ items }));
+  ledger([{ slot_key: 'a', status: 'planned', scheduledAt: '2026-12-20T00:00:00Z' }]);
+  const s = new RemoteSync({ baseUrl: h.base, token: TOKEN, dir, fetchImpl: stripping });
+  await s.pull(); await s.push();
+  ledger([{ slot_key: 'a', status: 'planned', scheduledAt: '2026-12-20T00:00:00Z' }, { slot_key: 'b', status: 'planned', scheduledAt: '2026-12-20T01:00:00Z' }]);
+  const s2 = new RemoteSync({ baseUrl: h.base, token: TOKEN, dir, fetchImpl: stripping });
+  await s2.pull(); await s2.push(); // the second write needs a real etag
+  const remote = JSON.parse(await (await h.fetchImpl(`${h.base}/state/content_ledger.json`, { headers: auth })).text());
+  assert.equal(remote.items.length, 2);
 });
