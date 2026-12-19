@@ -7,41 +7,45 @@
       "time": "07:30",
       "theme": "winner_iteration",
       "durationSec": [
-        14,
+        20,
         30
       ],
-      "renderLeadDays": 3
+      "renderLeadDays": 3,
+      "maxScriptChars": 250
     },
     {
       "id": "S2",
       "time": "12:30",
       "theme": "authority_study",
       "durationSec": [
-        14,
+        20,
         30
       ],
-      "renderLeadDays": 3
+      "renderLeadDays": 3,
+      "maxScriptChars": 250
     },
     {
       "id": "S3",
       "time": "16:00",
       "theme": "newsletter_and_study",
       "durationSec": [
-        14,
+        20,
         30
       ],
-      "renderLeadDays": 3
+      "renderLeadDays": 3,
+      "maxScriptChars": 250
     },
     {
       "id": "S4",
       "time": "19:30",
       "theme": "experiment",
       "durationSec": [
-        15,
+        20,
         45
       ],
       "renderLeadDays": 1,
-      "experiment": true
+      "experiment": true,
+      "maxScriptChars": 450
     }
   ],
   "backup": {

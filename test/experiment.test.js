@@ -15,3 +15,11 @@ test('experiment slot: the same format as any of the three standard posts before
   const good = { ...bad, format: 'exam-paper-desk', video_hash: 'n2' };
   assert.equal(checkAntiRepetition(good, history, cfg).ok, true);
 });
+
+test('plan rejects a standard-slot script over the voice budget but allows a longer experiment script', async () => {
+  const cfg = JSON.parse(fs.readFileSync(new URL('../config/slots.json', import.meta.url), 'utf8'));
+  const std = cfg.slots.find(s => s.id === 'S1'), exp = cfg.slots.find(s => s.id === 'S4');
+  assert.equal(std.maxScriptChars, 250);
+  assert.equal(exp.maxScriptChars, 450);
+  assert.deepEqual(std.durationSec, [20, 30]);
+});

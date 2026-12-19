@@ -33,6 +33,9 @@ export async function ingestPlan({ store, registry, cfg, brand, plan, now = new 
     item.scheduledAt = slot.scheduledAt.toISOString();
     const v = validateItem(item, { ...slot, experiment: sc.experiment }, brand);
     problems.push(...v.problems);
+    // Voice budget: ElevenLabs charges one credit per spoken character, so cap each Reel's script (the longer allowance is for the experiment slot).
+    const spoken = String(item.script || '').replace(/\*/g, '').length;
+    if (sc.maxScriptChars && spoken > sc.maxScriptChars) problems.push(`script is ${spoken} spoken characters; this slot allows ${sc.maxScriptChars} (about ${Math.round(sc.maxScriptChars / 13)}s of speech). Shorten it.`);
     const history = store.ledger().items.filter(i => i.status !== 'blocked' && i.slot_key !== key);
     const rep = checkAntiRepetition(item, history, cfg);
     problems.push(...rep.reasons);
