@@ -1,0 +1,360 @@
+{
+  "videos": [
+    {
+      "video_id": "18190107631420782",
+      "slot_key": "2026-12-19-S2",
+      "slot_id": "S2",
+      "format": "card-trap",
+      "hook_structure": "question",
+      "design_elements": [],
+      "is_experiment": false,
+      "published_at": "2026-12-19T01:44:22.163Z",
+      "hook": "Squaring a negative?",
+      "hashtags": [
+        "#vce",
+        "#vcemaths",
+        "#atar",
+        "#studytips"
+      ],
+      "caption_hook_len": 48,
+      "caption_has_question": true,
+      "duration_sec": 17.5,
+      "metrics": {
+        "reach": 110,
+        "plays": 126,
+        "shares": 0,
+        "saves": 0,
+        "likes": 3,
+        "comments": 0,
+        "follows": 0,
+        "avg_watch_sec": 5.144,
+        "age_hours": 51
+      }
+    },
+    {
+      "video_id": "18058305920598184",
+      "slot_key": "2026-12-19-S3",
+      "slot_id": "S3",
+      "format": "diagram-build",
+      "hook_structure": "reveal",
+      "design_elements": [],
+      "is_experiment": false,
+      "published_at": "2026-12-19T05:03:10.528Z",
+      "hook": "Slope at one point?",
+      "hashtags": [
+        "#vce",
+        "#vcemethods",
+        "#derivatives",
+        "#atar"
+      ],
+      "caption_hook_len": 60,
+      "caption_has_question": true,
+      "duration_sec": 17,
+      "metrics": {
+        "reach": 1020,
+        "plays": 1168,
+        "shares": 2,
+        "saves": 0,
+        "likes": 12,
+        "comments": 0,
+        "follows": 0,
+        "avg_watch_sec": 6.347,
+        "age_hours": 48
+      }
+    },
+    {
+      "video_id": "18109029602373174",
+      "slot_key": "2026-12-19-S4",
+      "slot_id": "S4",
+      "format": "countdown-trap",
+      "hook_structure": "countdown",
+      "design_elements": [],
+      "is_experiment": true,
+      "experiment_id": "Chem-Titration-countdown-trap-AI-1",
+      "published_at": "2026-12-19T08:31:16.344Z",
+      "hook": "3 titration mistakes that cost marks",
+      "hashtags": [
+        "#vce",
+        "#vcechemistry",
+        "#titration",
+        "#studytips"
+      ],
+      "caption_hook_len": 54,
+      "caption_has_question": false,
+      "duration_sec": 16.5,
+      "metrics": {
+        "reach": 103,
+        "plays": 131,
+        "shares": 1,
+        "saves": 1,
+        "likes": 1,
+        "comments": 0,
+        "follows": 0,
+        "avg_watch_sec": 5.098,
+        "age_hours": 45
+      }
+    },
+    {
+      "video_id": "18096219908220998",
+      "slot_key": "2026-12-20-S1",
+      "slot_id": "S1",
+      "format": "diagram-build",
+      "hook_structure": "myth-bust",
+      "design_elements": [],
+      "is_experiment": false,
+      "published_at": "2026-12-19T20:32:30.985Z",
+      "hook": "Mean or median?",
+      "hashtags": [
+        "#vce",
+        "#vcegeneralmaths",
+        "#statistics",
+        "#atar"
+      ],
+      "caption_hook_len": 50,
+      "caption_has_question": false,
+      "duration_sec": 15,
+      "metrics": {
+        "reach": 106,
+        "plays": 124,
+        "shares": 0,
+        "saves": 0,
+        "likes": 1,
+        "comments": 0,
+        "follows": 0,
+        "avg_watch_sec": 4.468,
+        "age_hours": 33
+      }
+    },
+    {
+      "video_id": "18131461618902183",
+      "slot_key": "2026-12-20-S2",
+      "slot_id": "S2",
+      "format": "diagram-build",
+      "hook_structure": "question",
+      "design_elements": [],
+      "is_experiment": false,
+      "published_at": "2026-12-20T01:30:59.953Z",
+      "hook": "Equivalence point: pH 7?",
+      "hashtags": [
+        "#vce",
+        "#vcechemistry",
+        "#titration",
+        "#atar"
+      ],
+      "caption_hook_len": 70,
+      "caption_has_question": true,
+      "duration_sec": 15.5,
+      "metrics": {
+        "reach": 150,
+        "plays": 164,
+        "shares": 0,
+        "saves": 1,
+        "likes": 2,
+        "comments": 0,
+        "follows": 0,
+        "avg_watch_sec": 4.351,
+        "age_hours": 28
+      }
+    },
+    {
+      "video_id": "18028706429948446",
+      "slot_key": "2026-12-20-S3",
+      "slot_id": "S3",
+      "format": "card-trap",
+      "hook_structure": "challenge",
+      "design_elements": [],
+      "is_experiment": false,
+      "published_at": "2026-12-20T05:03:25.610Z",
+      "hook": "Forgot to convert mL?",
+      "hashtags": [
+        "#vce",
+        "#vcechemistry",
+        "#moles",
+        "#studytips"
+      ],
+      "caption_hook_len": 64,
+      "caption_has_question": true,
+      "duration_sec": 17,
+      "metrics": {
+        "reach": 107,
+        "plays": 114,
+        "shares": 0,
+        "saves": 0,
+        "likes": 1,
+        "comments": 0,
+        "follows": 0,
+        "avg_watch_sec": 2.908,
+        "age_hours": 24
+      }
+    },
+    {
+      "video_id": "18102127958450737",
+      "slot_key": "2026-12-20-S4",
+      "slot_id": "S4",
+      "format": "whiteboard-solve",
+      "hook_structure": "reveal",
+      "design_elements": [],
+      "is_experiment": true,
+      "experiment_id": "Methods-product-chain-whiteboard-AI-2",
+      "published_at": "2026-12-20T08:31:04.400Z",
+      "hook": "Spot the step students skip",
+      "hashtags": [
+        "#vce",
+        "#vcemethods",
+        "#atar",
+        "#studytips"
+      ],
+      "caption_hook_len": 71,
+      "caption_has_question": true,
+      "duration_sec": 15,
+      "metrics": null
+    },
+    {
+      "video_id": "17947412508386795",
+      "slot_key": "2026-12-21-S1",
+      "slot_id": "S1",
+      "format": "card-trap",
+      "hook_structure": "question",
+      "design_elements": [],
+      "is_experiment": false,
+      "published_at": "2026-12-21T03:39:13.138Z",
+      "hook": "Differentiating e to the 3x and stopping there?",
+      "hashtags": [
+        "#vcemethods",
+        "#calculus",
+        "#examtips"
+      ],
+      "caption_hook_len": 66,
+      "caption_has_question": true,
+      "duration_sec": 19.5,
+      "metrics": null
+    },
+    {
+      "video_id": "18000020625116608",
+      "slot_key": "2026-12-21-S2",
+      "slot_id": "S2",
+      "format": "card-trap",
+      "hook_structure": "myth-bust",
+      "design_elements": [],
+      "is_experiment": false,
+      "published_at": "2026-12-21T03:40:16.477Z",
+      "hook": "Does x squared equal 9 have only one answer?",
+      "hashtags": [
+        "#vcemethods",
+        "#algebra",
+        "#examtips"
+      ],
+      "caption_hook_len": 58,
+      "caption_has_question": true,
+      "duration_sec": 19,
+      "metrics": null
+    },
+    {
+      "video_id": "18125542711960008",
+      "slot_key": "2026-12-21-S3",
+      "slot_id": "S3",
+      "format": "card-trap",
+      "hook_structure": "reveal",
+      "design_elements": [],
+      "is_experiment": false,
+      "published_at": "2026-12-21T05:03:38.449Z",
+      "hook": "A rate up from 4% to 6%: is that a 2% rise?",
+      "hashtags": [
+        "#vcegeneralmaths",
+        "#percentages",
+        "#examtips"
+      ],
+      "caption_hook_len": 52,
+      "caption_has_question": true,
+      "duration_sec": 18,
+      "metrics": null
+    }
+  ],
+  "formatStats": {},
+  "hookStats": {},
+  "notes": [
+    "2026-12-19: Insights run 19 Dec: 0 measured Reels. data/state/performance_memory.json does not exist yet, so no numbers have been collected; the one published Reel (2026-12-19-S2) has no insights. Nothing to conclude until the Insights collector has written measurements.",
+    "2026-12-19: Planned 21-23 Dec (12 slots, all accepted). Standard slots used card-trap in dark, blue and clean looks because diagram-build panels could not be authored and QA-checked here; experiment slots used the countdown-trap trial (experiment ids Methods-Calculus-AI-2, Chem-Concentration-AI-3, Methods-Integration-AI-4). No performance data yet, so the looks are untested.",
+    "2026-12-19: Captions: testing #examtips as the untested third tag on the 21-22 Dec captions; hooks and CTA unchanged. Six Reels (19-S3, 19-S4, 20-S1 to 20-S4) keep the Content agent's drafts, which already pass the caption rules.",
+    "2026-12-20T21:35:53.077Z 18190107631420782: no reach,plays,shares,saves,likes,comments,follows,avg_watch_ms,total_watch_ms",
+    "2026-12-20T21:35:53.077Z 18058305920598184: no reach,plays,shares,saves,likes,comments,follows,avg_watch_ms,total_watch_ms",
+    "2026-12-20T21:35:53.077Z 18109029602373174: no reach,plays,shares,saves,likes,comments,follows,avg_watch_ms,total_watch_ms",
+    "2026-12-20T21:35:53.077Z 18096219908220998: no reach,plays,shares,saves,likes,comments,follows,avg_watch_ms,total_watch_ms",
+    "2026-12-21: Data check: all 4 measured Reels (n=4) show reach 0, plays 0, likes 0, score 0, even ones ~37h+ old. That looks like a metrics-pull problem or no distribution, not real performance. Suggest: do not draw any format/hook conclusions yet; keep the current mix (diagram-build, card-trap) unchanged until non-zero numbers appear.",
+    "2026-12-21: Experiment Chem-Titration-countdown-trap-AI-1 (countdown-trap, n=1, score 0): inconclusive, no signal at all. Suggest re-running a countdown-trap once real metrics are flowing before promoting or retiring it. Whiteboard-solve experiment (Methods-product-chain) not yet measured. No format lifecycle changes: whiteboard-solve and countdown-trap remain trial, diagram-build and card-trap remain active.",
+    "2026-12-21T05:07:34.334Z 18190107631420782: no follows",
+    "2026-12-21T05:07:34.334Z 18058305920598184: no follows",
+    "2026-12-21T05:07:34.334Z 18109029602373174: no follows",
+    "2026-12-21T05:07:34.334Z 18096219908220998: no follows",
+    "2026-12-21T05:07:34.334Z 18131461618902183: no follows",
+    "2026-12-21T05:07:34.334Z 18028706429948446: no follows",
+    "2026-12-21: Only 6 measured Reels, so all of this is a hunch. One Reel ('Slope at one point?', diagram-build, Methods) got reach 1020; the other five sit at 103-150. That single outlier drives the diagram-build mean (+0.31, n=3) and the 'reveal' hook score. Without it, diagram-build (+0.33 and -0.10) is not clearly better than card-trap. Suggest: keep alternating diagram-build and card-trap until n>=20; do not retire or promote on this.",
+    "2026-12-21: Retention: avg watch is 2.9-6.3s on 15-17s Reels. Lowest is card-trap 'Forgot to convert mL?' (2.9s, score -0.28, n=1). Best is the outlier (6.3s). Evidence is thin. Suggest: put the payoff or the trap in the first 2s on every Reel and test a shorter 12-13s cut.",
+    "2026-12-21: Experiment Chem-Titration-countdown-trap-AI-1: score +0.49, but reach 103 and avg watch 5.1s, so it is inconclusive (n=1; the 'supported' verdict is just a good score against a low baseline). Whiteboard-solve experiment Methods-product-chain-whiteboard-AI-2 has no metrics yet. Suggest: run a second countdown-trap (a different topic, same '3 mistakes' hook) before judging.",
+    "2026-12-21: Planned 24-25 Dec (8 slots, all accepted). Metrics are still all zero, so no conclusions; used Research ideas (product-rule brackets, limiting excess, show-that, exact values, enthalpy sign, trig domains), all marked as tutor-summary themes, not stated as examiner facts. Scripts need the word 'newsletter' in the closing line to pass the check. Next: re-test hook structures once real metrics flow.",
+    "2026-12-21: Testing cream handwritten derivation (24 Dec) and 3-2-1 trig countdown (25 Dec) in experiment slots against card-style Reels",
+    "2026-12-21: 25 Dec S4: testing 3-2-1 countdown-trap on trig traps vs card-trap neighbours (second countdown run, different topic)"
+  ],
+  "research": {
+    "at": "2026-12-21T08:11:22.696Z",
+    "summary": "8 ideas from 2025 VCAA report themes via secondary summaries, suited to diagram-build; best is Methods 'show that' working.",
+    "ideas": [
+      {
+        "subject": "methods",
+        "topic": "'Show that' questions: why substituting the given value loses marks",
+        "angle": "Build the working line by line as a diagram: a show-that needs a derived path to the given result, not a check by substitution.",
+        "evidence": "2025 Exam 2 Q1f reportedly had 44% scoring zero and an Exam 1 question where substituting given values was not enough (per tutor summaries; unconfirmed against the VCAA report).",
+        "source": "https://vmnalex.substack.com/p/checking-out-the-2025-vce-mathematics"
+      },
+      {
+        "subject": "methods",
+        "topic": "Exact value vs CAS decimal",
+        "angle": "A CAS screen shows 5.34... but the question said exact: draw the route from decimal to surd/log form.",
+        "evidence": "2025 Exam 2 reportedly gave a CAS decimal where an exact value was needed (tutor summary; unconfirmed).",
+        "source": "https://www.matrix.edu.au/vce-maths-methods-exam-2-mistakes/"
+      },
+      {
+        "subject": "methods",
+        "topic": "Domain restrictions on trig and general solutions",
+        "angle": "Sketch the unit-circle/graph window to show which solutions the restricted domain keeps and which it drops.",
+        "evidence": "Tutor summaries of 2025 reports note students ignored restricted domains or gave general solutions (unconfirmed, no question number).",
+        "source": "https://premiereducation.com.au/blog/vce-maths-methods-exam-strategy/"
+      },
+      {
+        "subject": "methods",
+        "topic": "Missing brackets in product rule working",
+        "angle": "x^2(-sin x) vs x^2 - sin x: show how dropped brackets change the whole expression, built step by step.",
+        "evidence": "2025 examiner comments reportedly noted products written as differences due to missing brackets (tutor summary; unconfirmed).",
+        "source": "https://vmnalex.substack.com/p/checking-out-the-2025-vce-mathematics"
+      },
+      {
+        "subject": "chemistry",
+        "topic": "Limiting reagent: the excess left over",
+        "angle": "Diagram the reaction mixture before/after to find what remains, the step students skip.",
+        "evidence": "2025 report reportedly noted students skipping excess reagent remaining (tutor summary; unconfirmed).",
+        "source": "https://atarstartuition.com.au/what-the-2025-vce-chemistry-exam-report-reveals-about-high-scoring-responses/"
+      },
+      {
+        "subject": "chemistry",
+        "topic": "Enthalpy sign and units: kJ vs J, released energy",
+        "angle": "Energy-level diagram showing exothermic delta H negative while 'energy released' is stated positive.",
+        "evidence": "Summaries of the 2025 report cite negative sign errors and kJ/J conversions (unconfirmed).",
+        "source": "https://www.apextuitionaustralia.com/our-blog/how-to-ace-vce-chemistry-insights-from-the-2025-examiners-report"
+      },
+      {
+        "subject": "chemistry",
+        "topic": "Pressure change in equilibrium: say how it was changed",
+        "angle": "Piston diagram: volume decrease vs adding inert gas give different equilibrium answers.",
+        "evidence": "2025 report reportedly marked down 'increase in pressure' answers lacking the method (tutor summary; unconfirmed).",
+        "source": "https://atarstartuition.com.au/what-the-2025-vce-chemistry-exam-report-reveals-about-high-scoring-responses/"
+      },
+      {
+        "subject": "chemistry",
+        "topic": "Redox language: oxidant vs reductant naming",
+        "angle": "Half-equation diagram showing the species that is the oxidant, not the element in general.",
+        "evidence": "A 2025 report summary notes students called chromium an oxidant (unconfirmed).",
+        "source": "https://atarstartuition.com.au/what-the-2025-vce-chemistry-exam-report-reveals-about-high-scoring-responses/"
+      }
+    ]
+  }
+}

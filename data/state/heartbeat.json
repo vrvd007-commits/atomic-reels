@@ -1,0 +1,99 @@
+{
+  "neo": {
+    "at": "2026-12-21T09:36:40.398Z"
+  },
+  "_alertSeen": {},
+  "_agent:insights-analyst": {
+    "at": "2026-12-21T08:05:40.970Z",
+    "status": "ok",
+    "summary": "Analysed 6 measured Reels (all hunches); wrote 3 notes: outlier-driven scores, retention, countdown experiment inconclusive"
+  },
+  "_agent:content": {
+    "at": "2026-12-21T08:15:27.763Z",
+    "status": "ok",
+    "summary": "Wrote and got accepted 8 scripts for 24-25 Dec (21 Dec S4 was already planned)"
+  },
+  "_agent:captions": {
+    "at": "2026-12-19T03:21:24.500Z",
+    "status": "ok",
+    "summary": "Finalised 6 captions for 21-22 Dec (6 accepted, 0 rejected). 6 Reels keep their Content drafts; testing #examtips."
+  },
+  "_chief_reports": {
+    "at": "2026-12-21T09:31:37.179Z",
+    "items": [
+      {
+        "at": "2026-12-19T03:22:08.891Z",
+        "status": "amber",
+        "headline": "One Reel posted in the last 24 hours with no failures; 12 Reels now planned to 23 Dec, but 4 coming up still use draft captions.",
+        "posted": "The publish log shows 1 post in the last 24 hours: 19 Dec 12:30 (card-trap), published with no error. The ledger has no entry for the 19 Dec 07:30 slot, so I cannot say whether it was planned.",
+        "coming_up": "Next 24 hours: 4 Reels (19 Dec 16:00 and 19:30, 20 Dec 07:30 and 12:30), all rendered. Their captions are still drafts that already pass the caption rules.",
+        "learning": "No measured Reels yet, so there is nothing to conclude. The 21-22 Dec captions test an untested hashtag (#examtips).",
+        "agents": "Ran by hand this session: Insights analyst, Content agent, Captions agent. Never reported in: Format Studio, Weekly report. Watchdog runs next in this sequence.",
+        "actions_taken": [
+          "Ran the Insights analyst by hand: 0 measured Reels, one note written.",
+          "Ran the Content agent by hand: 12 Reels planned for 21-23 Dec, all accepted.",
+          "Ran the Captions agent by hand: 6 final captions for 21-22 Dec; the 4 draft captions in the next 24 hours were left as they are.",
+          "Did not fire any scheduled tasks, because each agent was run once by hand in this sequence."
+        ],
+        "needs_from_chief_of_staff": [
+          "Format Studio and the Weekly report have never reported in. Check that their scheduled tasks exist and are enabled, so they run on their schedule."
+        ]
+      },
+      {
+        "at": "2026-12-21T09:31:37.179Z",
+        "status": "red",
+        "headline": "All 4 posts went out today, but the runner has been silent 6+ hours and 2 of tomorrow's 4 Reels still lack final captions.",
+        "posted": "All 4 of today's Reels (21 Dec S1-S4) published, none failed or missed. Only 6 Reels measured so far, so no usual level to compare against yet; no standout number today.",
+        "coming_up": "Tomorrow (22 Dec) has 4 Reels, all rendered; 2 have final captions, 2 (S3, and the S4 countdown experiment) still use draft captions. 7 upcoming scripts are unreviewed and 2 later slots (23 Dec S4, 24 Dec S3) are blocked for missing the spoken newsletter ending / being a pure newsletter ad. Design checker sent 3 designs back.",
+        "learning": "Hunches only (6 measured Reels): the countdown-trap format and diagram-build scored best, card-trap lowest. The one countdown experiment looks supported but is a single Reel with 103 reach.",
+        "agents": "On time: Insights analyst, Content agent, Script checker, Design agent, Design checker, Research agent. Late: Captions (54h), Watchdog (54h). Never ran: Format Studio, Weekly report. Doctor flagged RUNNER_STALE and BLOCKED_ITEMS. Experiment scout is not registered yet (not counted as a failure).",
+        "actions_taken": [],
+        "needs_from_chief_of_staff": [
+          "Fire Captions agent 1 (2 draft captions for 22 Dec), Content agent 1 (replace blocked 23 Dec S4 and 24 Dec S3), Script checker 1 (7 unreviewed) and Watchdog 1 (runner silent 406 min): this session had no way to fire scheduled tasks, so none were fired.",
+          "Check the Mac runner is on and posting: the github runner has been silent for 406 minutes and tomorrow's 07:30 slot depends on it. Format Studio and Weekly report have never reported in either."
+        ]
+      }
+    ]
+  },
+  "_agent:chief": {
+    "at": "2026-12-21T09:32:05.848Z",
+    "status": "problem",
+    "summary": "Evening run: 4/4 posted, runner silent 406 min, 2 captions pending, 2 slots blocked; could not fire agents (no fire tool), sent as needs"
+  },
+  "_agent:watchdog": {
+    "at": "2026-12-19T03:23:06.533Z",
+    "status": "ok",
+    "summary": "Health check: level ok, no findings. No alert sent, no action taken."
+  },
+  "github": {
+    "at": "2026-12-21T02:44:54.860Z"
+  },
+  "_peerAlert": {
+    "at": "2026-12-21T06:54:32.272Z"
+  },
+  "_agent:doctor": {
+    "at": "2026-12-21T09:18:12.802Z",
+    "status": "problem",
+    "summary": "RUNNER_STALE, BLOCKED_ITEMS"
+  },
+  "_agent:design": {
+    "at": "2026-12-21T09:38:25.837Z",
+    "status": "ok",
+    "summary": "Designed 1 script (2026-12-25-S4) as countdown-trap with newsletter CTA; accepted first round"
+  },
+  "_agent:research": {
+    "at": "2026-12-21T08:36:58.706Z",
+    "status": "ok",
+    "summary": "12 ideas"
+  },
+  "_agent:script-checker": {
+    "at": "2026-12-21T08:18:55.264Z",
+    "status": "ok",
+    "summary": "Reviewed 16 scripts: 7 passed, 10 sent back (9 missing spoken newsletter ending, 1 pure newsletter ad with no study content)"
+  },
+  "_agent:design-checker": {
+    "at": "2026-12-21T08:31:22.184Z",
+    "status": "ok",
+    "summary": "Reviewed 7 designs from data and template code (stills render hung): 4 passed, 3 sent back (no design data; cream contrast and invisible problem text; countdown order vs script)"
+  }
+}
