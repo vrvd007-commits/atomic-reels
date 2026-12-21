@@ -25,6 +25,8 @@ export function checkScript(item, slotCfg = {}, brand) {
   if (/[$\\]|\^|\b[a-z]\s?=\s?[a-z0-9]/i.test(text) && !/ squared| over | equals /i.test(text)) warnings.push('script may contain symbols read badly aloud; write maths as words');
   if (BANNED_PROMO.test(`${item.script}\n${item.caption || ''}`)) problems.push('mentions the centre, prices or an offer; this account promotes only the free newsletter');
   if (FILLER.test(text)) problems.push('opens with filler; the first line must be the hook');
+  // Standing rule: every Reel promotes the free weekly newsletter, in the script as well as the caption and the closing card.
+  if (text && !/newsletter/i.test(text)) problems.push('the script must end by saying the free weekly newsletter at atomicacademics.com.au/study (every Reel, no exceptions)');
   const stars = (item.script.match(/\*/g) || []).length;
   if (stars % 2) problems.push('unbalanced * markers around key words');
   if (stars === 0) warnings.push('no *key word* markers: no orange emphasis in the captions');
@@ -48,6 +50,8 @@ export function checkDesign(item, { slot, slotCfg = {}, registry, brand, history
     if (!variant) problems.push(`format "${item.format}" needs a variant (${f.variants.join(', ')})`);
     else if (!f.variants.includes(variant)) problems.push(`variant "${variant}" is not one of ${f.variants.join(', ')} for ${item.format}`);
   } else if (variant) warnings.push(`format "${item.format}" has no variants; "${variant}" is ignored`);
+  // Standing rule: the closing card must show the newsletter address on every Reel.
+  if (brand?.site && !String(item.cta?.sub || '').toLowerCase().includes(brand.site.toLowerCase())) problems.push(`closing card must show ${brand.site} (every Reel shows the free weekly newsletter)`);
   if (item.palette) {
     const allowed = new Set(Object.values(brand?.colors || {}).map(c => c.toLowerCase()));
     for (const c of Object.values(item.palette)) if (!allowed.has(String(c).toLowerCase())) problems.push(`colour ${c} is not in the brand palette`);

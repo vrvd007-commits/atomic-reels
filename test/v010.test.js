@@ -18,7 +18,7 @@ const mk = () => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'v10-'));
   return { store: new Store(dir), registry: new Registry({ seedsPath: new URL('../config/formats.json', import.meta.url).pathname, statePath: path.join(dir, 'reg.json') }) }; };
 const NOW = new Date('2026-12-19T20:00:00Z'); // 07:00 on the 20th, Melbourne
 const key = id => daySchedule('2026-12-20', cfg).find(s => s.slotId === id).key;
-const SCRIPT = 'Most students lose a mark here. When you integrate six x, the answer is three x squared, but the question is not finished. Add the constant *c*, every single time, or you give the mark away.';
+const SCRIPT = 'Most students lose a mark here. When you integrate six x, the answer is three x squared, but the question is not finished. Add the constant *c*, every single time, or you give the mark away. Free weekly newsletter at atomicacademics.com.au/study.';
 const caption = h => [h, 'One quick fix saves a mark on every antiderivative.', 'Get one free VCE study tip a week: atomicacademics.com.au/study', '#vcemethods #vce #atar'].join('\n');
 const scripted = (id, extra = {}) => ({ slot_key: key(id), subject: 'methods', subjectTag: 'VCE METHODS', hook: `Forgot plus c ${id}`, hook_structure: ['question', 'myth-bust', 'reveal', 'pov'][Number(id[1]) - 1], script: SCRIPT, caption: caption(`Forgot plus c ${id}?`), hasMaths: false,
   lesson: { question: '\\int 6x\\,dx = ?', mistake: '3x^{2}', mistakeTag: 'Missing + c (-1 mark)', working: ['6x \\to 3x^{2}'], fix: '3x^{2} + c', tip: 'Boundary given? Solve for c' }, ...extra });
@@ -95,7 +95,8 @@ test('design stage: back-to-back identical layouts are refused; the experiment s
 
 test('design stage: colours outside the brand palette are refused', () => {
   const { registry } = mk();
-  const item = { format: 'card-trap', params: { variant: 'dark' }, palette: { bg: '#123456' } };
+  const item = { format: 'card-trap', params: { variant: 'dark' }, palette: { bg: '#123456' }, cta: { headline: 'Free weekly study email', sub: 'atomicacademics.com.au/study' } };
+  assert.match(checkDesign({ format: 'card-trap', params: { variant: 'dark' } }, { slotCfg: {}, registry, brand }).problems.join(), /closing card must show/);
   assert.match(checkDesign(item, { slotCfg: {}, registry, brand }).problems.join(), /not in the brand palette/);
   assert.equal(checkDesign({ ...item, palette: { bg: '#0C2A5E' } }, { slotCfg: {}, registry, brand }).ok, true);
 });

@@ -10,7 +10,7 @@
         20,
         30
       ],
-      "renderLeadDays": 3,
+      "renderLeadDays": 1,
       "maxScriptChars": 250
     },
     {
@@ -21,7 +21,7 @@
         20,
         30
       ],
-      "renderLeadDays": 3,
+      "renderLeadDays": 1,
       "maxScriptChars": 250
     },
     {
@@ -32,7 +32,7 @@
         20,
         30
       ],
-      "renderLeadDays": 3,
+      "renderLeadDays": 1,
       "maxScriptChars": 250
     },
     {
@@ -75,7 +75,7 @@
     "winsToPromote": 3,
     "baselineWindowDays": 7
   },
-  "launchAt": null,
+  "launchAt": "2026-12-19T12:00:00+11:00",
   "_launchAt": "Set to the ISO time you go live (for example 2026-12-20T07:30:00+11:00). Slots before it are ignored instead of being reported as missed.",
   "aiLabel": true,
   "ramp": {

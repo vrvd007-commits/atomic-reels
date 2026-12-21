@@ -13,6 +13,8 @@ export const AGENTS = {
   'captions': { everyH: 26, label: 'Captions + hashtags' },
   'format-studio': { everyH: 26, label: 'Format Studio' },
   'watchdog': { everyH: 4, label: 'Watchdog' },
+  'doctor': { everyH: 3, label: 'Doctor' },
+  'research': { everyH: 26, label: 'Research agent' },
   'weekly-report': { everyH: 8 * 24, label: 'Weekly report' }
 };
 const KEY = n => `_agent:${n}`; // underscore keys are ignored by the runner-health check

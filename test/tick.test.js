@@ -45,8 +45,8 @@ test('renders ahead only inside each slot window, and publishes the due slot', a
   for (const d of ['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24']) for (const s of ['S1', 'S2', 'S3', 'S4']) e.store.addLedgerItem(item(d, s));
   const r = await e.run();
   assert.ok(e.rendered.includes('2026-12-20-S1'));
-  assert.ok(e.rendered.includes('2026-12-23-S1'), 'standard slots render 3 days ahead');
-  assert.ok(!e.rendered.includes('2026-12-24-S1'), 'but not 4');
+  assert.ok(e.rendered.includes('2026-12-21-S1'), 'every slot renders one day ahead (renderLeadDays 1)');
+  assert.ok(!e.rendered.includes('2026-12-22-S1'), 'but not two');
   assert.ok(e.rendered.includes('2026-12-21-S4'), 'experiment slot renders 1 day ahead');
   assert.ok(!e.rendered.includes('2026-12-22-S4'));
   assert.deepEqual(r.events.filter(x => x.outcome === 'PUBLISHED').map(x => x.slot), ['2026-12-20-S1']);

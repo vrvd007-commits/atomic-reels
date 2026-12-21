@@ -3,9 +3,11 @@
 // `node src/preflight.js` during setup.
 
 export class MetaError extends Error {
-  constructor(message, { status, code, subcode, type, raw } = {}) {
+  constructor(message, { status, code, subcode, type, raw, call } = {}) {
     super(message);
     this.name = 'MetaError';
+    this.call = call;
+    this.fbtrace = raw?.error?.fbtrace_id;
     this.status = status;
     this.code = code;
     this.subcode = subcode;
@@ -14,6 +16,10 @@ export class MetaError extends Error {
     // Classes of failure the caller treats differently:
     this.tokenProblem = [190, 102, 463, 467].includes(code) || type === 'OAuthException' && [190, 102].includes(code);
     this.rateLimited = [4, 17, 32, 613].includes(code);
+  }
+  /** Everything needed to diagnose it later, on one line (goes into the log, the alert and the Doctor agent). */
+  detail() {
+    return [`${this.message}`, `[HTTP ${this.status ?? '?'} code ${this.code ?? '-'} subcode ${this.subcode ?? '-'} type ${this.type ?? '-'} call ${this.call ?? '-'} trace ${this.fbtrace ?? '-'}]`].join(' ');
   }
 }
 
@@ -49,7 +55,7 @@ export class MetaPublisher {
     try { body = await res.json(); } catch { body = {}; }
     if (!res.ok || body.error) {
       const e = body.error || {};
-      throw new MetaError(e.message || `HTTP ${res.status}`, { status: res.status, code: e.code, subcode: e.error_subcode, type: e.type, raw: body });
+      throw new MetaError(e.message || `HTTP ${res.status}`, { status: res.status, code: e.code, subcode: e.error_subcode, type: e.type, raw: body, call: `${method} ${p}` });
     }
     return body;
   }

@@ -14,6 +14,8 @@ import { reviewBrief, applyReviews } from './agent/review.js';
 import { captionBrief, applyCaptions } from './agent/captions.js';
 import { chiefBrief, logAgentRun, saveChiefReport, readChiefReports } from './agent/chief.js';
 import { healthReport } from './agent/health.js';
+import { diagnose, formatMessage } from './agent/doctor.js';
+import { saveResearch } from './agent/research.js';
 import { buildAnalysis, buildWeekly } from './agent/digest.js';
 import { ROOT } from './render/engine.js';
 
@@ -89,6 +91,19 @@ if (cmd === 'brief') {
 } else if (cmd === 'health') {
   const r = healthReport({ store: ctx.store, cfg: ctx.cfg });
   console.log(JSON.stringify(r, null, 1)); process.exitCode = r.level === 'urgent' ? 2 : 0;
+} else if (cmd === 'doctor') {
+  // node src/agent.js doctor [--notify]: what is wrong, why, and the fix. --notify sends one phone message per problem.
+  const r = diagnose({ store: ctx.store, cfg: ctx.cfg });
+  if (process.argv.includes('--notify')) {
+    await ctx.notify(r.diagnoses.map(d => ({ level: d.canWait ? 'warn' : 'urgent', text: formatMessage(d) })));
+    logAgentRun(ctx.store, 'doctor', r.healthy ? 'ok' : 'problem', r.healthy ? 'all clear' : r.diagnoses.map(d => d.code).join(', '));
+    if (ctx.sync) await ctx.sync.push();
+  }
+  console.log(JSON.stringify(r, null, 1)); process.exitCode = r.diagnoses.some(d => !d.canWait) ? 2 : 0;
+} else if (cmd === 'research-save') {
+  const r = saveResearch(ctx.store, JSON.parse(fs.readFileSync(arg, 'utf8')));
+  if (r.ok) { logAgentRun(ctx.store, 'research', 'ok', `${r.saved} ideas`); if (ctx.sync) await ctx.sync.push(); }
+  console.log(JSON.stringify(r, null, 1)); process.exitCode = r.ok ? 0 : 2;
 } else if (cmd === 'analysis') {
   console.log(JSON.stringify(buildAnalysis({ store: ctx.store, registry: ctx.registry, cfg: ctx.cfg }), null, 1));
 } else if (cmd === 'weekly') {
@@ -98,4 +113,4 @@ if (cmd === 'brief') {
 } else if (cmd === 'note') {
   const p = ctx.store.performance(); p.notes = [...(p.notes || []), `${new Date().toISOString().slice(0, 10)}: ${arg}`].slice(-80);
   ctx.store.savePerformance(p); if (ctx.sync) await ctx.sync.push();
-} else { console.error('usage: node src/agent.js brief | plan <file> | design-brief | design-apply <file> | design-fallback | review-brief script|design | review-apply script|design <file> | check |  | captions-brief | captions-apply <file> | agent-log <name> ok|problem "<summary>" | chief-brief | chief-report <file> | chief-read [n] | analysis | health | weekly | alert warn|urgent "<text>" | note "<text>"'); process.exitCode = 1; }
+} else { console.error('usage: node src/agent.js brief | plan <file> | design-brief | design-apply <file> | design-fallback | review-brief script|design | review-apply script|design <file> | check |  | captions-brief | captions-apply <file> | agent-log <name> ok|problem "<summary>" | chief-brief | chief-report <file> | chief-read [n] | analysis | health | doctor [--notify] | research-save <file> | weekly | alert warn|urgent "<text>" | note "<text>"'); process.exitCode = 1; }

@@ -44,6 +44,7 @@ export async function publishSlot({ store, lease, publisher, slot, item, videoUr
       store.transition(key, 'CONTAINER_CREATED', {});
       store.transition(key, 'PUBLISHED', { ig_media_id: found.id, recovered: true, published_at: found.timestamp });
       store.appendPublishLog({ ...logBase(), status: 'PUBLISHED', ig_media_id: found.id, container_id: existing.container_id, published_at: found.timestamp, recovered: true });
+      alerts.push({ level: 'posted', text: `Posted ${key} to Instagram (already live, recorded). The Reel is live.` });
       await onState();
       return { outcome: 'PUBLISHED_RECOVERED', alerts, mediaId: found.id };
     }
@@ -65,10 +66,11 @@ export async function publishSlot({ store, lease, publisher, slot, item, videoUr
     const publishedAt = now().toISOString();
     store.transition(key, 'PUBLISHED', { ig_media_id: res.mediaId, published_at: publishedAt, attempts: res.attempts });
     store.appendPublishLog({ ...logBase(), status: 'PUBLISHED', ig_media_id: res.mediaId, container_id: res.containerId, published_at: publishedAt });
+    alerts.push({ level: 'posted', text: `Posted ${key} to Instagram. The Reel is live.` });
     await onState();
     return { outcome: 'PUBLISHED', alerts, mediaId: res.mediaId, attempts: res.attempts };
   } catch (err) {
-    const msg = err.message || String(err);
+    const msg = err instanceof MetaError ? err.detail() : (err.message || String(err));
     const cur = store.getSlot(key);
     // Move to FAILED from whichever state we are in (LEASED or CONTAINER_CREATED both allow it).
     if (cur.status === 'LEASED' || cur.status === 'CONTAINER_CREATED' || cur.status === 'PENDING') store.transition(key, 'FAILED', { error: msg });

@@ -24,5 +24,5 @@
     "musicVolume": 0.16,
     "targetLufs": -16
   },
-  "requireElevenLabs": true
+  "requireElevenLabs": false
 }
