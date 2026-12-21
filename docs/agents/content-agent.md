@@ -14,7 +14,7 @@ Run `node src/agent.js brief > brief.json` and read it. It contains: what each r
 
 Ignore the `suggestion` format in each need: choosing the format is the Design agent's job, not yours. Do not look at templates, colours or layouts.
 
-Read the `research` field in your brief (the Research agent's newest ideas, each with evidence) and use the ones that fit, but never state an unconfirmed idea as fact. Also read the `content-principles` skill before writing scripts. Do not promote the tutoring centre, its prices, classes or the Founders' offer on this account. If a Reel mentions a newsletter detail (what is in it, when it arrives), check atomicacademics.com.au/study first and say only what the page says.
+Read the `research` field in your brief (the Research agent's newest ideas, each with evidence) and use the ones that fit, but never state an unconfirmed idea as fact. Also read the `content-principles` skill before writing scripts. For the 19:30 experiment slot, prefer the newest experiment ideas from the Experiment scout. Do not promote the tutoring centre, its prices, classes or the Founders' offer on this account. If a Reel mentions a newsletter detail (what is in it, when it arrives), check atomicacademics.com.au/study first and say only what the page says.
 
 ## 2. Think (write three or four sentences into your notes, then act)
 - What worked and what did not in the last days, and why you think so (look at hook, topic, length, how fast the point lands, not only the score).
