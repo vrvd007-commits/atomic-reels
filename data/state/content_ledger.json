@@ -1,0 +1,2717 @@
+{
+  "items": [
+    {
+      "updatedAt": "2026-12-19T01:43:38.638Z",
+      "slot_key": "2026-12-19-S2",
+      "subject": "general",
+      "format": "card-trap",
+      "hook_structure": "question",
+      "hook": "Squaring a negative?",
+      "subjectTag": "VCE MATHS",
+      "hasMaths": true,
+      "mathChecks": [
+        {
+          "kind": "value",
+          "expr": "(-3)**2",
+          "result": "9"
+        },
+        {
+          "kind": "value",
+          "expr": "-3**2",
+          "result": "-9"
+        }
+      ],
+      "script": "What is minus three squared? It depends on the brackets. Minus three in brackets, squared, is nine. But without brackets, the power only touches the three, so the answer is minus nine. Check your calculator entry.",
+      "caption": "Is minus 3 squared 9 or -9? The brackets decide.\nThe power only touches what is right next to it.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vce #vcemaths #atar #studytips",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "params": {
+        "variant": "clean"
+      },
+      "data": {
+        "title": "SQUARING A\n*NEGATIVE*?",
+        "cards": [
+          {
+            "type": "question",
+            "latex": "-3^{2} = \\,?"
+          },
+          {
+            "type": "wrong",
+            "latex": "9",
+            "tag": "Brackets matter (-1 mark)"
+          },
+          {
+            "type": "work",
+            "lines": [
+              "(-3)^{2} = 9",
+              "-3^{2} = -(3^{2}) = -9"
+            ],
+            "foot": "the power only touches the 3"
+          },
+          {
+            "type": "right",
+            "latex": "-9",
+            "tag": "no brackets, no sign change"
+          },
+          {
+            "type": "pill",
+            "text": "Check the brackets, then the calculator"
+          }
+        ]
+      },
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-19T01:30:00.000Z",
+      "video_hash": "9c7fa4d1c35676ab5a436a5c",
+      "status": "rendered",
+      "planned_at": "2026-12-19T01:22:54.892Z",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-19-S2.mp4",
+      "durationSec": 17.5,
+      "voice_engine": "macos-say:Karen",
+      "renderedAt": "2026-12-19T01:43:05.748Z"
+    },
+    {
+      "updatedAt": "2026-12-19T02:15:09.202Z",
+      "slot_key": "2026-12-19-S3",
+      "subject": "methods",
+      "format": "diagram-build",
+      "hook_structure": "reveal",
+      "hook": "Slope at one point?",
+      "subjectTag": "VCE METHODS",
+      "hasMaths": true,
+      "mathChecks": [
+        {
+          "kind": "derivative",
+          "expr": "x**2",
+          "result": "2*x",
+          "var": "x"
+        },
+        {
+          "kind": "value",
+          "expr": "2*1",
+          "result": "2"
+        }
+      ],
+      "script": "Here's y equals x squared. What's the slope at x equals one? Draw a line through two points. That's a *secant*. Slide the second point closer, and it becomes the *tangent*. Its slope is the derivative, two x, which is *two* here.",
+      "caption": "Finding the slope at one point? Slide a second point closer.\nThe secant becomes the tangent, and its slope is the derivative.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vce #vcemethods #derivatives #atar",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "params": {
+        "variant": "dark"
+      },
+      "data": {
+        "variant": "dark",
+        "headline": "y = x²",
+        "subline": {
+          "text": "slope at x = 1?",
+          "cue": {
+            "word": "slope"
+          }
+        },
+        "panels": [
+          {
+            "box": [
+              72,
+              520,
+              936,
+              700
+            ],
+            "elements": [
+              {
+                "type": "axes",
+                "cue": {
+                  "word": "squared"
+                },
+                "dur": 0.4
+              },
+              {
+                "type": "curve",
+                "pts": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    5,
+                    0.3
+                  ],
+                  [
+                    10,
+                    1
+                  ],
+                  [
+                    15,
+                    2.2
+                  ],
+                  [
+                    20,
+                    4
+                  ],
+                  [
+                    25,
+                    6.2
+                  ],
+                  [
+                    30,
+                    9
+                  ],
+                  [
+                    35,
+                    12.2
+                  ],
+                  [
+                    40,
+                    16
+                  ],
+                  [
+                    45,
+                    20.2
+                  ],
+                  [
+                    50,
+                    25
+                  ],
+                  [
+                    55,
+                    30.3
+                  ],
+                  [
+                    60,
+                    36
+                  ],
+                  [
+                    65,
+                    42.3
+                  ],
+                  [
+                    70,
+                    49
+                  ],
+                  [
+                    75,
+                    56.2
+                  ],
+                  [
+                    80,
+                    64
+                  ],
+                  [
+                    85,
+                    72.2
+                  ],
+                  [
+                    90,
+                    81
+                  ],
+                  [
+                    95,
+                    90.2
+                  ],
+                  [
+                    100,
+                    100
+                  ]
+                ],
+                "color": "blue",
+                "cue": {
+                  "word": "squared"
+                },
+                "dur": 1.1
+              },
+              {
+                "type": "dots",
+                "pts": [
+                  [
+                    50,
+                    25
+                  ]
+                ],
+                "color": "orange",
+                "r": 14,
+                "cue": {
+                  "word": "equals",
+                  "n": 2
+                },
+                "dur": 0.4
+              },
+              {
+                "type": "label",
+                "at": [
+                  57,
+                  16
+                ],
+                "text": "x = 1",
+                "color": "orange",
+                "size": 40,
+                "cue": {
+                  "word": "equals",
+                  "n": 2
+                }
+              },
+              {
+                "type": "dots",
+                "pts": [
+                  [
+                    90,
+                    81
+                  ]
+                ],
+                "color": "cream",
+                "r": 12,
+                "cue": {
+                  "word": "line"
+                },
+                "dur": 0.4
+              },
+              {
+                "type": "line",
+                "from": [
+                  37.5,
+                  7.5
+                ],
+                "to": [
+                  97.5,
+                  91.5
+                ],
+                "color": "red",
+                "cue": {
+                  "word": "line"
+                },
+                "dur": 0.8
+              },
+              {
+                "type": "label",
+                "at": [
+                  8,
+                  88
+                ],
+                "text": "secant",
+                "color": "red",
+                "size": 44,
+                "cue": {
+                  "word": "secant"
+                }
+              },
+              {
+                "type": "dots",
+                "pts": [
+                  [
+                    70,
+                    49
+                  ]
+                ],
+                "color": "cream",
+                "r": 12,
+                "cue": {
+                  "word": "closer"
+                },
+                "dur": 0.4
+              },
+              {
+                "type": "line",
+                "from": [
+                  32.5,
+                  4
+                ],
+                "to": [
+                  92.5,
+                  76
+                ],
+                "color": "red",
+                "cue": {
+                  "word": "closer"
+                },
+                "dur": 0.8
+              },
+              {
+                "type": "dots",
+                "pts": [
+                  [
+                    57.5,
+                    33.1
+                  ]
+                ],
+                "color": "cream",
+                "r": 12,
+                "cue": {
+                  "word": "becomes"
+                },
+                "dur": 0.3
+              },
+              {
+                "type": "line",
+                "from": [
+                  30,
+                  4
+                ],
+                "to": [
+                  85,
+                  61.7
+                ],
+                "color": "red",
+                "cue": {
+                  "word": "becomes"
+                },
+                "dur": 0.6
+              },
+              {
+                "type": "line",
+                "from": [
+                  27.5,
+                  2.5
+                ],
+                "to": [
+                  87.5,
+                  62.5
+                ],
+                "color": "orange",
+                "w": 10,
+                "cue": {
+                  "word": "tangent"
+                },
+                "dur": 0.7
+              },
+              {
+                "type": "label",
+                "at": [
+                  8,
+                  74
+                ],
+                "text": "tangent",
+                "color": "orange",
+                "size": 44,
+                "cue": {
+                  "word": "tangent"
+                }
+              },
+              {
+                "type": "label",
+                "at": [
+                  96,
+                  10
+                ],
+                "text": "slope = 2",
+                "color": "orange",
+                "size": 52,
+                "align": "end",
+                "cue": {
+                  "word": "two",
+                  "n": 3
+                }
+              }
+            ]
+          }
+        ],
+        "subjectTag": "VCE METHODS",
+        "captions": [
+          {
+            "t0": 0.5,
+            "t1": 6,
+            "text": "Slope at x equals one"
+          }
+        ],
+        "cta": {
+          "headline": "Free weekly study email",
+          "sub": "atomicacademics.com.au/study"
+        }
+      },
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-19T05:00:00.000Z",
+      "video_hash": "30b6dc3126586d4db1c7fb36",
+      "status": "rendered",
+      "planned_at": "2026-12-19T02:13:56.470Z",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-19-S3.mp4",
+      "durationSec": 17,
+      "voice_engine": "elevenlabs",
+      "renderedAt": "2026-12-19T02:14:24.791Z"
+    },
+    {
+      "updatedAt": "2026-12-19T02:15:40.169Z",
+      "slot_key": "2026-12-19-S4",
+      "subject": "chemistry",
+      "format": "countdown-trap",
+      "hook_structure": "countdown",
+      "hook": "3 titration mistakes that cost marks",
+      "subjectTag": "VCE CHEMISTRY",
+      "hasMaths": false,
+      "is_experiment": true,
+      "experiment_id": "Chem-Titration-countdown-trap-AI-1",
+      "hypothesis": "A 3-2-1 countdown of titration traps will hold viewers longer than a worked card solve",
+      "visual_variant": "countdown-navy",
+      "script": "Three titration mistakes that cost marks. Three: rinsing the burette with water instead of the solution it will hold. Two: reading the meniscus from above. One: picking an indicator that does not match the equivalence point.",
+      "caption": "3 titration mistakes that cost marks in VCE Chemistry.\nCount them down, then check your own technique.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vce #vcechemistry #titration #studytips",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "params": {
+        "variant": "countdown"
+      },
+      "data": {
+        "traps": [
+          {
+            "trap": "Rinsing the burette with water",
+            "fix": "Rinse with the solution it will hold"
+          },
+          {
+            "trap": "Reading the meniscus from above",
+            "fix": "Read at eye level, bottom of the curve"
+          },
+          {
+            "trap": "An indicator that does not match",
+            "fix": "Match it to the pH at equivalence"
+          }
+        ]
+      },
+      "scheduledAt": "2026-12-19T08:30:00.000Z",
+      "video_hash": "fd68baf0f878d60d7ee8cf01",
+      "status": "rendered",
+      "planned_at": "2026-12-19T02:13:56.470Z",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-19-S4.mp4",
+      "durationSec": 16.5,
+      "voice_engine": "elevenlabs",
+      "renderedAt": "2026-12-19T02:14:24.791Z"
+    },
+    {
+      "updatedAt": "2026-12-19T02:16:14.847Z",
+      "slot_key": "2026-12-20-S1",
+      "subject": "general",
+      "format": "diagram-build",
+      "hook_structure": "myth-bust",
+      "hook": "Mean or median?",
+      "subjectTag": "VCE GENERAL MATHS",
+      "hasMaths": true,
+      "mathChecks": [
+        {
+          "kind": "value",
+          "expr": "(3+4+4+5+6+40)/6",
+          "result": "31/3"
+        },
+        {
+          "kind": "value",
+          "expr": "(4+5)/2",
+          "result": "9/2"
+        }
+      ],
+      "script": "Six *scores*. Five are small, but one is *huge*. The mean gets dragged up to ten point three. The median stays at four point five. With an *outlier*, the median describes the data better.",
+      "caption": "One huge score drags the mean, but not the median.\nWith an outlier, use the median to describe the centre.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vce #vcegeneralmaths #statistics #atar",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "params": {
+        "variant": "blue"
+      },
+      "data": {
+        "variant": "blue",
+        "headline": "MEAN vs MEDIAN",
+        "headlineSize": 120,
+        "subline": {
+          "text": "3, 4, 4, 5, 6, 40",
+          "cue": {
+            "word": "scores"
+          }
+        },
+        "panels": [
+          {
+            "box": [
+              72,
+              600,
+              936,
+              520
+            ],
+            "elements": [
+              {
+                "type": "axes",
+                "cue": {
+                  "word": "scores"
+                },
+                "dur": 0.4
+              },
+              {
+                "type": "dots",
+                "pts": [
+                  [
+                    10.6,
+                    22
+                  ],
+                  [
+                    12.8,
+                    22
+                  ],
+                  [
+                    12.8,
+                    22
+                  ],
+                  [
+                    15,
+                    22
+                  ],
+                  [
+                    17.1,
+                    22
+                  ],
+                  [
+                    91.6,
+                    22
+                  ]
+                ],
+                "color": "blue",
+                "r": 10,
+                "cue": {
+                  "word": "scores"
+                },
+                "dur": 1
+              },
+              {
+                "type": "dots",
+                "pts": [
+                  [
+                    91.6,
+                    22
+                  ]
+                ],
+                "color": "red",
+                "r": 13,
+                "cue": {
+                  "word": "huge"
+                },
+                "dur": 0.4
+              },
+              {
+                "type": "label",
+                "at": [
+                  96,
+                  40
+                ],
+                "text": "outlier",
+                "color": "red",
+                "size": 44,
+                "align": "end",
+                "cue": {
+                  "word": "huge"
+                }
+              },
+              {
+                "type": "sticks",
+                "pts": [
+                  [
+                    26.6,
+                    12,
+                    70
+                  ]
+                ],
+                "color": "red",
+                "cue": {
+                  "word": "mean"
+                },
+                "dur": 0.6
+              },
+              {
+                "type": "label",
+                "at": [
+                  28.6,
+                  78
+                ],
+                "text": "mean 10.3",
+                "color": "red",
+                "size": 46,
+                "cue": {
+                  "word": "mean"
+                }
+              },
+              {
+                "type": "sticks",
+                "pts": [
+                  [
+                    13.9,
+                    12,
+                    52
+                  ]
+                ],
+                "color": "orange",
+                "cue": {
+                  "word": "median"
+                },
+                "dur": 0.6
+              },
+              {
+                "type": "label",
+                "at": [
+                  12.9,
+                  60
+                ],
+                "text": "median 4.5",
+                "color": "orange",
+                "size": 46,
+                "cue": {
+                  "word": "median"
+                }
+              }
+            ]
+          }
+        ],
+        "subjectTag": "VCE GENERAL MATHS",
+        "captions": [
+          {
+            "t0": 0.5,
+            "t1": 6,
+            "text": "Mean or median"
+          }
+        ],
+        "cta": {
+          "headline": "Free weekly study email",
+          "sub": "atomicacademics.com.au/study"
+        }
+      },
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-19T20:30:00.000Z",
+      "video_hash": "9d36f76543274b5d22d537c6",
+      "status": "rendered",
+      "planned_at": "2026-12-19T02:13:56.470Z",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-20-S1.mp4",
+      "durationSec": 15,
+      "voice_engine": "elevenlabs",
+      "renderedAt": "2026-12-19T02:14:24.791Z"
+    },
+    {
+      "updatedAt": "2026-12-19T02:16:45.757Z",
+      "slot_key": "2026-12-20-S2",
+      "subject": "chemistry",
+      "format": "diagram-build",
+      "hook_structure": "question",
+      "hook": "Equivalence point: pH 7?",
+      "subjectTag": "VCE CHEMISTRY",
+      "hasMaths": true,
+      "mathChecks": [
+        {
+          "kind": "value",
+          "expr": "-log(1e-7)/log(10)",
+          "result": "7"
+        }
+      ],
+      "script": "Titrating a *strong* acid with a strong base? The equivalence point is at pH *seven*. But with a *weak* acid, the curve ends higher, so the equivalence point is above seven. That's why the indicator you pick matters.",
+      "caption": "Equivalence point always pH 7? Only for a strong acid and strong base.\nA weak acid gives an equivalence point above 7, so choose your indicator to match.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vce #vcechemistry #titration #atar",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "params": {
+        "variant": "clean"
+      },
+      "data": {
+        "variant": "clean",
+        "headline": "pH at the end?",
+        "headlineSize": 150,
+        "subline": {
+          "text": "titration curves",
+          "cue": {
+            "word": "titrating"
+          }
+        },
+        "panels": [
+          {
+            "box": [
+              72,
+              560,
+              936,
+              760
+            ],
+            "elements": [
+              {
+                "type": "axes",
+                "cue": {
+                  "word": "titrating"
+                },
+                "dur": 0.4
+              },
+              {
+                "type": "hline",
+                "y": 50,
+                "color": "dim",
+                "cue": {
+                  "word": "titrating"
+                },
+                "dur": 0.4
+              },
+              {
+                "type": "label",
+                "at": [
+                  2,
+                  55
+                ],
+                "text": "pH 7",
+                "color": "dim",
+                "size": 40,
+                "cue": {
+                  "word": "titrating"
+                }
+              },
+              {
+                "type": "curve",
+                "pts": [
+                  [
+                    0,
+                    7.1
+                  ],
+                  [
+                    4,
+                    7.6
+                  ],
+                  [
+                    8,
+                    8.1
+                  ],
+                  [
+                    12,
+                    8.7
+                  ],
+                  [
+                    16,
+                    9.2
+                  ],
+                  [
+                    20,
+                    9.8
+                  ],
+                  [
+                    24,
+                    10.4
+                  ],
+                  [
+                    28,
+                    11.1
+                  ],
+                  [
+                    32,
+                    11.8
+                  ],
+                  [
+                    36,
+                    12.8
+                  ],
+                  [
+                    40,
+                    14
+                  ],
+                  [
+                    44,
+                    15.7
+                  ],
+                  [
+                    46,
+                    17
+                  ],
+                  [
+                    48,
+                    19.2
+                  ],
+                  [
+                    49,
+                    21.4
+                  ],
+                  [
+                    50,
+                    50
+                  ],
+                  [
+                    51,
+                    78.5
+                  ],
+                  [
+                    52,
+                    80.7
+                  ],
+                  [
+                    54,
+                    82.8
+                  ],
+                  [
+                    56,
+                    83.9
+                  ],
+                  [
+                    60,
+                    85.4
+                  ],
+                  [
+                    68,
+                    87
+                  ],
+                  [
+                    76,
+                    88
+                  ],
+                  [
+                    84,
+                    88.6
+                  ],
+                  [
+                    92,
+                    89.1
+                  ],
+                  [
+                    100,
+                    89.4
+                  ]
+                ],
+                "color": "blue",
+                "w": 9,
+                "cue": {
+                  "word": "strong"
+                },
+                "dur": 1.4
+              },
+              {
+                "type": "dots",
+                "pts": [
+                  [
+                    50,
+                    50
+                  ]
+                ],
+                "color": "blue",
+                "r": 15,
+                "cue": {
+                  "word": "seven"
+                },
+                "dur": 0.4
+              },
+              {
+                "type": "label",
+                "at": [
+                  53,
+                  40
+                ],
+                "text": "strong acid: pH 7",
+                "color": "blue",
+                "size": 42,
+                "cue": {
+                  "word": "seven"
+                }
+              },
+              {
+                "type": "curve",
+                "pts": [
+                  [
+                    0,
+                    20.5
+                  ],
+                  [
+                    4,
+                    26.3
+                  ],
+                  [
+                    8,
+                    28.7
+                  ],
+                  [
+                    12,
+                    30.3
+                  ],
+                  [
+                    16,
+                    31.6
+                  ],
+                  [
+                    20,
+                    32.6
+                  ],
+                  [
+                    24,
+                    33.6
+                  ],
+                  [
+                    28,
+                    34.6
+                  ],
+                  [
+                    32,
+                    35.7
+                  ],
+                  [
+                    36,
+                    36.8
+                  ],
+                  [
+                    40,
+                    38.2
+                  ],
+                  [
+                    44,
+                    40.1
+                  ],
+                  [
+                    46,
+                    41.5
+                  ],
+                  [
+                    48,
+                    43.7
+                  ],
+                  [
+                    49,
+                    46
+                  ],
+                  [
+                    50,
+                    62.3
+                  ],
+                  [
+                    51,
+                    78.5
+                  ],
+                  [
+                    52,
+                    80.7
+                  ],
+                  [
+                    54,
+                    82.8
+                  ],
+                  [
+                    56,
+                    83.9
+                  ],
+                  [
+                    60,
+                    85.4
+                  ],
+                  [
+                    68,
+                    87
+                  ],
+                  [
+                    76,
+                    88
+                  ],
+                  [
+                    84,
+                    88.6
+                  ],
+                  [
+                    92,
+                    89.1
+                  ],
+                  [
+                    100,
+                    89.4
+                  ]
+                ],
+                "color": "orange",
+                "w": 9,
+                "cue": {
+                  "word": "weak"
+                },
+                "dur": 1.4
+              },
+              {
+                "type": "dots",
+                "pts": [
+                  [
+                    50,
+                    62.3
+                  ]
+                ],
+                "color": "orange",
+                "r": 15,
+                "cue": {
+                  "word": "above"
+                },
+                "dur": 0.4
+              },
+              {
+                "type": "label",
+                "at": [
+                  53,
+                  71.3
+                ],
+                "text": "weak acid: above 7",
+                "color": "orange",
+                "size": 42,
+                "cue": {
+                  "word": "above"
+                }
+              }
+            ]
+          }
+        ],
+        "subjectTag": "VCE CHEMISTRY",
+        "captions": [
+          {
+            "t0": 0.5,
+            "t1": 6,
+            "text": "Equivalence point"
+          }
+        ],
+        "cta": {
+          "headline": "Free weekly study email",
+          "sub": "atomicacademics.com.au/study"
+        }
+      },
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-20T01:30:00.000Z",
+      "video_hash": "977f8fd2583b3dcfac5289a8",
+      "status": "rendered",
+      "planned_at": "2026-12-19T02:13:56.470Z",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-20-S2.mp4",
+      "durationSec": 15.5,
+      "voice_engine": "elevenlabs",
+      "renderedAt": "2026-12-19T02:14:24.791Z"
+    },
+    {
+      "updatedAt": "2026-12-19T02:17:16.871Z",
+      "slot_key": "2026-12-20-S3",
+      "subject": "chemistry",
+      "format": "card-trap",
+      "hook_structure": "challenge",
+      "hook": "Forgot to convert mL?",
+      "subjectTag": "VCE CHEMISTRY",
+      "hasMaths": true,
+      "mathChecks": [
+        {
+          "kind": "value",
+          "expr": "0.2*0.250",
+          "result": "0.05"
+        }
+      ],
+      "script": "How many moles are in two hundred and fifty millilitres of zero point two molar solution? Do not multiply by two fifty. Convert to litres first. Zero point two times zero point two five is zero point zero five moles.",
+      "caption": "250 mL of 0.2 M solution: how many moles? Convert mL to L first.\nSkipping the conversion is a classic lost mark.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vce #vcechemistry #moles #studytips",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "params": {
+        "variant": "dark"
+      },
+      "data": {
+        "title": "FORGOT TO\n*CONVERT mL*?",
+        "cards": [
+          {
+            "type": "question",
+            "latex": "n = cV: \\ 0.2\\ \\text{M},\\ 250\\ \\text{mL}"
+          },
+          {
+            "type": "wrong",
+            "latex": "n = 50",
+            "tag": "mL not litres (-1 mark)"
+          },
+          {
+            "type": "work",
+            "lines": [
+              "V = 250 \\div 1000 = 0.250\\ \\text{L}",
+              "n = 0.2 \\times 0.250"
+            ],
+            "foot": "convert to litres first"
+          },
+          {
+            "type": "right",
+            "latex": "n = 0.05\\ \\text{mol}",
+            "tag": "units checked"
+          },
+          {
+            "type": "pill",
+            "text": "Convert mL to L before you multiply"
+          }
+        ]
+      },
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-20T05:00:00.000Z",
+      "video_hash": "08578ef6166a096ab213ae58",
+      "status": "rendered",
+      "planned_at": "2026-12-19T02:13:56.470Z",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-20-S3.mp4",
+      "durationSec": 17,
+      "voice_engine": "elevenlabs",
+      "renderedAt": "2026-12-19T02:14:24.791Z"
+    },
+    {
+      "updatedAt": "2026-12-19T02:17:42.205Z",
+      "slot_key": "2026-12-20-S4",
+      "subject": "methods",
+      "format": "whiteboard-solve",
+      "hook_structure": "reveal",
+      "hook": "Spot the step students skip",
+      "subjectTag": "VCE METHODS",
+      "hasMaths": true,
+      "is_experiment": true,
+      "experiment_id": "Methods-product-chain-whiteboard-AI-2",
+      "hypothesis": "A handwritten cream-board solve will earn more saves than the dark card style",
+      "visual_variant": "cream",
+      "mathChecks": [
+        {
+          "kind": "derivative",
+          "expr": "x**2*exp(3*x)",
+          "result": "x*exp(3*x)*(2+3*x)",
+          "var": "x"
+        }
+      ],
+      "problemLatex": "y = x^{2}e^{3x}",
+      "script": "Differentiate x squared times e to the three x. Use the product rule, and watch the chain rule on the exponential. Then factorise.",
+      "caption": "Differentiating x squared times e to the 3x? Most marks go on one step.\nProduct rule, chain rule, then factorise.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vce #vcemethods #atar #studytips",
+      "steps": [
+        {
+          "latex": "y = x^{2}e^{3x}",
+          "note": "Product rule"
+        },
+        {
+          "latex": "\\dfrac{dy}{dx} = 2xe^{3x} + x^{2}\\cdot 3e^{3x}",
+          "note": "Chain rule on the exponential"
+        },
+        {
+          "latex": "= xe^{3x}(2 + 3x)",
+          "note": "Factorise"
+        }
+      ],
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "params": {
+        "variant": "cream"
+      },
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-20T08:30:00.000Z",
+      "video_hash": "404148b9e80722b548d86867",
+      "status": "rendered",
+      "planned_at": "2026-12-19T02:13:56.470Z",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-20-S4.mp4",
+      "durationSec": 15,
+      "voice_engine": "elevenlabs",
+      "renderedAt": "2026-12-19T02:14:24.791Z"
+    },
+    {
+      "updatedAt": "2026-12-19T03:23:47.064Z",
+      "slot_key": "2026-12-21-S1",
+      "subject": "methods",
+      "format": "card-trap",
+      "hook_structure": "question",
+      "hook": "Differentiating e to the 3x and stopping there?",
+      "script": "Differentiate e to the three x. It is easy to write e to the three x and stop there. The chain rule says multiply by the derivative of the inside. The inside is three x, so the answer is three e to the three x. Check the inside first, every time.",
+      "caption": "Differentiating e^(3x) and stopping at e^(3x)? That's a lost mark.\nThe chain rule multiplies by the derivative of the inside, which is 3.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vcemethods #calculus #examtips",
+      "hasMaths": true,
+      "mathChecks": [
+        {
+          "kind": "derivative",
+          "expr": "exp(3*x)",
+          "result": "3*exp(3*x)",
+          "var": "x"
+        }
+      ],
+      "subjectTag": "VCE METHODS",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "params": {
+        "variant": "dark"
+      },
+      "data": {
+        "title": "CHAIN RULE:\n*INSIDE FIRST*",
+        "cards": [
+          {
+            "type": "question",
+            "latex": "\\frac{d}{dx}\\left(e^{3x}\\right) = \\,?"
+          },
+          {
+            "type": "wrong",
+            "latex": "e^{3x}",
+            "tag": "Forgot the inside (-1 mark)"
+          },
+          {
+            "type": "work",
+            "lines": [
+              "u = 3x, \\quad \\frac{du}{dx} = 3",
+              "\\frac{d}{dx}(e^{u}) = e^{u}\\,\\frac{du}{dx}"
+            ],
+            "foot": "multiply by the derivative of the inside"
+          },
+          {
+            "type": "right",
+            "latex": "3e^{3x}",
+            "tag": "chain rule applied"
+          },
+          {
+            "type": "pill",
+            "text": "Check the inside before you finish"
+          }
+        ]
+      },
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-20T20:30:00.000Z",
+      "video_hash": "0d8c06d9aaa1d4f8c8258094",
+      "status": "rendered",
+      "planned_at": "2026-12-19T03:19:41.711Z",
+      "hashtags": [
+        "#vcemethods",
+        "#calculus",
+        "#examtips"
+      ],
+      "caption_final": true,
+      "caption_updated_at": "2026-12-19T03:20:58.369Z",
+      "caption_notes": "Question hook; testing #examtips as the untested third tag, everything else steady.",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-21-S1.mp4",
+      "durationSec": 19.5,
+      "voice_engine": "elevenlabs",
+      "renderedAt": "2026-12-19T03:23:12.095Z"
+    },
+    {
+      "updatedAt": "2026-12-19T03:24:21.240Z",
+      "slot_key": "2026-12-21-S2",
+      "subject": "methods",
+      "format": "card-trap",
+      "hook_structure": "myth-bust",
+      "hook": "Does x squared equal 9 have only one answer?",
+      "script": "Does x squared equal nine have only one answer? It is easy to write x equals three and move on. But negative three squared is also nine. So the equation has two solutions: x equals three, or x equals negative three. Always check for both roots.",
+      "caption": "Solved x^2 = 9 and wrote only x = 3? You have lost a mark.\nEvery positive number has a positive and a negative square root.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vcemethods #algebra #examtips",
+      "hasMaths": true,
+      "mathChecks": [
+        {
+          "kind": "solve",
+          "eq": "x**2-9",
+          "var": "x",
+          "solutions": [
+            "-3",
+            "3"
+          ]
+        }
+      ],
+      "subjectTag": "VCE METHODS",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "params": {
+        "variant": "blue"
+      },
+      "data": {
+        "title": "x SQUARED = 9:\n*TWO ANSWERS*",
+        "cards": [
+          {
+            "type": "question",
+            "latex": "x^{2} = 9"
+          },
+          {
+            "type": "wrong",
+            "latex": "x = 3",
+            "tag": "Missing the negative root (-1 mark)"
+          },
+          {
+            "type": "work",
+            "lines": [
+              "x^{2} = 9",
+              "x = \\pm\\sqrt{9}"
+            ],
+            "foot": "a square root has two values"
+          },
+          {
+            "type": "right",
+            "latex": "x = 3 \\ \\text{or}\\ x = -3",
+            "tag": "both solutions"
+          },
+          {
+            "type": "pill",
+            "text": "Check both answers in the original equation"
+          }
+        ]
+      },
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-21T01:30:00.000Z",
+      "video_hash": "3ee3b88f7c1484f90f2c565f",
+      "status": "rendered",
+      "planned_at": "2026-12-19T03:19:41.711Z",
+      "hashtags": [
+        "#vcemethods",
+        "#algebra",
+        "#examtips"
+      ],
+      "caption_final": true,
+      "caption_updated_at": "2026-12-19T03:20:58.369Z",
+      "caption_notes": "Bold-warning hook for structure variety; testing #examtips.",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-21-S2.mp4",
+      "durationSec": 19,
+      "voice_engine": "elevenlabs",
+      "renderedAt": "2026-12-19T03:23:12.095Z"
+    },
+    {
+      "updatedAt": "2026-12-19T03:24:57.043Z",
+      "slot_key": "2026-12-21-S3",
+      "subject": "general maths",
+      "format": "card-trap",
+      "hook_structure": "reveal",
+      "hook": "A rate up from 4% to 6%: is that a 2% rise?",
+      "script": "A rate goes from four percent to six percent. Is that a two percent rise? Not in percent terms. The change is two percentage points, but the growth is two divided by four, which is fifty percent. Say percentage points for rates, and percent for growth.",
+      "caption": "Rate up from 4% to 6%: is that a 2% rise? Not quite.\nThe change is 2 percentage points, but the growth is 50%.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vcegeneralmaths #percentages #examtips",
+      "hasMaths": true,
+      "mathChecks": [
+        {
+          "kind": "value",
+          "expr": "6-4",
+          "result": "2"
+        },
+        {
+          "kind": "value",
+          "expr": "(6-4)/4*100",
+          "result": "50"
+        }
+      ],
+      "subjectTag": "VCE GENERAL MATHS",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "params": {
+        "variant": "clean"
+      },
+      "data": {
+        "title": "4% TO 6%:\n*POINTS OR PERCENT?*",
+        "cards": [
+          {
+            "type": "question",
+            "latex": "\\text{Rate: } 4\\% \\to 6\\%"
+          },
+          {
+            "type": "wrong",
+            "latex": "2\\%\\ \\text{rise}",
+            "tag": "Mixed up points and percent (-1 mark)"
+          },
+          {
+            "type": "work",
+            "lines": [
+              "\\text{Change} = 6 - 4 = 2\\ \\text{percentage points}",
+              "\\text{Growth} = \\frac{2}{4}\\times 100 = 50\\%"
+            ],
+            "foot": "points measure the rate, percent measures growth"
+          },
+          {
+            "type": "right",
+            "latex": "50\\%\\ \\text{growth}",
+            "tag": "relative to the starting rate"
+          },
+          {
+            "type": "pill",
+            "text": "Say percentage points for rates"
+          }
+        ]
+      },
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-21T05:00:00.000Z",
+      "video_hash": "e0cce2b08ddecd7083b56654",
+      "status": "rendered",
+      "planned_at": "2026-12-19T03:19:41.711Z",
+      "hashtags": [
+        "#vcegeneralmaths",
+        "#percentages",
+        "#examtips"
+      ],
+      "caption_final": true,
+      "caption_updated_at": "2026-12-19T03:20:58.369Z",
+      "caption_notes": "Myth-bust hook; testing #examtips.",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-21-S3.mp4",
+      "durationSec": 18,
+      "voice_engine": "elevenlabs",
+      "renderedAt": "2026-12-19T03:23:12.095Z"
+    },
+    {
+      "updatedAt": "2026-12-19T13:05:14.393Z",
+      "slot_key": "2026-12-21-S4",
+      "subject": "methods",
+      "format": "countdown-trap",
+      "hook_structure": "countdown",
+      "hook": "3 differentiation traps that cost marks",
+      "script": "Three differentiation traps. One: forgetting the chain rule. The derivative of sine two x is two cos two x, not cos two x. Two: forgetting to lower the power. The derivative of x to the fourth is four x cubed. Three: the constant. The derivative of four x plus seven is four. Which one did you fall for?",
+      "caption": "3 differentiation traps that cost VCE Methods marks.\nCount them down, then check your own working.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vcemethods #calculus #examtips",
+      "hasMaths": true,
+      "mathChecks": [
+        {
+          "kind": "derivative",
+          "expr": "sin(2*x)",
+          "result": "2*cos(2*x)",
+          "var": "x"
+        },
+        {
+          "kind": "derivative",
+          "expr": "x**4",
+          "result": "4*x**3",
+          "var": "x"
+        },
+        {
+          "kind": "derivative",
+          "expr": "4*x+7",
+          "result": "4",
+          "var": "x"
+        }
+      ],
+      "subjectTag": "VCE METHODS",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "is_experiment": true,
+      "experiment_id": "Methods-Calculus-countdown-trap-AI-2",
+      "hypothesis": "A three-trap countdown on differentiation will keep more viewers to the end than a single card solve.",
+      "visual_variant": "countdown-navy",
+      "params": {
+        "variant": "countdown"
+      },
+      "data": {
+        "traps": [
+          {
+            "trap": "Forgetting the chain rule on sin(2x)",
+            "fix": "Multiply by the derivative of the inside: 2"
+          },
+          {
+            "trap": "Forgetting to lower the power",
+            "fix": "x to the 4th becomes 4x cubed"
+          },
+          {
+            "trap": "Treating a constant as if it changes",
+            "fix": "The derivative of a constant is zero"
+          }
+        ]
+      },
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-21T08:30:00.000Z",
+      "video_hash": "3722072d4b94fe8157cd666b",
+      "status": "rendered",
+      "planned_at": "2026-12-19T03:19:41.711Z",
+      "hashtags": [
+        "#vcemethods",
+        "#calculus",
+        "#examtips"
+      ],
+      "caption_final": true,
+      "caption_updated_at": "2026-12-19T03:20:58.369Z",
+      "caption_notes": "Experiment slot; countdown caption, testing #examtips.",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-21-S4.mp4",
+      "durationSec": 23,
+      "voice_engine": "elevenlabs",
+      "renderedAt": "2026-12-19T13:03:43.638Z"
+    },
+    {
+      "updatedAt": "2026-12-19T03:25:32.020Z",
+      "slot_key": "2026-12-22-S1",
+      "subject": "chemistry",
+      "format": "card-trap",
+      "hook_structure": "question",
+      "hook": "How many moles are in 36 g of water?",
+      "script": "How many moles are in thirty six grams of water? Water has a molar mass of eighteen grams per mole. Divide the mass by the molar mass. Thirty six divided by eighteen is two, so the answer is two moles. Multiplying gives six hundred and forty eight, which is the wrong answer.",
+      "caption": "How many moles are in 36 g of water? Divide, don't multiply.\nMoles = mass ÷ molar mass, so 36 ÷ 18 = 2 mol.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vcechemistry #moles #examtips",
+      "hasMaths": true,
+      "mathChecks": [
+        {
+          "kind": "value",
+          "expr": "36/18",
+          "result": "2"
+        }
+      ],
+      "subjectTag": "VCE CHEMISTRY",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "params": {
+        "variant": "dark"
+      },
+      "data": {
+        "title": "MOLES:\n*DIVIDE, DON'T MULTIPLY*",
+        "cards": [
+          {
+            "type": "question",
+            "latex": "n = \\frac{m}{M}: \\ 36\\ \\text{g H}_2\\text{O},\\ M = 18\\ \\text{g mol}^{-1}"
+          },
+          {
+            "type": "wrong",
+            "latex": "n = 648",
+            "tag": "multiplied, not divided (-1 mark)"
+          },
+          {
+            "type": "work",
+            "lines": [
+              "n = \\frac{36}{18}",
+              "n = 2"
+            ],
+            "foot": "g divided by g mol-1 leaves mol"
+          },
+          {
+            "type": "right",
+            "latex": "n = 2\\ \\text{mol}",
+            "tag": "units checked"
+          },
+          {
+            "type": "pill",
+            "text": "Mass ÷ molar mass gives moles"
+          }
+        ]
+      },
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-21T20:30:00.000Z",
+      "video_hash": "0171cbe0bce5edfb267154d5",
+      "status": "rendered",
+      "planned_at": "2026-12-19T03:19:41.711Z",
+      "hashtags": [
+        "#vcechemistry",
+        "#moles",
+        "#examtips"
+      ],
+      "caption_final": true,
+      "caption_updated_at": "2026-12-19T03:20:58.369Z",
+      "caption_notes": "Question hook; testing #examtips.",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-22-S1.mp4",
+      "durationSec": 19.5,
+      "voice_engine": "elevenlabs",
+      "renderedAt": "2026-12-19T03:23:12.095Z"
+    },
+    {
+      "updatedAt": "2026-12-19T03:26:06.922Z",
+      "slot_key": "2026-12-22-S2",
+      "subject": "methods",
+      "format": "card-trap",
+      "hook_structure": "myth-bust",
+      "hook": "Is the derivative of log e of 3x equal to 1 over 3x?",
+      "script": "Is the derivative of log e of three x equal to one over three x? Not quite. The chain rule applies because the inside is three x. That puts a factor of three on top, and it cancels the three underneath, leaving one over x. A log of a function always needs the chain rule.",
+      "caption": "Derivative of log_e(3x): is it 1/(3x)? Not quite.\nThe chain rule puts a 3 on top, so the answer simplifies to 1/x.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vcemethods #calculus #examtips",
+      "hasMaths": true,
+      "mathChecks": [
+        {
+          "kind": "derivative",
+          "expr": "log(3*x)",
+          "result": "1/x",
+          "var": "x"
+        }
+      ],
+      "subjectTag": "VCE METHODS",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "params": {
+        "variant": "blue"
+      },
+      "data": {
+        "title": "LOG OF 3x:\n*KEEP THE INSIDE*",
+        "cards": [
+          {
+            "type": "question",
+            "latex": "\\frac{d}{dx}\\left(\\log_e(3x)\\right) = \\,?"
+          },
+          {
+            "type": "wrong",
+            "latex": "\\frac{1}{3x}",
+            "tag": "forgot the inside factor (-1 mark)"
+          },
+          {
+            "type": "work",
+            "lines": [
+              "u = 3x, \\quad \\frac{du}{dx} = 3",
+              "\\frac{d}{dx}\\log_e u = \\frac{1}{u}\\cdot\\frac{du}{dx} = \\frac{3}{3x}"
+            ],
+            "foot": "the 3 on top stays"
+          },
+          {
+            "type": "right",
+            "latex": "\\frac{1}{x}",
+            "tag": "simplify last"
+          },
+          {
+            "type": "pill",
+            "text": "d/dx log_e(u) = u' / u"
+          }
+        ]
+      },
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-22T01:30:00.000Z",
+      "video_hash": "36d25c3a0535c7a43a3a4191",
+      "status": "rendered",
+      "planned_at": "2026-12-19T03:19:41.711Z",
+      "hashtags": [
+        "#vcemethods",
+        "#calculus",
+        "#examtips"
+      ],
+      "caption_final": true,
+      "caption_updated_at": "2026-12-19T03:20:58.369Z",
+      "caption_notes": "Myth-bust hook; testing #examtips.",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-22-S2.mp4",
+      "durationSec": 20.5,
+      "voice_engine": "elevenlabs",
+      "renderedAt": "2026-12-19T03:23:12.095Z"
+    },
+    {
+      "updatedAt": "2026-12-19T03:26:40.541Z",
+      "slot_key": "2026-12-22-S3",
+      "subject": "general maths",
+      "format": "card-trap",
+      "hook_structure": "challenge",
+      "hook": "Two years at 10%: is the balance $1200 or $1210?",
+      "script": "Two years at ten percent a year. Is the balance twelve hundred dollars, or twelve hundred and ten? Twelve hundred is simple interest. Compound interest earns interest on the interest. So one thousand times one point one, squared, gives one thousand two hundred and ten dollars.",
+      "caption": "Two years at 10%: $1200 or $1210? Compound interest wins.\nInterest earned in year one also earns interest in year two.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vcegeneralmaths #compoundinterest #studytips",
+      "hasMaths": true,
+      "mathChecks": [
+        {
+          "kind": "value",
+          "expr": "1000*1.1**2",
+          "result": "1210"
+        }
+      ],
+      "subjectTag": "VCE GENERAL MATHS",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "params": {
+        "variant": "clean"
+      },
+      "data": {
+        "title": "$1000 AT 10%:\n*COMPOUND IT*",
+        "cards": [
+          {
+            "type": "question",
+            "latex": "\\$1000\\ \\text{at}\\ 10\\%\\ \\text{p.a. for 2 years}"
+          },
+          {
+            "type": "wrong",
+            "latex": "\\$1200",
+            "tag": "that is simple interest (-1 mark)"
+          },
+          {
+            "type": "work",
+            "lines": [
+              "A = P(1+r)^{n}",
+              "A = 1000(1.1)^{2} = 1000(1.21)"
+            ],
+            "foot": "interest is earned on the interest"
+          },
+          {
+            "type": "right",
+            "latex": "\\$1210",
+            "tag": "compound growth"
+          },
+          {
+            "type": "pill",
+            "text": "Use A = P(1 + r)^n for compound interest"
+          }
+        ]
+      },
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-22T05:00:00.000Z",
+      "video_hash": "035986db6fc02ead43d417ce",
+      "status": "rendered",
+      "planned_at": "2026-12-19T03:19:41.711Z",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-22-S3.mp4",
+      "durationSec": 19.5,
+      "voice_engine": "elevenlabs",
+      "renderedAt": "2026-12-19T03:23:12.095Z"
+    },
+    {
+      "updatedAt": "2026-12-20T13:05:06.004Z",
+      "slot_key": "2026-12-22-S4",
+      "subject": "chemistry",
+      "format": "countdown-trap",
+      "hook_structure": "countdown",
+      "hook": "3 concentration traps that cost marks",
+      "script": "Three concentration traps. One: using millilitres as litres. Two hundred and fifty millilitres is zero point two five litres, not two hundred and fifty. Two: reading molar as grams per litre. Molar means moles per litre. Three: too many significant figures. Match your answer to the least precise value given.",
+      "caption": "3 concentration traps that cost VCE Chemistry marks.\nCount them down, then check your own working.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vcechemistry #molarity #studytips",
+      "hasMaths": true,
+      "mathChecks": [
+        {
+          "kind": "value",
+          "expr": "250/1000",
+          "result": "0.25"
+        }
+      ],
+      "subjectTag": "VCE CHEMISTRY",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "is_experiment": true,
+      "experiment_id": "Chem-Concentration-countdown-trap-AI-3",
+      "hypothesis": "A three-trap countdown on concentration will hold more viewers past the midpoint than a worked card solve does.",
+      "visual_variant": "countdown-navy",
+      "params": {
+        "variant": "countdown"
+      },
+      "data": {
+        "traps": [
+          {
+            "trap": "Using millilitres as litres",
+            "fix": "Divide mL by 1000 before you use it"
+          },
+          {
+            "trap": "Reading molar as grams per litre",
+            "fix": "Molar means moles per litre"
+          },
+          {
+            "trap": "Keeping too many significant figures",
+            "fix": "Match the least precise value given"
+          }
+        ]
+      },
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-22T08:30:00.000Z",
+      "video_hash": "47d50206f56bb7cbf8842b14",
+      "status": "rendered",
+      "planned_at": "2026-12-19T03:19:41.711Z",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-22-S4.mp4",
+      "durationSec": 23,
+      "voice_engine": "elevenlabs",
+      "renderedAt": "2026-12-20T13:03:25.949Z"
+    },
+    {
+      "updatedAt": "2026-12-19T13:06:20.233Z",
+      "slot_key": "2026-12-23-S1",
+      "subject": "methods",
+      "format": "card-trap",
+      "hook_structure": "question",
+      "hook": "The integral of cos x: is it minus sin x?",
+      "script": "The integral of cos x: is it minus sin x? Differentiate to check. The derivative of sin x is cos x, so the antiderivative is sin x plus c. Minus sin x would differentiate to minus cos x, which has the wrong sign. Always differentiate your answer to check it.",
+      "caption": "Integral of cos x: is it minus sin x? Differentiate to check.\nThe derivative of sin x is cos x, so the answer is sin x + c.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vcemethods #calculus #studytips",
+      "hasMaths": true,
+      "mathChecks": [
+        {
+          "kind": "integral",
+          "expr": "cos(x)",
+          "result": "sin(x)",
+          "var": "x"
+        }
+      ],
+      "subjectTag": "VCE METHODS",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "params": {
+        "variant": "dark"
+      },
+      "data": {
+        "title": "INTEGRAL CHECK:\n*DIFFERENTIATE IT*",
+        "cards": [
+          {
+            "type": "question",
+            "latex": "\\int \\cos x\\,dx = \\,?"
+          },
+          {
+            "type": "wrong",
+            "latex": "-\\sin x + c",
+            "tag": "sign error (-1 mark)"
+          },
+          {
+            "type": "work",
+            "lines": [
+              "\\frac{d}{dx}(\\sin x) = \\cos x",
+              "\\frac{d}{dx}(-\\sin x) = -\\cos x"
+            ],
+            "foot": "the wrong sign fails the check"
+          },
+          {
+            "type": "right",
+            "latex": "\\sin x + c",
+            "tag": "matches cos x"
+          },
+          {
+            "type": "pill",
+            "text": "Always differentiate your answer to check"
+          }
+        ]
+      },
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-22T20:30:00.000Z",
+      "video_hash": "4fb6a17d6e6a3c515b22ea07",
+      "status": "rendered",
+      "planned_at": "2026-12-19T03:19:41.711Z",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-23-S1.mp4",
+      "durationSec": 21.5,
+      "voice_engine": "elevenlabs",
+      "renderedAt": "2026-12-19T13:03:43.638Z"
+    },
+    {
+      "updatedAt": "2026-12-19T13:07:22.508Z",
+      "slot_key": "2026-12-23-S2",
+      "subject": "general maths",
+      "format": "card-trap",
+      "hook_structure": "myth-bust",
+      "hook": "50% up, then 50% down: back to where you started?",
+      "script": "Fifty percent up, then fifty percent down. Are you back where you started? Not at all. A hundred dollars becomes a hundred and fifty. Then fifty percent off gives seventy five dollars. The second change applies to the new amount, so the percentages do not cancel.",
+      "caption": "50% up then 50% down: back to $100? Not quite.\nThe second change applies to $150, so you finish on $75.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vcegeneralmaths #percentages #studytips",
+      "hasMaths": true,
+      "mathChecks": [
+        {
+          "kind": "value",
+          "expr": "100*1.5*0.5",
+          "result": "75"
+        }
+      ],
+      "subjectTag": "VCE GENERAL MATHS",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "params": {
+        "variant": "blue"
+      },
+      "data": {
+        "title": "UP 50%, DOWN 50%:\n*NOT BACK AT 100*",
+        "cards": [
+          {
+            "type": "question",
+            "latex": "100 \\to +50\\% \\to -50\\% = \\,?"
+          },
+          {
+            "type": "wrong",
+            "latex": "100",
+            "tag": "percentages do not cancel (-1 mark)"
+          },
+          {
+            "type": "work",
+            "lines": [
+              "100 \\times 1.5 = 150",
+              "150 \\times 0.5 = 75"
+            ],
+            "foot": "each change applies to the new amount"
+          },
+          {
+            "type": "right",
+            "latex": "75",
+            "tag": "not back at 100"
+          },
+          {
+            "type": "pill",
+            "text": "Apply each percentage to the new amount"
+          }
+        ]
+      },
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-23T01:30:00.000Z",
+      "video_hash": "066f6dd74427dbd4375ec3b4",
+      "status": "rendered",
+      "planned_at": "2026-12-19T03:19:41.711Z",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-23-S2.mp4",
+      "durationSec": 19.5,
+      "voice_engine": "elevenlabs",
+      "renderedAt": "2026-12-19T13:03:43.638Z"
+    },
+    {
+      "updatedAt": "2026-12-19T13:08:19.852Z",
+      "slot_key": "2026-12-23-S3",
+      "subject": "study skills",
+      "format": "card-trap",
+      "hook_structure": "reveal",
+      "hook": "Rereading your notes won't fix a lost mark.",
+      "script": "Rereading your notes feels like studying, but it does not show you what you cannot do yet. Try this instead. Pick one question you got wrong, close your notes, and solve it again from scratch. Then check your working line by line. The gap you find is the one to study.",
+      "caption": "Rereading your notes won't fix a lost mark.\nRedo one wrong question from scratch, then check it line by line.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vcestudy #studytips #examprep",
+      "hasMaths": false,
+      "subjectTag": "VCE STUDY",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "params": {
+        "variant": "clean"
+      },
+      "data": {
+        "title": "REREAD OR\n*REDO IT?*",
+        "cards": [
+          {
+            "type": "question",
+            "latex": "\\text{Where should study time go?}"
+          },
+          {
+            "type": "wrong",
+            "latex": "\\text{Rereading notes}",
+            "tag": "feels productive, shows little"
+          },
+          {
+            "type": "work",
+            "lines": [
+              "\\text{Pick one question you got wrong}",
+              "\\text{Close your notes and solve it again}"
+            ],
+            "foot": "then check each line"
+          },
+          {
+            "type": "right",
+            "latex": "\\text{Redo, then check}",
+            "tag": "finds the real gap"
+          },
+          {
+            "type": "pill",
+            "text": "Get the free weekly study email"
+          }
+        ]
+      },
+      "scheduledAt": "2026-12-23T05:00:00.000Z",
+      "video_hash": "adf51ba94004c5a5c3a57a30",
+      "status": "rendered",
+      "planned_at": "2026-12-19T03:19:41.711Z",
+      "videoUrl": "https://atomic-reels-hub.atomic-reels-21.workers.dev/v/reels/2026-12-23-S3.mp4",
+      "durationSec": 19,
+      "voice_engine": "elevenlabs",
+      "renderedAt": "2026-12-19T13:03:43.638Z"
+    },
+    {
+      "updatedAt": "2026-12-21T08:18:42.081Z",
+      "slot_key": "2026-12-23-S4",
+      "subject": "methods",
+      "format": "countdown-trap",
+      "hook_structure": "countdown",
+      "hook": "3 integration traps that cost marks",
+      "script": "Three integration traps. One: forgetting plus c. Every antiderivative needs it. Two: integrating x squared as x cubed. Divide by the new power, so the answer is x cubed over three. Three: forgetting the inside when you reverse the chain rule. The integral of cos two x is sin two x over two, plus c.",
+      "caption": "3 integration traps that cost VCE Methods marks.\nCount them down, then check your answers by differentiating.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vcemethods #calculus #studytips",
+      "hasMaths": true,
+      "mathChecks": [
+        {
+          "kind": "integral",
+          "expr": "x**2",
+          "result": "x**3/3",
+          "var": "x"
+        },
+        {
+          "kind": "integral",
+          "expr": "cos(2*x)",
+          "result": "sin(2*x)/2",
+          "var": "x"
+        }
+      ],
+      "subjectTag": "VCE METHODS",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "is_experiment": true,
+      "experiment_id": "Methods-Integration-countdown-trap-AI-4",
+      "hypothesis": "A three-trap integration countdown will keep more viewers to the end than the card format does.",
+      "visual_variant": "countdown-navy",
+      "params": {
+        "variant": "countdown"
+      },
+      "data": {
+        "traps": [
+          {
+            "trap": "Forgetting + c",
+            "fix": "Every antiderivative needs + c"
+          },
+          {
+            "trap": "Integrating x squared as x cubed",
+            "fix": "Divide by the new power: x cubed over 3"
+          },
+          {
+            "trap": "Forgetting the inside of cos 2x",
+            "fix": "Divide by 2: sin 2x over 2, plus c"
+          }
+        ]
+      },
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-23T08:30:00.000Z",
+      "video_hash": "b96475788d4a47b06523c41b",
+      "status": "blocked",
+      "planned_at": "2026-12-19T03:19:41.711Z",
+      "reviews": {
+        "script": {
+          "verdict": "fail",
+          "issues": [
+            "The script does not end with a spoken line about the free weekly newsletter at atomicacademics.com.au/study; add one as the final sentence."
+          ],
+          "at": "2026-12-21T08:18:42.078Z"
+        }
+      },
+      "blockedReason": "script review failed: The script does not end with a spoken line about the free weekly newsletter at atomicacademics.com.au/study; add one as the final sentence."
+    },
+    {
+      "updatedAt": "2026-12-21T08:31:10.252Z",
+      "slot_key": "2026-12-24-S1",
+      "subject": "Maths Methods",
+      "subjectTag": "#vcemethods",
+      "hook": "Dropped brackets can cost you the whole product rule mark.",
+      "hook_structure": "mistake-callout",
+      "hasMaths": true,
+      "script": "Dropped brackets can cost you the *product rule* mark. For x squared times cos x, the second term is x squared times minus sin x. Free weekly newsletter at atomicacademics.com.au/study.",
+      "caption": "Dropped brackets can cost you the whole product rule mark.\nWrite each product in brackets before you differentiate, so the minus sign stays attached.\nFree weekly study email: atomicacademics.com.au/study\n#vcemethods #derivatives #vce #examtips",
+      "lesson": {
+        "question": "Differentiate $x^2\\cos x$",
+        "mistake": "$2x\\cos x + x^2 - \\sin x$",
+        "mistakeTag": "Brackets dropped",
+        "working": [
+          "$u=x^2,\\ v=\\cos x$",
+          "$u'=2x,\\ v'=-\\sin x$",
+          "$u'v+uv'=2x\\cos x+x^2(-\\sin x)$"
+        ],
+        "fix": "$2x\\cos x - x^2\\sin x$",
+        "fixTag": "Brackets kept",
+        "tip": "Bracket v' before you multiply."
+      },
+      "mathChecks": [
+        {
+          "kind": "derivative",
+          "expr": "x**2*cos(x)",
+          "result": "2*x*cos(x)-x**2*sin(x)",
+          "var": "x"
+        }
+      ],
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-23T20:30:00.000Z",
+      "status": "planned",
+      "planned_at": "2026-12-21T08:15:00.243Z",
+      "format": "card-trap",
+      "params": {
+        "variant": "dark"
+      },
+      "data": {
+        "title": "Dropped brackets can cost you the whole product rule mark.",
+        "cards": [
+          {
+            "type": "question",
+            "latex": "Differentiate $x^2\\cos x$"
+          },
+          {
+            "type": "wrong",
+            "latex": "$2x\\cos x + x^2 - \\sin x$",
+            "tag": "Brackets dropped"
+          },
+          {
+            "type": "work",
+            "lines": [
+              "$u=x^2,\\ v=\\cos x$",
+              "$u'=2x,\\ v'=-\\sin x$",
+              "$u'v+uv'=2x\\cos x+x^2(-\\sin x)$"
+            ]
+          },
+          {
+            "type": "right",
+            "latex": "$2x\\cos x - x^2\\sin x$",
+            "tag": "Brackets kept"
+          },
+          {
+            "type": "pill",
+            "text": "Bracket v' before you multiply."
+          }
+        ]
+      },
+      "design_notes": "Chosen by the code fallback because no design had been supplied.",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "design_by": "auto-fallback",
+      "designed_at": "2026-12-21T08:15:10.440Z",
+      "video_hash": "a975bdc4883a9ca04aba1122",
+      "reviews": {
+        "script": {
+          "verdict": "pass",
+          "issues": [],
+          "at": "2026-12-21T08:18:42.078Z"
+        },
+        "design": {
+          "verdict": "pass",
+          "issues": [],
+          "notes": "Plain card-trap; closing pill shows atomicacademics.com.au/study. Stills could not be rendered (renderer hung); judged from data and template code.",
+          "at": "2026-12-21T08:31:10.249Z"
+        }
+      }
+    },
+    {
+      "updatedAt": "2026-12-21T08:31:10.254Z",
+      "slot_key": "2026-12-24-S2",
+      "subject": "Chemistry",
+      "subjectTag": "#vcechemistry",
+      "hook": "POV: you found the limiting reagent and stopped there.",
+      "hook_structure": "pov",
+      "hasMaths": false,
+      "script": "POV: you found the *limiting reagent* and stopped there. The question often asks what is left over. Subtract the moles the limiting reagent used from the excess reagent's starting moles. Free weekly newsletter at atomicacademics.com.au/study.",
+      "caption": "POV: you found the limiting reagent and stopped there.\nThe excess reagent left over is a step students often skip.\nFree weekly study email: atomicacademics.com.au/study\n#vcechemistry #stoichiometry #vce #examtips",
+      "lesson": {
+        "question": "Which reagent is limiting, and how much of the other is left?",
+        "mistake": "Stopping once the limiting reagent is found",
+        "mistakeTag": "Step skipped",
+        "working": [
+          "Find moles of each reagent",
+          "Use the mole ratio to find the limiting one",
+          "Moles used of excess = ratio x moles limiting"
+        ],
+        "fix": "Excess left = starting moles minus moles used",
+        "fixTag": "Full answer",
+        "tip": "Reread what the question asks for."
+      },
+      "scheduledAt": "2026-12-24T01:30:00.000Z",
+      "status": "planned",
+      "planned_at": "2026-12-21T08:15:00.243Z",
+      "format": "card-trap",
+      "params": {
+        "variant": "clean"
+      },
+      "data": {
+        "title": "POV: you found the limiting reagent and stopped there.",
+        "cards": [
+          {
+            "type": "question",
+            "latex": "Which reagent is limiting, and how much of the other is left?"
+          },
+          {
+            "type": "wrong",
+            "latex": "Stopping once the limiting reagent is found",
+            "tag": "Step skipped"
+          },
+          {
+            "type": "work",
+            "lines": [
+              "Find moles of each reagent",
+              "Use the mole ratio to find the limiting one",
+              "Moles used of excess = ratio x moles limiting"
+            ]
+          },
+          {
+            "type": "right",
+            "latex": "Excess left = starting moles minus moles used",
+            "tag": "Full answer"
+          },
+          {
+            "type": "pill",
+            "text": "Reread what the question asks for."
+          }
+        ]
+      },
+      "design_notes": "Chosen by the code fallback because no design had been supplied.",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "design_by": "auto-fallback",
+      "designed_at": "2026-12-21T08:15:10.440Z",
+      "video_hash": "6562da5cd773a376146b3d8a",
+      "reviews": {
+        "script": {
+          "verdict": "pass",
+          "issues": [],
+          "at": "2026-12-21T08:18:42.078Z"
+        },
+        "design": {
+          "verdict": "pass",
+          "issues": [],
+          "notes": "Plain card-trap; wrong/right cards carry text tags plus marks. Judged from data and template code.",
+          "at": "2026-12-21T08:31:10.249Z"
+        }
+      }
+    },
+    {
+      "updatedAt": "2026-12-21T08:18:42.082Z",
+      "slot_key": "2026-12-24-S3",
+      "subject": "Study",
+      "subjectTag": "#studytips",
+      "hook": "Want one VCE study tip in your inbox each week?",
+      "hook_structure": "question",
+      "hasMaths": false,
+      "script": "Want a VCE study tip each week? Our free weekly study newsletter is for students who would rather *practise* than just reread. It costs nothing. Sign up at atomicacademics.com.au/study.",
+      "caption": "Want one VCE study tip in your inbox each week?\nIt's a free weekly study email for VCE students.\nSign up: atomicacademics.com.au/study\n#vce #studytips #atar #examtips",
+      "lesson": {
+        "question": "How do you keep up good study habits all year?",
+        "mistake": "Rereading notes and hoping it sticks",
+        "mistakeTag": "Passive",
+        "working": [
+          "Get one idea each week",
+          "Practise it with a question",
+          "Check the working"
+        ],
+        "fix": "A free weekly study email",
+        "fixTag": "Free",
+        "tip": "atomicacademics.com.au/study"
+      },
+      "scheduledAt": "2026-12-24T05:00:00.000Z",
+      "status": "blocked",
+      "planned_at": "2026-12-21T08:15:00.243Z",
+      "format": "card-trap",
+      "params": {
+        "variant": "dark"
+      },
+      "data": {
+        "title": "Want one VCE study tip in your inbox each week?",
+        "cards": [
+          {
+            "type": "question",
+            "latex": "How do you keep up good study habits all year?"
+          },
+          {
+            "type": "wrong",
+            "latex": "Rereading notes and hoping it sticks",
+            "tag": "Passive"
+          },
+          {
+            "type": "work",
+            "lines": [
+              "Get one idea each week",
+              "Practise it with a question",
+              "Check the working"
+            ]
+          },
+          {
+            "type": "right",
+            "latex": "A free weekly study email",
+            "tag": "Free"
+          },
+          {
+            "type": "pill",
+            "text": "atomicacademics.com.au/study"
+          }
+        ]
+      },
+      "design_notes": "Chosen by the code fallback because no design had been supplied.",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "design_by": "auto-fallback",
+      "designed_at": "2026-12-21T08:15:10.440Z",
+      "video_hash": "3c4f7e26b8f832b5bfee6c27",
+      "reviews": {
+        "script": {
+          "verdict": "fail",
+          "issues": [
+            "The whole Reel is a newsletter ad with no study content; rewrite it around one concrete study idea and keep the newsletter only as the closing line.",
+            "The lesson fix ('A free weekly study email') is promotion, not a study fix; make mistake, working and fix about one study habit."
+          ],
+          "at": "2026-12-21T08:18:42.078Z"
+        }
+      },
+      "blockedReason": "script review failed: The whole Reel is a newsletter ad with no study content; rewrite it around one concrete study idea and keep the newsletter only as the closing line.; The lesson fix ('A free weekly study email') is promotion, not a study fix; make mistake, working and fix about one study habit."
+    },
+    {
+      "updatedAt": "2026-12-21T08:35:59.200Z",
+      "slot_key": "2026-12-24-S4",
+      "subject": "Maths Methods",
+      "subjectTag": "#vcemethods",
+      "hook": "Substituting the answer is not a proof",
+      "hook_structure": "myth-bust",
+      "hasMaths": false,
+      "script": "Myth: in a *show that* question you can substitute the given answer and check it. Examiners want working that starts from the question and reaches the result line by line. Free weekly newsletter at atomicacademics.com.au/study.",
+      "caption": "Substituting the answer back in does not prove a 'show that' question.\nStart from the question and derive the given result line by line.\nFree weekly study email: atomicacademics.com.au/study\n#vcemethods #vce #examtips #atar",
+      "lesson": {
+        "question": "Show that a given result is true",
+        "mistake": "Substituting the given answer in to check it",
+        "mistakeTag": "Check, not proof",
+        "working": [
+          "Start from the question's own equation",
+          "Make each step a valid move",
+          "Arrive at the given result"
+        ],
+        "fix": "Derive the result forward, line by line",
+        "fixTag": "Derived",
+        "tip": "Every line should follow from the one above."
+      },
+      "scheduledAt": "2026-12-24T08:30:00.000Z",
+      "status": "planned",
+      "planned_at": "2026-12-21T08:15:00.243Z",
+      "reviews": {
+        "script": {
+          "verdict": "pass",
+          "issues": [],
+          "at": "2026-12-21T08:18:42.078Z"
+        },
+        "design": {
+          "verdict": "fail",
+          "issues": [
+            "whiteboard-solve on cream: template draws the problem line in cream colour on a cream ground, so the problemLatex is invisible. Drop problemLatex or use navy.",
+            "Template hard-codes orange 'Differentiate. Show every step.' text under the problem; orange on cream is 2.5:1 (fails 4.5) and the line is wrong for a 'Show that' question. Remove problemLatex so it is not drawn, or switch that text to navy.",
+            "The steps are generic placeholders ('Start from the question's equation', etc.) and do not show a concrete show-that derivation matching the script; use a real worked example line by line."
+          ],
+          "at": "2026-12-21T08:31:10.249Z"
+        }
+      },
+      "format": "whiteboard-solve",
+      "params": {
+        "variant": "navy"
+      },
+      "data": null,
+      "problemLatex": "\\text{Show that } f(x)=g(x)",
+      "steps": [
+        {
+          "latex": "\\text{Start from the question's equation}",
+          "note": "Start here"
+        },
+        {
+          "latex": "\\text{Each line is a valid move}",
+          "note": "One move per line"
+        },
+        {
+          "latex": "\\text{Arrive at the given result}",
+          "note": "Derived ✓"
+        }
+      ],
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "design_notes": "Chosen by the code fallback because no design had been supplied.",
+      "is_experiment": true,
+      "visual_variant": "navy",
+      "experiment_id": "maths-methods-2026-12-24-whiteboard-solve-AI-24",
+      "hypothesis": "A whiteboard-solve look will beat the house card style on watch time for this topic",
+      "design_by": "auto-fallback",
+      "designed_at": "2026-12-21T08:35:59.145Z",
+      "video_hash": "6d3a8ab9d59c4718c1406476",
+      "palette": null,
+      "design_feedback": [
+        "whiteboard-solve on cream: template draws the problem line in cream colour on a cream ground, so the problemLatex is invisible. Drop problemLatex or use navy.",
+        "Template hard-codes orange 'Differentiate. Show every step.' text under the problem; orange on cream is 2.5:1 (fails 4.5) and the line is wrong for a 'Show that' question. Remove problemLatex so it is not drawn, or switch that text to navy.",
+        "The steps are generic placeholders ('Start from the question's equation', etc.) and do not show a concrete show-that derivation matching the script; use a real worked example line by line."
+      ]
+    },
+    {
+      "updatedAt": "2026-12-21T08:41:02.757Z",
+      "slot_key": "2026-12-25-S1",
+      "subject": "Maths Methods",
+      "subjectTag": "#vcemethods",
+      "hook": "Solve 2e^x = 10. Exact answer?",
+      "hook_structure": "challenge",
+      "hasMaths": true,
+      "script": "Challenge: solve two e to the x equals ten, and give the *exact* answer. Your CAS shows a decimal, but exact means log e of five. Divide by two, then take log e of both sides. Free weekly newsletter at atomicacademics.com.au/study.",
+      "caption": "Solve 2e^x = 10. Can you give the exact answer?\nWhen a question says exact, write log e of 5, not a decimal.\nFree weekly study email: atomicacademics.com.au/study\n#vcemethods #vce #examtips",
+      "lesson": {
+        "question": "Solve $2e^x=10$ exactly",
+        "mistake": "$x\\approx 1.609$",
+        "mistakeTag": "Decimal",
+        "working": [
+          "$e^x=5$",
+          "$x=\\log_e 5$"
+        ],
+        "fix": "$x=\\log_e(5)$",
+        "fixTag": "Exact",
+        "tip": "Exact means no decimals."
+      },
+      "problemLatex": "2e^x=10",
+      "steps": [
+        {
+          "latex": "e^x=5",
+          "note": "Divide by 2"
+        },
+        {
+          "latex": "x=\\log_e 5",
+          "note": "Take log e"
+        }
+      ],
+      "mathChecks": [
+        {
+          "kind": "solve",
+          "eq": "2*exp(x)-10",
+          "solutions": [
+            "log(5)"
+          ]
+        }
+      ],
+      "mathsVerified": true,
+      "scheduledAt": "2026-12-24T20:30:00.000Z",
+      "status": "planned",
+      "planned_at": "2026-12-21T08:15:00.243Z",
+      "format": "card-trap",
+      "params": {
+        "variant": "clean"
+      },
+      "design_notes": "Chosen by the code fallback because no design had been supplied.",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "design_by": "auto-fallback",
+      "designed_at": "2026-12-21T08:41:02.699Z",
+      "video_hash": "bb31e534ed8eb3e9ada56912",
+      "reviews": {
+        "script": {
+          "verdict": "pass",
+          "issues": [],
+          "at": "2026-12-21T08:18:42.078Z"
+        },
+        "design": {
+          "verdict": "fail",
+          "issues": [
+            "No design data at all (no steps, problemLatex, subjectTag or cta), so there is no closing card with 'Free weekly study email' and atomicacademics.com.au/study.",
+            "Needs real whiteboard steps for 2e^x = 10: divide by 2 giving e^x = 5, then take ln of both sides giving x = ln 5, with the exact answer marked with a tick/label."
+          ],
+          "at": "2026-12-21T08:31:10.249Z"
+        }
+      },
+      "data": {
+        "title": "Solve 2e^x = 10. Exact answer?",
+        "cards": [
+          {
+            "type": "question",
+            "latex": "Solve $2e^x=10$ exactly"
+          },
+          {
+            "type": "wrong",
+            "latex": "$x\\approx 1.609$",
+            "tag": "Decimal"
+          },
+          {
+            "type": "work",
+            "lines": [
+              "$e^x=5$",
+              "$x=\\log_e 5$"
+            ]
+          },
+          {
+            "type": "right",
+            "latex": "$x=\\log_e(5)$",
+            "tag": "Exact"
+          },
+          {
+            "type": "pill",
+            "text": "Exact means no decimals."
+          }
+        ]
+      },
+      "palette": null,
+      "is_experiment": null,
+      "experiment_id": null,
+      "hypothesis": null,
+      "visual_variant": null,
+      "design_feedback": [
+        "No design data at all (no steps, problemLatex, subjectTag or cta), so there is no closing card with 'Free weekly study email' and atomicacademics.com.au/study.",
+        "Needs real whiteboard steps for 2e^x = 10: divide by 2 giving e^x = 5, then take ln of both sides giving x = ln 5, with the exact answer marked with a tick/label."
+      ]
+    },
+    {
+      "updatedAt": "2026-12-21T08:31:10.262Z",
+      "slot_key": "2026-12-25-S2",
+      "subject": "Chemistry",
+      "subjectTag": "#vcechemistry",
+      "hook": "An exothermic reaction has a negative delta H. Here is why.",
+      "hook_structure": "reveal",
+      "hasMaths": false,
+      "script": "An exothermic reaction releases energy, so its *delta H* is negative. The products sit lower in energy than the reactants. Check your units too: kilojoules, not joules. Free weekly newsletter at atomicacademics.com.au/study.",
+      "caption": "An exothermic reaction has a negative delta H. Here is why.\nEnergy is released, so the products sit lower than the reactants.\nFree weekly study email: atomicacademics.com.au/study\n#vcechemistry #thermochemistry #vce",
+      "lesson": {
+        "question": "What is the sign of delta H for an exothermic reaction?",
+        "mistake": "Writing delta H as positive because heat is given out",
+        "mistakeTag": "Sign",
+        "working": [
+          "Energy is released",
+          "Products are lower in energy than reactants"
+        ],
+        "fix": "Delta H is negative",
+        "fixTag": "Negative",
+        "tip": "Check the kJ units."
+      },
+      "scheduledAt": "2026-12-25T01:30:00.000Z",
+      "status": "planned",
+      "planned_at": "2026-12-21T08:15:00.243Z",
+      "format": "card-trap",
+      "params": {
+        "variant": "dark"
+      },
+      "data": {
+        "title": "An exothermic reaction has a negative delta H. Here is why.",
+        "cards": [
+          {
+            "type": "question",
+            "latex": "What is the sign of delta H for an exothermic reaction?"
+          },
+          {
+            "type": "wrong",
+            "latex": "Writing delta H as positive because heat is given out",
+            "tag": "Sign"
+          },
+          {
+            "type": "work",
+            "lines": [
+              "Energy is released",
+              "Products are lower in energy than reactants"
+            ]
+          },
+          {
+            "type": "right",
+            "latex": "Delta H is negative",
+            "tag": "Negative"
+          },
+          {
+            "type": "pill",
+            "text": "Check the kJ units."
+          }
+        ]
+      },
+      "design_notes": "Chosen by the code fallback because no design had been supplied.",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "design_by": "auto-fallback",
+      "designed_at": "2026-12-21T08:15:10.440Z",
+      "video_hash": "4d4a3d9fc11ec489a511b3a4",
+      "reviews": {
+        "script": {
+          "verdict": "pass",
+          "issues": [],
+          "at": "2026-12-21T08:18:42.078Z"
+        },
+        "design": {
+          "verdict": "pass",
+          "issues": [],
+          "notes": "Plain card-trap; judged from data and template code.",
+          "at": "2026-12-21T08:31:10.249Z"
+        }
+      }
+    },
+    {
+      "updatedAt": "2026-12-21T08:31:10.263Z",
+      "slot_key": "2026-12-25-S3",
+      "subject": "Study",
+      "subjectTag": "#studytips",
+      "hook": "POV: perfect notes, blank practice questions",
+      "hook_structure": "pov",
+      "hasMaths": false,
+      "script": "POV: your notes look perfect, but your practice questions are blank. Marks come from *doing* questions, then checking where you slipped. Try one past question today. Free weekly newsletter at atomicacademics.com.au/study.",
+      "caption": "POV: your notes look perfect but your practice questions are blank.\nDo one question, then check where you slipped.\nFree weekly study email: atomicacademics.com.au/study\n#studytips #vce #atar #examtips",
+      "lesson": {
+        "question": "Where do exam marks come from?",
+        "mistake": "Polishing notes instead of practising",
+        "mistakeTag": "Passive",
+        "working": [
+          "Do one question",
+          "Check the working",
+          "Fix the slip"
+        ],
+        "fix": "Practise, then review",
+        "fixTag": "Active",
+        "tip": "One past question a day."
+      },
+      "scheduledAt": "2026-12-25T05:00:00.000Z",
+      "status": "planned",
+      "planned_at": "2026-12-21T08:15:00.243Z",
+      "format": "card-trap",
+      "params": {
+        "variant": "blue"
+      },
+      "data": {
+        "title": "POV: perfect notes, blank practice questions",
+        "cards": [
+          {
+            "type": "question",
+            "latex": "Where do exam marks come from?"
+          },
+          {
+            "type": "wrong",
+            "latex": "Polishing notes instead of practising",
+            "tag": "Passive"
+          },
+          {
+            "type": "work",
+            "lines": [
+              "Do one question",
+              "Check the working",
+              "Fix the slip"
+            ]
+          },
+          {
+            "type": "right",
+            "latex": "Practise, then review",
+            "tag": "Active"
+          },
+          {
+            "type": "pill",
+            "text": "One past question a day."
+          }
+        ]
+      },
+      "design_notes": "Chosen by the code fallback because no design had been supplied.",
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "design_by": "auto-fallback",
+      "designed_at": "2026-12-21T08:15:10.440Z",
+      "video_hash": "db05e4e5174b6efacdc559ef",
+      "reviews": {
+        "script": {
+          "verdict": "pass",
+          "issues": [],
+          "at": "2026-12-21T08:18:42.078Z"
+        },
+        "design": {
+          "verdict": "pass",
+          "issues": [],
+          "notes": "Plain card-trap, blue variant; judged from data and template code.",
+          "at": "2026-12-21T08:31:10.249Z"
+        }
+      }
+    },
+    {
+      "updatedAt": "2026-12-21T09:37:59.008Z",
+      "slot_key": "2026-12-25-S4",
+      "subject": "Maths Methods",
+      "subjectTag": "#vcemethods",
+      "hook": "3 trig traps that cost marks",
+      "hook_structure": "countdown",
+      "hasMaths": false,
+      "script": "Three trig traps. One: ignoring the restricted domain. Two: giving a general solution when a domain is set. Three: leaving a decimal when the question wants an *exact* value. Free weekly newsletter at atomicacademics.com.au/study.",
+      "caption": "3 trig traps that cost marks.\nCheck the domain, skip the general solution, keep exact values.\nFree weekly study email: atomicacademics.com.au/study\n#vcemethods #trigonometry #vce #examtips",
+      "lesson": {
+        "question": "Solve a trig equation on a restricted domain",
+        "mistake": "Listing solutions outside the domain",
+        "mistakeTag": "Domain",
+        "working": [
+          "Trap 1: ignore the domain",
+          "Trap 2: general solution",
+          "Trap 3: decimal, not exact"
+        ],
+        "fix": "Sketch the domain, keep only solutions inside, give exact values",
+        "fixTag": "Checked",
+        "tip": "Underline the domain first."
+      },
+      "scheduledAt": "2026-12-25T08:30:00.000Z",
+      "status": "planned",
+      "planned_at": "2026-12-21T08:15:00.243Z",
+      "reviews": {
+        "script": {
+          "verdict": "pass",
+          "issues": [],
+          "notes": "Abstract, no worked example; consider one concrete domain example next time.",
+          "at": "2026-12-21T08:18:42.078Z"
+        },
+        "design": {
+          "verdict": "fail",
+          "issues": [
+            "Countdown order does not match the voice: the script says one (domain), two (general solution), three (decimal), but the traps are listed 3 Decimal, 2 General solution, 1 Ignoring the domain, so the picture shows the third trap while the voice says the first. Reorder the traps to follow the script, or the script to follow the countdown.",
+            "The fix lines do not match the traps: trap 2 'General solution' has fix 'Stay inside the domain' (same as trap 1) and trap 1 has 'Underline it first'. Give each trap its own distinct fix that the script says."
+          ],
+          "at": "2026-12-21T08:31:10.249Z"
+        }
+      },
+      "format": "countdown-trap",
+      "params": {},
+      "data": {
+        "hook": "3 trig traps that cost marks",
+        "traps": [
+          {
+            "trap": "✗ Ignoring the restricted domain",
+            "fix": "✓ Sketch the domain first"
+          },
+          {
+            "trap": "✗ General solution when a domain is set",
+            "fix": "✓ Keep only solutions inside it"
+          },
+          {
+            "trap": "✗ Decimal when it asks for exact",
+            "fix": "✓ Give exact values"
+          }
+        ]
+      },
+      "cta": {
+        "headline": "Free weekly study email",
+        "sub": "atomicacademics.com.au/study"
+      },
+      "design_notes": "List of three traps maps to the countdown; differs from the three card-trap Reels before it. Ground is navy as this format has no variants.",
+      "is_experiment": true,
+      "visual_variant": "countdown-trap",
+      "experiment_id": "maths-methods-2026-12-25-countdown-trap-AI-25",
+      "hypothesis": "A 3-2-1 countdown will hold viewers longer than the card-style Reels on a list-of-traps topic",
+      "design_by": "design-agent",
+      "designed_at": "2026-12-21T09:37:59.005Z",
+      "video_hash": "4f641fd37425424b5dbd375a",
+      "palette": null,
+      "design_feedback": [
+        "Countdown order does not match the voice: the script says one (domain), two (general solution), three (decimal), but the traps are listed 3 Decimal, 2 General solution, 1 Ignoring the domain, so the picture shows the third trap while the voice says the first. Reorder the traps to follow the script, or the script to follow the countdown.",
+        "The fix lines do not match the traps: trap 2 'General solution' has fix 'Stay inside the domain' (same as trap 1) and trap 1 has 'Underline it first'. Give each trap its own distinct fix that the script says."
+      ]
+    }
+  ]
+}
