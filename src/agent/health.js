@@ -57,6 +57,8 @@ export function healthReport({ store, cfg, now = new Date(), runwayWarnDays = 2,
   const perf = store.performance().videos;
   const unmeasured = log.filter(r => r.status === 'PUBLISHED' && r.ig_media_id && now - new Date(r.published_at) > 2 * DAY_MS && !perf.find(v => v.video_id === r.ig_media_id && isMeasured(v)));
   if (unmeasured.length >= 3) add('warn', 'NO_INSIGHTS', `${unmeasured.length} Reels older than 2 days have no numbers. Check the Insights job and metric names.`);
+  const allZero = perf.filter(v => v.metrics && (v.metrics.age_hours ?? 0) >= 24 && ['reach', 'plays', 'shares', 'saves', 'likes', 'comments', 'follows'].every(k => !v.metrics[k]));
+  if (allZero.length >= 3) add('warn', 'NO_INSIGHTS', `${allZero.length} Reels have every Instagram number at zero. The Insights job has read none of the Instagram numbers; the token it uses is probably missing or wrong.`);
 
   // Account is declining sharply
   const b = baselines(perf, { now });

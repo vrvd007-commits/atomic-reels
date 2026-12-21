@@ -60,3 +60,23 @@ test('collectAll fills performance memory from the publish log and joins ledger 
   const again = await collectAll({ store, collector, registry, cfg, now: NOW });
   assert.equal(again.measured, 0, 'not re-measured until 72h');
 });
+
+test('a total failure is not saved as zeros, and old fake zeros are read again', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reels-i-'));
+  const store = new Store(dir);
+  for (const id of ['a1', 'a2', 'a3']) store.appendPublishLog({ slot_key: `2026-12-28-${id}`, slot_id: 'S4', status: 'PUBLISHED', ig_media_id: id, published_at: hoursAgo(30), format: 'countdown-trap' });
+  const seeds = path.join(dir, 'f.json'); fs.writeFileSync(seeds, JSON.stringify({ formats: [{ id: 'countdown-trap', template: 'x', origin: 'seed', status: 'trial' }] }));
+  const registry = new Registry({ seedsPath: seeds, statePath: path.join(dir, 'r.json') });
+  const allNames = Object.values(new InsightsCollector({ publisher: {} }).metrics);
+  const broken = new InsightsCollector({ publisher: fakePub({}, allNames) });
+  const r = await collectAll({ store, collector: broken, registry, cfg, now: NOW });
+  assert.equal(r.measured, 0); assert.equal(r.failures, 2, 'stops after two failed reads');
+  assert.ok(store.performance().videos.every(v => !v.metrics), 'no fake zeros recorded');
+  assert.ok(r.notes.some(n => /no numbers at all/.test(n)));
+  // an earlier run saved fake zeros: they are treated as unmeasured and read again
+  const perf = store.performance(); perf.videos[0].metrics = { reach: 0, plays: 0, shares: 0, saves: 0, likes: 0, comments: 0, follows: 0, avg_watch_sec: 0, age_hours: 30 }; store.savePerformance(perf);
+  const good = new InsightsCollector({ publisher: fakePub({ reach: 400, views: 500 }) });
+  const r2 = await collectAll({ store, collector: good, registry, cfg, now: NOW });
+  assert.ok(r2.measured >= 1);
+  assert.ok(store.performance().videos.some(v => v.metrics?.reach === 400));
+});
