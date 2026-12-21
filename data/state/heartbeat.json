@@ -1,0 +1,7 @@
+{
+  "_agent:design": {
+    "at": "2026-12-21T04:11:11.151Z",
+    "status": "problem",
+    "summary": "to_design empty; WORKER_URL/WORKER_TOKEN not set so brief used local data only; 0 designs"
+  }
+}
