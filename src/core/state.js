@@ -87,6 +87,16 @@ export class Store {
     return l.items[i];
   }
 
+  /** Replaces a slot's whole item (no leftovers from the old script). Used when a slot is swapped to a fallback Reel. */
+  replaceLedgerItem(slotKey, item) {
+    const l = this.ledger();
+    const i = l.items.findIndex(x => x.slot_key === slotKey);
+    const next = { ...item, slot_key: slotKey, updatedAt: new Date().toISOString() };
+    if (i < 0) l.items.push(next); else l.items[i] = next;
+    this.writeJson('content_ledger.json', l);
+    return next;
+  }
+
   performance() { return this.readJson('performance_memory.json', { videos: [], formatStats: {}, hookStats: {}, notes: [] }); }
   savePerformance(p) { this.writeJson('performance_memory.json', p); }
 

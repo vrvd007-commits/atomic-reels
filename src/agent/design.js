@@ -23,7 +23,7 @@ export function scriptedItems(store, now = new Date()) {
 export function designBrief({ store, registry, cfg, brand, now = new Date() }) {
   const records = store.performance().videos;
   const agg = aggregate(records, { now });
-  const ledger = store.ledger().items.filter(i => i.status !== 'blocked');
+  const ledger = store.ledger().items;
   const slotRole = key => (cfg.slots.find(s => key.endsWith(s.id))?.experiment ? 'experiment' : 'standard');
   const formats = registry.list().filter(f => ['active', 'trial'].includes(f.status)).map(f => ({
     id: f.id, status: f.status, label: f.label, variants: f.variants || [], elements: f.designElements, idea: f.idea,
@@ -85,7 +85,7 @@ export function applyDesigns({ store, registry, cfg, brand, designs, now = new D
     const slotCfg = cfg.slots.find(s => item.slot_key.endsWith(s.id));
     const merged = mergeDesign(item, d, slotCfg, now);
     merged.scheduledAt = item.scheduledAt;
-    const history = items.filter(i => i.status !== 'blocked' && i.status !== 'scripted' && i.slot_key !== item.slot_key);
+    const history = items.filter(i => i.status !== 'scripted' && i.slot_key !== item.slot_key);
     const c = checkDesign(merged, { slotCfg, registry, brand, history });
     problems.push(...c.problems);
     const rep = checkAntiRepetition(merged, history, cfg);
@@ -100,12 +100,19 @@ export function applyDesigns({ store, registry, cfg, brand, designs, now = new D
 
 // ---------- fallback: plain code, used only when the Design agent has not dressed a script in time ----------
 
-function cardTrapData(item) {
+// Lesson text is LaTeX. Plain words (a study habit rather than maths) would render italic with no spaces, so wrap them in \text{}.
+export function texify(s) {
+  const t = String(s ?? '');
+  if (/[\\^_{}]/.test(t) || !/[A-Za-z]{3,}\s+[A-Za-z]{2,}/.test(t)) return t;
+  return `\\text{${t.replace(/[%&#$~]/g, m => `\\${m}`)}}`;
+}
+
+export function cardTrapData(item) {
   const L = item.lesson || {};
   if (!L.question || !L.mistake || !L.fix) return null;
-  const cards = [{ type: 'question', latex: L.question }, { type: 'wrong', latex: L.mistake, tag: L.mistakeTag || 'The common mistake' }];
-  if (Array.isArray(L.working) && L.working.length) cards.push({ type: 'work', lines: L.working.slice(0, 3), foot: L.workingFoot });
-  cards.push({ type: 'right', latex: L.fix, tag: L.fixTag || 'The fix' });
+  const cards = [{ type: 'question', latex: texify(L.question) }, { type: 'wrong', latex: texify(L.mistake), tag: L.mistakeTag || 'The common mistake' }];
+  if (Array.isArray(L.working) && L.working.length) cards.push({ type: 'work', lines: L.working.slice(0, 3).map(texify), foot: L.workingFoot });
+  cards.push({ type: 'right', latex: texify(L.fix), tag: L.fixTag || 'The fix' });
   if (L.tip) cards.push({ type: 'pill', text: L.tip });
   return { title: item.hook, cards };
 }
@@ -116,7 +123,7 @@ function cardTrapData(item) {
  */
 export function autoDesign(item, { registry, cfg, store, now = new Date(), rng = Math.random }) {
   const slotCfg = cfg.slots.find(s => item.slot_key.endsWith(s.id));
-  const history = store.ledger().items.filter(i => i.status !== 'blocked' && i.status !== 'scripted' && i.slot_key !== item.slot_key)
+  const history = store.ledger().items.filter(i => i.status !== 'scripted' && i.slot_key !== item.slot_key)
     .sort((a, b) => String(b.scheduledAt).localeCompare(String(a.scheduledAt)));
   const before = history.filter(h => new Date(h.scheduledAt) < new Date(item.scheduledAt));
   const lastFormat = before[0]?.format;
@@ -126,7 +133,7 @@ export function autoDesign(item, { registry, cfg, store, now = new Date(), rng =
   const bannedFormats = new Set(slotCfg?.experiment ? before.filter(h => !h.is_experiment).slice(0, 3).map(h => h.format) : [lastFormat].filter(Boolean));
   const records = store.performance().videos;
   const pick = chooseNext({ registry, records, role: slotCfg?.experiment ? 'experiment' : 'standard', rng, now, lastFormat });
-  const order = [pick.format, 'card-trap', 'whiteboard-solve'].filter(Boolean);
+  const order = [item.preferred_format, pick.format, 'card-trap', 'whiteboard-solve'].filter(Boolean);
   const format = order.find(id => !bannedFormats.has(id) && usable(id));
   if (!format) return null;
   const f = registry.get(format);

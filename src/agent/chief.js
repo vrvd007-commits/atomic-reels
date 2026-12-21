@@ -1,3 +1,4 @@
+import { waivedReasons } from '../core/waive.js';
 import { healthReport } from './health.js';
 import { captionBrief } from './captions.js';
 import { buildAnalysis } from './digest.js';
@@ -42,13 +43,13 @@ export function chiefBrief({ store, registry, brand, cfg, offer = {}, now = new 
   const health = healthReport({ store, cfg, now });
   const agents = agentStatus(store, now);
   const ledger = store.ledger().items;
-  const next24 = ledger.filter(i => i.status !== 'blocked' && new Date(i.scheduledAt) > now && new Date(i.scheduledAt) - now < DAY_MS)
+  const next24 = ledger.filter(i => new Date(i.scheduledAt) > now && new Date(i.scheduledAt) - now < DAY_MS)
     .map(i => ({ slot_key: i.slot_key, format: i.format, hook: i.hook, caption_final: !!i.caption_final, is_experiment: !!i.is_experiment, rendered: !!i.videoUrl || i.status === 'rendered' }));
   const cb = captionBrief({ store, brand, cfg, offer, now, limit: 50 });
   const slots = Object.values(store.slots());
   const last24 = slots.filter(s => now - new Date(s.scheduledAt) < DAY_MS && new Date(s.scheduledAt) <= now)
     .map(s => ({ slot: s.key, status: s.status, error: s.error || null }));
-  const blocked = ledger.filter(i => i.status === 'blocked').map(i => ({ slot_key: i.slot_key, reasons: i.blockedReasons || i.problems }));
+  const blocked = ledger.filter(i => i.status !== 'published' && new Date(i.scheduledAt) > now && waivedReasons(i).length).map(i => ({ slot_key: i.slot_key, reasons: waivedReasons(i), note: 'will post anyway' }));
   const issues = [];
   for (const a of agents) if (a.state !== 'ok') issues.push({ owner: a.agent, code: `AGENT_${a.state.toUpperCase()}`, detail: a.state === 'never_ran' ? 'has never reported in' : a.state === 'late' ? `last ran ${a.hours_ago}h ago` : a.last_summary });
   for (const f of health.findings || []) if (f.level !== 'ok') issues.push({ owner: 'watchdog', code: f.code, detail: f.message, fix: f.fix });
@@ -58,13 +59,13 @@ export function chiefBrief({ store, registry, brand, cfg, offer = {}, now = new 
   if (undesigned.length) issues.push({ owner: 'design', code: 'DESIGN_PENDING', detail: `${undesigned.length} Reel(s) in the next 24h have a script but no design yet (the code fallback will dress them if the Design agent does not)` });
   const warned = ledger.filter(i => i.render_warnings?.length && now - new Date(i.renderedAt || 0) < DAY_MS);
   if (warned.length) issues.push({ owner: 'watchdog', code: 'RENDER_WARNINGS', detail: `${warned.length} Reel(s) rendered with warnings: ${warned.slice(0, 3).map(i => `${i.slot_key} (${i.render_warnings.join('; ')})`).join(' | ')}` });
-  const stages = ledger.filter(i => new Date(i.scheduledAt) > now && i.status !== 'blocked').reduce((a, i) => { a[i.status] = (a[i.status] || 0) + 1; return a; }, {});
-  const unreviewed = ledger.filter(i => new Date(i.scheduledAt) > now && !['blocked', 'published'].includes(i.status) && !i.reviews?.script).length;
+  const stages = ledger.filter(i => new Date(i.scheduledAt) > now).reduce((a, i) => { a[i.status] = (a[i.status] || 0) + 1; return a; }, {});
+  const unreviewed = ledger.filter(i => new Date(i.scheduledAt) > now && i.status !== 'published' && !i.reviews?.script).length;
   if (unreviewed) issues.push({ owner: 'script-checker', code: 'UNREVIEWED', detail: `${unreviewed} upcoming Reel(s) have not had a script review` });
-  if (blocked.length) issues.push({ owner: 'content', code: 'ITEMS_BLOCKED', detail: `${blocked.length} planned item(s) failed the rules` });
+  if (blocked.length) issues.push({ owner: 'content', code: 'CHECKS_WAIVED', detail: `${blocked.length} planned Reel(s) will post despite a failed check (nothing is held)` });
   const status = issues.some(i => /URGENT|FAILED|MISSED|DOWN|OVERDUE|RUNWAY_LOW/.test(i.code) || health.level === 'urgent') ? 'red' : issues.length ? 'amber' : 'green';
   return { generated_at: now.toISOString(), pipeline_stages: stages, suggested_status: status, health_level: health.level, agents, issues, next_24h: next24, last_24h: last24, blocked,
-    learning: (({ measured, caution, top, bottom, experiments, by_format }) => ({ measured, caution, top, bottom, experiments, by_format: by_format.slice(0, 5) }))(buildAnalysis({ store, registry, cfg, now })), delegation: 'You oversee only. To get something fixed, fire the owning agent (fire_trigger) or alert; never edit scripts yourself.' };
+    learning: (({ measured, caution, top, bottom, experiments, by_format }) => ({ measured, caution, top, bottom, experiments, by_format: by_format.slice(0, 5) }))(buildAnalysis({ store, registry, cfg, now })), delegation: 'You oversee only and have NO veto: nothing you report can stop a slot from posting. To get something improved, fire the owning agent (fire_trigger) or alert; never edit scripts yourself.' };
 }
 
 const VALID = ['green', 'amber', 'red'];

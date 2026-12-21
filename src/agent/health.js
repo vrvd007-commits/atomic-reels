@@ -1,4 +1,5 @@
 import { DAY_MS } from './util.js';
+import { waivedReasons } from '../core/waive.js';
 import { daySchedule, localDate, addDays } from '../core/time.js';
 import { relScore, baselines, isMeasured } from '../learn/score.js';
 
@@ -35,13 +36,16 @@ export function healthReport({ store, cfg, now = new Date(), runwayWarnDays = 2,
   const posted = recent.filter(s => s.status === 'PUBLISHED').length;
 
   // Content runway: planned, unblocked, still-future items
-  const future = ledger.filter(i => i.status !== 'blocked' && new Date(i.scheduledAt) > now);
+  const future = ledger.filter(i => new Date(i.scheduledAt) > now);
   const perDay = daySchedule(addDays(localDate(now, cfg.timezone), 1), cfg).length || cfg.postsPerDay || 4;
   const runwayDays = future.length / perDay;
   if (runwayDays < runwayUrgentDays) add('urgent', 'RUNWAY_LOW', `only ${future.length} future Reels are planned (${runwayDays.toFixed(1)} days). The Content agent may not be running.`, 'fire the Content agent now');
   else if (runwayDays < runwayWarnDays) add('warn', 'RUNWAY_THIN', `${future.length} future Reels planned (${runwayDays.toFixed(1)} days)`, 'fire the Content agent');
-  const blocked = ledger.filter(i => i.status === 'blocked' && new Date(i.scheduledAt) > now);
-  if (blocked.length) add('warn', 'BLOCKED_ITEMS', `${blocked.length} planned slots are blocked: ${blocked.slice(0, 3).map(b => `${b.slot_key} (${b.blockedReason})`).join('; ')}`, 'ask the Content agent to replace them');
+  // Waived checks: a failed check never stops a Reel. They are listed here so you can see what was let through (posted or still to post).
+  const waivedItems = ledger.filter(i => waivedReasons(i).length && (new Date(i.scheduledAt) > now || now - new Date(i.scheduledAt) < 2 * DAY_MS));
+  if (waivedItems.length) add('warn', 'WAIVED_CHECKS', `${waivedItems.length} Reel(s) post despite a failed check: ${waivedItems.slice(0, 4).map(i => `${i.slot_key} (${waivedReasons(i).join('; ')})`).join(' | ')}`, 'no action needed to post; ask the Content agent to improve upcoming ones');
+  const legacyBlocked = ledger.filter(i => i.status === 'blocked' && new Date(i.scheduledAt) > now);
+  if (legacyBlocked.length) add('warn', 'BLOCKED_ITEMS', `${legacyBlocked.length} slot(s) still carry an old blocked mark (${legacyBlocked.slice(0, 3).map(b => b.slot_key).join(', ')}); the next runner pass releases them and they will post`);
 
   // Voice quality: how often did we fall back from ElevenLabs?
   const rendered = ledger.filter(i => i.voice_engine && now - new Date(i.renderedAt || i.scheduledAt) < 3 * DAY_MS);

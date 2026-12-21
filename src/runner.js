@@ -24,7 +24,7 @@ export async function runTick({ store, sync, lease, publisher, produce, uploader
   // Design fallback: a script the Design agent has not dressed yet is designed by plain code so the feed never goes empty.
   const designer = registry ? t => autoDesignDue({ store, registry, cfg, brand, now: t }) : null;
   const onState = async () => { if (sync) await sync.push(); };
-  const res = await tick({ store, lease, publisher, produce, uploader, cfg, brand, runnerId, now, onState, designer, inspect });
+  const res = await tick({ store, lease, publisher, produce, uploader, cfg, brand, runnerId, now, onState, designer, inspect, registry });
 
   const t = now();
   const hb = store.readJson('heartbeat.json', {});

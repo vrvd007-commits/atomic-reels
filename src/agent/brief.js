@@ -1,3 +1,4 @@
+import { waivedReasons } from '../core/waive.js';
 import { daySchedule, localDate, addDays } from '../core/time.js';
 import { learningReport } from '../learn/lifecycle.js';
 import { chooseNext } from '../learn/policy.js';
@@ -20,7 +21,7 @@ export function buildBrief({ store, registry, cfg, offer, now = new Date(), hori
   for (let d = 0; d <= horizonDays; d++) {
     for (const slot of daySchedule(addDays(today, d), cfg)) {
       if (slot.scheduledAt <= now) continue;
-      const have = ledger.find(i => i.slot_key === slot.key && i.status !== 'blocked');
+      const have = ledger.find(i => i.slot_key === slot.key);
       if (have) { lastFormat = have.format; continue; }
       const sc = cfg.slots.find(s => s.id === slot.slotId);
       const role = sc.experiment ? 'experiment' : 'standard';
@@ -28,7 +29,8 @@ export function buildBrief({ store, registry, cfg, offer, now = new Date(), hori
         suggestion: chooseNext({ registry, records, role, rng, now, lastFormat }) });
     }
   }
-  const blocked = ledger.filter(i => i.status === 'blocked').map(i => ({ slot_key: i.slot_key, reason: i.blockedReason }));
+  // Nothing is ever blocked. Slots with a failed check still post; they are listed so the Content agent MAY improve them (resubmit before the render window).
+  const blocked = ledger.filter(i => i.status !== 'published' && new Date(i.scheduledAt) > now && waivedReasons(i).length).map(i => ({ slot_key: i.slot_key, reason: `will post anyway; waived: ${waivedReasons(i).join('; ')}` }));
   const upcoming = ledger.filter(i => !['published'].includes(i.status) && new Date(i.scheduledAt) > now).map(i => ({ slot_key: i.slot_key, format: i.format, hook: i.hook, hook_structure: i.hook_structure, variant: i.visual_variant || i.params?.variant }));
   return { generated_at: now.toISOString(), today, offer, learning: learningReport({ registry, records, now }), recent, needs, upcoming, blocked,
     research: store.performance().research || null, // the Research agent's newest ideas: use the ones that fit, cite none as fact without evidence

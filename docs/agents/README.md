@@ -17,6 +17,8 @@
 | Weekly report | plain-English Sunday summary to your phone | Sundays 18:00 | yes | weekly-report-agent.md |
 | **Chief of Content** | oversees every agent above: checks each ran, the pipeline is healthy and the next 24h is ready; fires the owning agent to fix gaps; sends a one-page summary to the Chief of Staff | daily 06:45 and 20:30 | yes | chief-of-content.md |
 
+**No agent can stop a post** (see `docs/POSTING_RULES.md`). Checkers and reviewers report problems; code auto-fixes style issues once, then waives what is left: the Reel posts anyway and the phone alert says `Posted despite failed check: <reason>`. A slot with no usable script gets a safe fallback Reel. The one hard rule is maths: it must be SymPy-verified, or a different question is swapped in.
+
 **Each step has a checker.** Script: code rules at plan time, then the Script checker agent. Design: code rules at apply time (formats, variants, brand colours, repetition), then the Design checker agent. Render and post: code checkers inside the runner, because those are measurements. A failed check blocks that step, never the others.
 
 The pipeline keeps posting whether or not any Claude agent runs on a given day: it holds about four days of planned content, and falls back to the best active formats. Claude agents improve results; they are not needed to keep it alive.

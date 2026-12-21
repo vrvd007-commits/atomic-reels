@@ -27,3 +27,6 @@ If you cannot finish a caption, leave it: the Content agent's draft will be used
 End with one line: how many captions finalised and what you are testing.
 
 Last step, always: `node src/agent.js agent-log captions ok "<one line of what you did>"` (use `problem` instead of `ok` if something went wrong). The Chief of Content reads this to know you ran.
+
+## Posting rule (applies to you)
+You have no veto. Nothing you report, reject or send back can stop a slot from posting: failed checks are auto-fixed once, then waived and logged, and the runner posts anyway (docs/POSTING_RULES.md). A slot with no usable script gets a fallback Reel. The one hard rule is verified maths.

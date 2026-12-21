@@ -1,5 +1,6 @@
 import { minutesLate } from '../core/time.js';
 import { MetaError, QuotaError } from '../publish/meta.js';
+import { waivedReasons } from '../core/waive.js';
 
 /**
  * Publish one slot safely. Idempotent: calling it again for a PUBLISHED, FAILED or MISSED slot does nothing,
@@ -10,6 +11,8 @@ import { MetaError, QuotaError } from '../publish/meta.js';
 export async function publishSlot({ store, lease, publisher, slot, item, videoUrl, runnerId, cfg, now = () => new Date(), leaseTtlSec = 900, onState = async () => {} }) {
   const alerts = [];
   const key = slot.key;
+  // Phone alert for every post; checks that failed and were waived are named, so you can see what was let through.
+  const waivedNote = () => { const w = waivedReasons(item || {}); return w.length ? ` Posted despite failed check: ${w.join('; ')}` : ''; };
   const existing = store.getSlot(key) || store.upsertSlot(key, { key, status: 'PENDING', scheduledAt: new Date(slot.scheduledAt).toISOString() });
   const logBase = () => ({
     slot_key: key, date: slot.date, slot_id: slot.slotId, runner: runnerId, scheduled_at: new Date(slot.scheduledAt).toISOString(),
@@ -44,7 +47,7 @@ export async function publishSlot({ store, lease, publisher, slot, item, videoUr
       store.transition(key, 'CONTAINER_CREATED', {});
       store.transition(key, 'PUBLISHED', { ig_media_id: found.id, recovered: true, published_at: found.timestamp });
       store.appendPublishLog({ ...logBase(), status: 'PUBLISHED', ig_media_id: found.id, container_id: existing.container_id, published_at: found.timestamp, recovered: true });
-      alerts.push({ level: 'posted', text: `Posted ${key} to Instagram (already live, recorded). The Reel is live.` });
+      alerts.push({ level: 'posted', text: `Posted ${key} to Instagram (already live, recorded). The Reel is live.${waivedNote()}` });
       await onState();
       return { outcome: 'PUBLISHED_RECOVERED', alerts, mediaId: found.id };
     }
@@ -66,7 +69,7 @@ export async function publishSlot({ store, lease, publisher, slot, item, videoUr
     const publishedAt = now().toISOString();
     store.transition(key, 'PUBLISHED', { ig_media_id: res.mediaId, published_at: publishedAt, attempts: res.attempts });
     store.appendPublishLog({ ...logBase(), status: 'PUBLISHED', ig_media_id: res.mediaId, container_id: res.containerId, published_at: publishedAt });
-    alerts.push({ level: 'posted', text: `Posted ${key} to Instagram. The Reel is live.` });
+    alerts.push({ level: 'posted', text: `Posted ${key} to Instagram. The Reel is live.${waivedNote()}` });
     await onState();
     return { outcome: 'PUBLISHED', alerts, mediaId: res.mediaId, attempts: res.attempts };
   } catch (err) {

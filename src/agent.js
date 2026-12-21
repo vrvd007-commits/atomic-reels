@@ -44,17 +44,17 @@ if (cmd === 'brief') {
 } else if (cmd === 'review-brief') {
   console.log(JSON.stringify(reviewBrief({ store: ctx.store, stage: arg, cfg: ctx.cfg }), null, 1));
 } else if (cmd === 'review-apply') {
-  const r = applyReviews({ store: ctx.store, stage: arg, verdicts: JSON.parse(fs.readFileSync(process.argv[4], 'utf8')) });
+  const r = applyReviews({ store: ctx.store, stage: arg, brand: ctx.brand, cfg: ctx.cfg, verdicts: JSON.parse(fs.readFileSync(process.argv[4], 'utf8')) });
   if (ctx.sync) await ctx.sync.push();
   console.log(JSON.stringify(r, null, 1)); process.exitCode = r.rejected.length ? 2 : 0;
 } else if (cmd === 'check') {
   // Re-runs the script and design checkers over everything still waiting. Used by the checking agents and the Chief.
   const out = [];
   for (const i of ctx.store.ledger().items) {
-    if (['published', 'blocked'].includes(i.status) || new Date(i.scheduledAt) <= new Date()) continue;
+    if (i.status === 'published' || new Date(i.scheduledAt) <= new Date()) continue;
     const slotCfg = ctx.cfg.slots.find(s => i.slot_key.endsWith(s.id));
     const s = checkScript(i, slotCfg, ctx.brand);
-    const d = i.status === 'scripted' ? null : checkDesign(i, { slotCfg, registry: ctx.registry, brand: ctx.brand, history: ctx.store.ledger().items.filter(x => x.slot_key !== i.slot_key && x.status !== 'blocked' && x.status !== 'scripted') });
+    const d = i.status === 'scripted' ? null : checkDesign(i, { slotCfg, registry: ctx.registry, brand: ctx.brand, history: ctx.store.ledger().items.filter(x => x.slot_key !== i.slot_key && x.status !== 'scripted') });
     out.push({ slot_key: i.slot_key, status: i.status, script: { ok: s.ok, problems: s.problems, warnings: s.warnings }, design: d && { ok: d.ok, problems: d.problems, warnings: d.warnings }, render_warnings: i.render_warnings || [] });
   }
   console.log(JSON.stringify(out, null, 1)); process.exitCode = out.some(x => !x.script.ok || (x.design && !x.design.ok)) ? 2 : 0;

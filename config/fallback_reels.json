@@ -1,0 +1,55 @@
+{
+  "_note": "Safe fallback Reels. Used only when a slot has no usable script (none planned, or it cannot be rendered), so no slot is ever empty. Each one is study content, ends with the spoken newsletter line, has a valid caption, and short card text that fits the card-trap layout. Maths entries carry mathChecks and are re-verified with SymPy before use; if that fails they are skipped.",
+  "reels": [
+    {
+      "id": "timed-past-paper", "subject": "Study", "subjectTag": "STUDY SKILLS", "hook": "Do one past paper with the clock on.", "hook_structure": "challenge", "hasMaths": false,
+      "script": "Do one past paper with the *clock* on. No pauses, no notes. Mark it straight after and circle every lost mark. That circled list is your real study plan. There is a free weekly newsletter at atomicacademics.com.au/study.",
+      "caption": "Do one past paper with the clock on.\nTimed practice shows you where your marks actually go.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vce #studytips #atar #examtips",
+      "lesson": { "question": "Past paper time?", "mistake": "Pausing the timer", "mistakeTag": "Too easy", "working": ["Timer on, notes shut", "Mark it, circle lost marks"], "fix": "Timed, no pauses", "fixTag": "Real", "tip": "Circle every lost mark" }
+    },
+    {
+      "id": "command-words", "subject": "Study", "subjectTag": "STUDY SKILLS", "hook": "Explain is not the same as describe.", "hook_structure": "myth-bust", "hasMaths": false,
+      "script": "Explain is not the same as *describe*. Describe says what happens. Explain says why it happens. Circle the command word before you write a line, because it decides what the marks are for. Free weekly newsletter at atomicacademics.com.au/study.",
+      "caption": "Explain is not the same as describe.\nThe command word tells you what the marks are for.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vce #examtips #studytips #atar",
+      "lesson": { "question": "Explain or describe?", "mistake": "Saying what happened", "mistakeTag": "Half marks", "working": ["Describe: what happens", "Explain: why it happens"], "fix": "Circle the command word", "fixTag": "Habit", "tip": "Then answer that word" }
+    },
+    {
+      "id": "first-question-tonight", "subject": "Study", "subjectTag": "STUDY SKILLS", "hook": "POV: you sit down to study and freeze.", "hook_structure": "pov", "hasMaths": false,
+      "script": "You sit down to study and freeze, because you do not know where to *start*. Fix it tonight. Write the first question you will do tomorrow on a sticky note. Free weekly newsletter at atomicacademics.com.au/study.",
+      "caption": "POV: you sit down to study and freeze.\nDecide your first question the night before and you start in seconds.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vce #studytips #studyhabits #atar",
+      "lesson": { "question": "Where do I start?", "mistake": "Deciding at the desk", "mistakeTag": "Stalls", "working": ["Tonight: pick one question", "Tomorrow: start with it"], "fix": "Sticky note, first question", "fixTag": "Habit", "tip": "Start in seconds" }
+    },
+    {
+      "id": "teach-it-aloud", "subject": "Study", "subjectTag": "STUDY SKILLS", "hook": "Can you explain it in sixty seconds?", "hook_structure": "question", "hasMaths": false,
+      "script": "Can you explain it in sixty seconds, out loud, with your notes shut? If you stall, that is the gap. Go back to that one step, fix it, then say it again. Free weekly newsletter at atomicacademics.com.au/study.",
+      "caption": "Can you explain it in sixty seconds?\nSay it out loud with your notes shut and the gaps show up fast.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vce #studytips #revision #atar",
+      "lesson": { "question": "Know it? Say it.", "mistake": "Rereading and nodding", "mistakeTag": "Feels fine", "working": ["Notes shut, talk for 60s", "Stall = that is the gap"], "fix": "Fix the gap, say it again", "fixTag": "Habit", "tip": "Gaps show up out loud" }
+    },
+    {
+      "id": "mix-topics", "subject": "Study", "subjectTag": "STUDY SKILLS", "hook": "Mixing topics feels harder for a reason.", "hook_structure": "reveal", "hasMaths": false,
+      "script": "Mixing topics feels harder, and that is the *point*. In the exam nobody tells you which topic a question is from. So shuffle five mixed questions and choose the method first. Free weekly newsletter at atomicacademics.com.au/study.",
+      "caption": "Mixing topics feels harder for a reason.\nThe exam never labels the topic, so practise choosing the method.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vce #studytips #examprep #atar",
+      "lesson": { "question": "Which topic is it?", "mistake": "One topic at a time", "mistakeTag": "Too easy", "working": ["Shuffle five mixed questions", "Pick the method first"], "fix": "Practise mixed sets", "fixTag": "Exam-like", "tip": "Exams do not label topics" }
+    },
+    {
+      "id": "worst-topic-first", "subject": "Study", "subjectTag": "STUDY SKILLS", "hook": "Studying only what you already know?", "hook_structure": "mistake-callout", "hasMaths": false,
+      "script": "Studying only what you already know feels good, and it wins you nothing. Start your session with your *weakest* topic, while your head is fresh. Finish with the easy stuff. Free weekly newsletter at atomicacademics.com.au/study.",
+      "caption": "Studying only what you already know?\nStart with your weakest topic while your head is fresh.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vce #studytips #studyhabits #atar",
+      "lesson": { "question": "What to study first?", "mistake": "The easy topic", "mistakeTag": "Comfort", "working": ["Weakest topic first", "Easy topic last"], "fix": "Hard first, fresh head", "fixTag": "Habit", "tip": "Comfort wins no marks" }
+    },
+    {
+      "id": "power-rule-x-cubed", "subject": "methods", "subjectTag": "VCE METHODS", "hook": "What is the derivative of x cubed?", "hook_structure": "question", "hasMaths": true,
+      "mathChecks": [{ "kind": "derivative", "expr": "x**3", "result": "3*x**2", "var": "x" }],
+      "script": "What is the derivative of x cubed? Many students write x squared and stop. Bring the *three* down in front, then take one off the power. The answer is three x squared. Free weekly newsletter at atomicacademics.com.au/study.",
+      "caption": "What is the derivative of x cubed?\nBring the power down, then take one off it.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vcemethods #calculus #studytips #atar",
+      "lesson": { "question": "\\dfrac{d}{dx}\\,x^{3} = \\,?", "mistake": "x^{2}", "mistakeTag": "Missed the 3", "working": ["\\dfrac{d}{dx}\\,x^{3} = 3x^{3-1}"], "fix": "3x^{2}", "fixTag": "Power rule", "tip": "Power down, then minus one" }
+    },
+    {
+      "id": "square-a-bracket", "subject": "methods", "subjectTag": "VCE METHODS", "hook": "Is (x + 3) squared the same as x squared plus 9?", "hook_structure": "myth-bust", "hasMaths": true,
+      "mathChecks": [{ "kind": "equal", "a": "(x+3)**2", "b": "x**2+6*x+9" }],
+      "script": "Is x plus three, all squared, the same as x squared plus nine? No. Squaring a bracket means multiplying it by itself, so you also get a *middle* term. The answer is x squared plus six x plus nine. Free weekly newsletter at atomicacademics.com.au/study.",
+      "caption": "Is (x + 3) squared the same as x squared plus 9?\nThe middle term is where the mark is.\nGet a free VCE study tip like this every week: atomicacademics.com.au/study\n#vcemethods #algebra #studytips #atar",
+      "lesson": { "question": "(x+3)^{2} = \\,?", "mistake": "x^{2}+9", "mistakeTag": "No middle", "working": ["(x+3)(x+3)", "= x^{2}+3x+3x+9"], "fix": "x^{2}+6x+9", "fixTag": "Expanded", "tip": "Never square each term" }
+    }
+  ]
+}

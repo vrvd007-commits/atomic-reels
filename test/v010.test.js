@@ -41,17 +41,21 @@ test('migration: an old-style plan that still carries a format is accepted as al
   assert.match(r.warnings[0].warnings.join(), /old Content agent prompt/);
 });
 
-test('script checker: too long, promo, filler, short, unbalanced stars and repeated hooks are all refused', async () => {
+test('script checker: style problems never reject; they are auto-fixed once, or waived and logged', async () => {
   const { store, registry } = mk();
-  const run = async it => (await plan([it], store, registry)).rejected[0]?.problems.join('; ') || 'ACCEPTED';
+  const run = async it => { const r = await plan([it], store, registry); assert.equal(r.rejected.length, 0, JSON.stringify(r.rejected)); return r.waived[0]?.waived.join('; ') || 'CLEAN'; };
   assert.match(await run(scripted('S1', { script: SCRIPT.repeat(2) })), /spoken characters/);
-  assert.match(await run(scripted('S1', { script: 'Hey guys in today\'s video we look at plus c and why it matters for your marks every time okay.' })), /filler|words/);
+  assert.match(await run(scripted('S1', { script: 'Hey guys in today\'s video we look at plus c and why it matters for your marks every time okay.' })), /filler|words|newsletter/);
   assert.match(await run(scripted('S1', { script: 'Too short.' })), /words/);
-  assert.match(await run(scripted('S1', { script: SCRIPT.replace('*c*', '*c') })), /unbalanced/);
-  assert.match(await run(scripted('S1', { script: SCRIPT + ' Join our centre for the Founders offer.' })), /newsletter|spoken/);
-  assert.equal(await run(scripted('S1')), 'ACCEPTED');
+  assert.equal(await run(scripted('S1', { script: SCRIPT.replace('*c*', '*c') })), 'CLEAN'); // stray star removed
+  assert.doesNotMatch(store.ledger().items.find(i => i.slot_key === key('S1')).script, /\*c(?!\*)/);
+  assert.match(await run(scripted('S1', { script: SCRIPT + ' Join our centre for the Founders offer.' })), /centre|offer/);
+  // missing newsletter line: appended as the FINAL sentence, no waiver needed
+  assert.equal(await run(scripted('S1', { script: SCRIPT.replace(' Add the constant *c*, every single time, or you give the mark away. Free weekly newsletter at atomicacademics.com.au/study.', ' Add the constant *c* every time.') })), 'CLEAN');
+  assert.match(store.ledger().items.find(i => i.slot_key === key('S1')).script, /newsletter at atomicacademics\.com\.au\/study\.$|atomicacademics\.com\.au\/study\.$/);
+  assert.equal(await run(scripted('S1')), 'CLEAN');
   assert.match(await run(scripted('S2', { hook: scripted('S1').hook, hook_structure: 'x' })), /hook already used/);
-  assert.match(await run(scripted('S2', { hook_structure: 'question' })), /repeats the previous post/);
+  assert.match(await run(scripted('S2', { hook: 'Another hook entirely', hook_structure: 'question' })), /repeats the previous post/);
 });
 
 test('script checker: maths still has to pass the checker, and S4 needs no experiment fields at the script step', async () => {
@@ -110,19 +114,29 @@ test('fallback designer: builds a card-trap from the lesson, rotates colour, and
   assert.equal(it.format, 'card-trap'); assert.equal(it.design_by, 'auto-fallback'); assert.equal(it.data.cards[0].type, 'question');
 });
 
-test('reviewers: a failed script review blocks the item, a failed design review sends it back to the Design agent', async () => {
+test('reviewers have no veto: a failed script review auto-fixes once then waives, a failed design review sends back once then waives', async () => {
   const { store, registry } = mk();
-  await plan([scripted('S1'), scripted('S2', { hook: 'Second hook here', hook_structure: 'myth-bust' })], store, registry);
+  const noNl = SCRIPT.replace(' Free weekly newsletter at atomicacademics.com.au/study.', '');
+  await plan([scripted('S1', { script: SCRIPT }), scripted('S2', { hook: 'Second hook here', hook_structure: 'myth-bust' })], store, registry);
+  store.updateLedgerItem(key('S1'), { script: noNl }); // simulate a script that reached review without the closing line
   assert.equal(reviewBrief({ store, stage: 'script', cfg, now: NOW }).to_review.length, 2);
-  const r = applyReviews({ store, stage: 'script', now: NOW, verdicts: [{ slot_key: key('S1'), verdict: 'fail', issues: ['The fix is wrong: the constant must be added'] }, { slot_key: key('S2'), verdict: 'pass' }, { slot_key: key('S3'), verdict: 'pass' }] });
-  assert.deepEqual(r.passed, [key('S2')]); assert.equal(r.sent_back[0].slot_key, key('S1')); assert.equal(r.rejected.length, 1);
-  assert.match(store.ledger().items.find(i => i.slot_key === key('S1')).blockedReason, /script review failed/);
+  const r = applyReviews({ store, stage: 'script', brand, cfg, now: NOW, verdicts: [{ slot_key: key('S1'), verdict: 'fail', issues: ['The script does not end with a spoken line about the free weekly newsletter at atomicacademics.com.au/study', 'The hook is weak'] }, { slot_key: key('S2'), verdict: 'pass' }, { slot_key: key('S3'), verdict: 'pass' }] });
+  assert.deepEqual(r.passed, [key('S2')]); assert.equal(r.sent_back.length, 0); assert.equal(r.rejected.length, 1);
+  const s1 = store.ledger().items.find(i => i.slot_key === key('S1'));
+  assert.notEqual(s1.status, 'blocked'); assert.equal(s1.blockedReason, undefined);
+  assert.match(s1.script, /atomicacademics\.com\.au\/study\.$/); // closing line appended as the final sentence
+  assert.deepEqual(s1.waived_checks, ['The hook is weak']); // only what the fix could not resolve is waived
   applyDesigns({ store, registry, cfg, brand, now: NOW, designs: [{ slot_key: key('S2'), format: 'card-trap', variant: 'blue', data: {} }] });
   assert.equal(reviewBrief({ store, stage: 'design', cfg, now: NOW }).to_review.length, 1);
   assert.equal(applyReviews({ store, stage: 'design', now: NOW, verdicts: [{ slot_key: key('S2'), verdict: 'fail' }] }).rejected.length, 1); // fail needs an issue
   applyReviews({ store, stage: 'design', now: NOW, verdicts: [{ slot_key: key('S2'), verdict: 'fail', issues: ['Orange on cream is hard to read'] }] });
   const back = store.ledger().items.find(i => i.slot_key === key('S2'));
   assert.equal(back.status, 'scripted'); assert.equal(back.format, null); assert.deepEqual(back.design_feedback, ['Orange on cream is hard to read']);
+  // second design fail: waived, the design stays, nothing is sent back
+  store.updateLedgerItem(key('S2'), { status: 'planned', format: 'card-trap', params: { variant: 'blue' }, reviews: {} });
+  const again = applyReviews({ store, stage: 'design', now: NOW, verdicts: [{ slot_key: key('S2'), verdict: 'fail', issues: ['Still hard to read'] }] });
+  assert.equal(again.sent_back.length, 0); assert.equal(again.waived.length, 1);
+  assert.equal(store.ledger().items.find(i => i.slot_key === key('S2')).status, 'planned');
 });
 
 test('render checker judges measurements: black frames, frozen picture, dead air, quiet, clipping, pacing', () => {

@@ -9,7 +9,7 @@ const hookOf = c => (c || '').split('\n')[0].trim().toLowerCase();
 /** Items whose caption can still be changed: planned or rendered, in the future, slot not yet being published. */
 export function editableItems(store, now = new Date()) {
   return store.ledger().items.filter(i => {
-    if (i.status === 'blocked' || i.status === 'published') return false;
+    if (i.status === 'published') return false;
     if (new Date(i.scheduledAt) <= now) return false;
     const s = store.getSlot(i.slot_key);
     return !s || s.status === 'PENDING';
@@ -22,7 +22,7 @@ export function captionBrief({ store, brand, cfg, offer = {}, now = new Date(), 
   const agg = aggregate(records, { now });
   const tags = [...agg.entries()].filter(([k]) => k.startsWith('tag:')).map(([k, v]) => ({ tag: k.slice(4), uses: v.n, score: +v.shrunk.toFixed(3) })).sort((a, b) => b.score - a.score);
   const all = store.ledger().items;
-  const recent = all.filter(i => i.caption && now - new Date(i.scheduledAt) < 14 * DAY_MS && i.status !== 'blocked').sort((a, b) => String(b.scheduledAt).localeCompare(String(a.scheduledAt))).slice(0, 30)
+  const recent = all.filter(i => i.caption && now - new Date(i.scheduledAt) < 14 * DAY_MS ).sort((a, b) => String(b.scheduledAt).localeCompare(String(a.scheduledAt))).slice(0, 30)
     .map(i => ({ slot_key: i.slot_key, hook: hookOf(i.caption), tags: tagsOf(i.caption) }));
   const todo = editableItems(store, now).filter(i => !i.caption_final).sort((a, b) => String(a.scheduledAt).localeCompare(String(b.scheduledAt))).slice(0, limit)
     .map(i => ({ slot_key: i.slot_key, scheduled_at: i.scheduledAt, slot_theme: cfg.slots.find(s => i.slot_key.endsWith(s.id))?.theme, subject: i.subject, subject_tag: i.subjectTag, format: i.format, hook: i.hook, script: i.script, draft_caption: i.caption, is_experiment: !!i.is_experiment, hypothesis: i.hypothesis }));
@@ -43,7 +43,7 @@ export function applyCaptions({ store, brand, cfg, updates, now = new Date() }) 
   for (const u of list) {
     const problems = [];
     const item = editable.get(u.slot_key);
-    if (!item) { rejected.push({ slot_key: u.slot_key, problems: ['slot not found, already past, blocked, or already being published'] }); continue; }
+    if (!item) { rejected.push({ slot_key: u.slot_key, problems: ['slot not found, already past, or already being published'] }); continue; }
     const caption = String(u.caption || '').trim();
     problems.push(...validateCaption(caption, brand).problems);
     const others = all.filter(i => i.slot_key !== u.slot_key && i.caption && now - new Date(i.scheduledAt) < 14 * DAY_MS);

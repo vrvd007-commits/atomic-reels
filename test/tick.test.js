@@ -61,30 +61,36 @@ test('running the tick again does not repost or re-render', async () => {
   assert.equal(e.rendered.length, renders);
 });
 
-test('an invalid item is blocked with an alert and never rendered', async () => {
+test('unverified maths is never rendered: the slot is swapped for a verified fallback Reel and still posts (nothing is blocked)', async () => {
   const e = env(NOW);
-  e.store.addLedgerItem(item('2026-12-20', 'S1', { mathsVerified: false }));
+  e.store.addLedgerItem(item('2026-12-20', 'S1', { mathsVerified: false, mathChecks: undefined }));
   const r = await e.run();
-  assert.equal(e.rendered.length, 0);
-  assert.match(r.alerts[0].text, /maths answer not verified/);
-  assert.equal(e.store.ledger().items[0].status, 'blocked');
+  const it = e.store.ledger().items.find(i => i.slot_key === '2026-12-20-S1');
+  assert.notEqual(it.status, 'blocked');
+  assert.ok(it.fallback_id, 'swapped to a fallback Reel');
+  assert.ok(!it.hasMaths || it.mathsVerified === true, 'any maths in the replacement is verified');
+  assert.match(r.alerts.map(a => a.text).join('\n'), /maths answer could not be verified/);
+  assert.ok(r.events.some(x => x.slot === '2026-12-20-S1' && x.outcome === 'PUBLISHED'));
 });
 
-test('back-to-back identical hook structure is blocked', async () => {
+test('back-to-back identical hook structure is waived: the Reel posts and the phone alert names the failed check', async () => {
   const e = env(NOW);
   e.store.addLedgerItem(item('2026-12-20', 'S1'));
-  await e.run(); // S1 published
   e.store.addLedgerItem(item('2026-12-20', 'S2', { hook_structure: 'hs-20S1', format: 'fmt-S2' }));
+  await e.run(); // S1 published, S2 rendered ahead with the repeated hook structure waived
   const r = await e.run({ now: () => new Date('2026-12-20T01:35:00Z') });
-  assert.ok(r.alerts.some(a => /repeats the previous post/.test(a.text)));
+  assert.ok(r.events.some(x => x.slot === '2026-12-20-S2' && x.outcome === 'PUBLISHED'));
+  assert.ok(r.alerts.some(a => a.level === 'posted' && /Posted despite failed check: .*repeats the previous post/.test(a.text)));
 });
 
-test('a due slot with nothing planned is marked MISSED and the others carry on', async () => {
+test('a due slot with nothing planned gets a fallback Reel and posts; the others carry on', async () => {
   const e = env(NOW);
-  e.store.addLedgerItem(item('2026-12-20', 'S2')); // S1 has no content
-  const r = await e.run({ now: () => new Date('2026-12-20T01:35:00Z') });
-  assert.equal(e.store.getSlot('2026-12-20-S1').status, 'MISSED');
-  assert.ok(r.events.some(x => x.slot === '2026-12-20-S2' && x.outcome === 'PUBLISHED'));
+  e.store.addLedgerItem(item('2026-12-20', 'S2')); // S1 has no content and is due now (07:35, slot 07:30)
+  const r = await e.run();
+  assert.equal(e.store.getSlot('2026-12-20-S1').status, 'PUBLISHED');
+  assert.ok(e.store.ledger().items.find(i => i.slot_key === '2026-12-20-S1').fallback_id);
+  assert.ok(r.alerts.some(a => a.level === 'posted' && /2026-12-20-S1.*Posted despite failed check: replaced with a fallback Reel/.test(a.text)));
+  assert.ok(!e.store.ledger().items.some(i => i.slot_key === '2026-12-20-S3'), 'a slot hours away is left for the Content agent, not filled early');
 });
 
 test('one slot failing to render does not stop the next', async () => {
