@@ -134,3 +134,7 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Local copies of the live state pulled from the Worker; never commit
+data/state/*.json
+!data/state/format_registry.json
