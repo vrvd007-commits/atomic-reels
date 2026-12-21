@@ -61,7 +61,9 @@ test('brief: lists the slots that still need content with a suggestion, and hide
   await ingestPlan({ store, registry, cfg, brand, now: NOW, plan: [good('S1')] });
   const b = buildBrief({ store, registry, cfg, offer: {}, now: NOW, horizonDays: 1, rng: () => 0.5 });
   assert.ok(!b.needs.some(n => n.slot_key === slotKey('S1')));
-  assert.equal(b.needs.length, 7);
+  // Two days are in the horizon; count what the schedule really holds (a one-off slot such as S5 on 2026-12-21 adds to that day only).
+  const expectedNeeds = ['2026-12-20', '2026-12-21'].reduce((n, d) => n + daySchedule(d, cfg).length, 0) - 1; // minus S1, already planned
+  assert.equal(b.needs.length, expectedNeeds);
   const s4 = b.needs.find(n => n.slot_key === slotKey('S4'));
   assert.equal(s4.role, 'experiment'); assert.equal(s4.suggestion.action, 'trial'); assert.equal(s4.suggestion.format, 'countdown-trap');
   assert.equal(b.upcoming.length, 1);

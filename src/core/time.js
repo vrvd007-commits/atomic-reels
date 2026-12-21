@@ -44,6 +44,8 @@ export function daySchedule(dateStr, slotsCfg) {
     const launchDate = localDate(new Date(slotsCfg.launchAt), slotsCfg.timezone);
     if (dateStr >= launchDate && dateStr < addDays(launchDate, slotsCfg.ramp.days)) list = list.filter(s => slotsCfg.ramp.slots.includes(s.id));
   }
+  // One-off slots: a slot with onlyDate exists on that calendar date only (it does not repeat on any other day).
+  list = list.filter(s => !s.onlyDate || s.onlyDate === dateStr);
   return list.map(s => ({
     key: slotKey(dateStr, s.id),
     date: dateStr,
