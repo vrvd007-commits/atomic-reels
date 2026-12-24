@@ -134,3 +134,10 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Local copies of the live hub state (this repo is public: never commit them)
+data/state/content_ledger.json
+data/state/heartbeat.json
+data/state/performance_memory.json
+data/state/publish_log.json
+data/state/slots.json
