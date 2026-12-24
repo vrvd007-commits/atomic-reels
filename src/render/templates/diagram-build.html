@@ -18,6 +18,8 @@
     panels: [ { box: [x, y, w, h],               // pixels on the 1080 x 1920 canvas
                 elements: [ ... ] } ],
     cta: { headline, sub }, captions, words
+  Any label may carry until: { word, n } or { at } to leave once the voice has moved on. A label that a later one
+  would cover leaves automatically.
   }
   Element cue: { word: 'plot', n: 1 } = when the n-th (default 1st) spoken "plot" begins; or { at: 0.4 } = fraction of the speech.
   Element dur: seconds it takes to appear (default 0.8). Coordinates inside a panel run 0..100 on both axes, y upwards.
@@ -35,7 +37,7 @@
 (function () {
   let draw;
   window.__init = async function ({ data, brand, durationSec }) {
-    const { el, prog, ease, theme, brandBar, captionLayer } = RK;
+    const { el, prog, ease, theme, brandBar, captionLayer, endCard, fit, cueTime } = RK;
     theme(brand);
     const C = brand.colors, F = brand.fonts;
     const root = document.getElementById('root');
@@ -70,6 +72,8 @@
     if (data.subline) {
       sub = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', top: '400px', textAlign: 'center', font: `800 60px/1.1 '${F.body.family}'`, color: C.cream, opacity: '0' }, data.subline.text);
       subAt = when(data.subline.cue, 0, 1);
+      await document.fonts.ready;
+      fit(sub, { maxW: 936, maxH: 70, min: 34 });
     }
 
     // ---- panels
@@ -104,7 +108,8 @@
         } else if (e.type === 'label') {
           const t = mk(svg, 'text', { x: X(e.at[0]), y: Y(e.at[1]), fill: c, 'text-anchor': e.align || 'start', opacity: 0 });
           t.style.font = `800 ${e.size || 40}px '${F.body.family}'`; t.textContent = e.text;
-          items.push({ t0, dur: Math.min(dur, 0.5), set: k => { t.setAttribute('opacity', String(k)); } });
+          const item = { t0, dur: Math.min(dur, 0.5), node: t, until: e.until ? cueTime(e.until, words, speechStart, speechEnd) : null, set: (k, now) => { const gone = item.until === null ? 0 : prog(now, item.until - 0.25, item.until); t.setAttribute('opacity', String(k * (1 - gone))); } };
+          items.push(item);
         } else if (e.type === 'stamp') {
           const g = mk(svg, 'g', { opacity: 0 });
           const t = mk(g, 'text', { x: X(e.at[0]), y: Y(e.at[1]), fill: c, 'text-anchor': 'middle' });
@@ -114,18 +119,28 @@
       });
     });
 
+    // ---- no label ever sits on another: long ones shrink to the canvas, and an older one leaves when a newer one needs its place
+    await document.fonts.ready;
+    const labels = items.filter(i => i.node).sort((a, b) => a.t0 - b.t0);
+    labels.forEach(l => {
+      let size = parseFloat(l.node.style.fontSize);
+      const out = () => { const b = l.node.getBoundingClientRect(); return b.left < 56 || b.right > 1024; };
+      while (size > 34 && out()) { size -= 2; l.node.style.fontSize = size + 'px'; }
+    });
+    labels.forEach((a, i) => labels.slice(i + 1).forEach(b => {
+      const x = a.node.getBoundingClientRect(), y = b.node.getBoundingClientRect();
+      if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 2 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 2) a.until = a.until === null ? b.t0 : Math.min(a.until, b.t0);
+    }));
+
     // ---- captions (word by word when the voice timings exist) and the closing pill
     const cap = captionLayer(root, brand, data.captions || [], { top: 1440 });
-    const cta = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', top: '1395px', display: 'flex', justifyContent: 'center', opacity: '0' });
-    el(cta, 'div', { font: `800 50px '${F.body.family}'`, color: C.deepNavy, background: C.orange, padding: '22px 52px', borderRadius: '999px', boxShadow: '0 10px 40px rgba(255,122,61,0.35)' }, brand.site);
-    const ctaAt = durationSec - 3.3;
+    const end = endCard(root, brand, data.cta || { headline: 'Free weekly study email', sub: brand.site }, durationSec - 2.8);
 
     draw = function (t) {
       cap(t);
       if (sub) { const k = prog(t, subAt, subAt + 0.4); sub.style.opacity = String(k); sub.style.transform = `translateY(${(1 - k) * 18}px)`; }
-      items.forEach(it => it.set(prog(t, it.t0, it.t0 + it.dur, RK.ease.inOut)));
-      const c = prog(t, ctaAt, ctaAt + 0.4, ease.back);
-      cta.style.opacity = String(Math.min(1, c)); cta.style.transform = `translateY(${(1 - Math.min(1, c)) * 30}px)`;
+      items.forEach(it => it.set(prog(t, it.t0, it.t0 + it.dur, RK.ease.inOut), t));
+      end(t);
     };
   };
   window.__seek = t => draw(t);

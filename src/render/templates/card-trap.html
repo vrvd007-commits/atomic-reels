@@ -15,7 +15,9 @@
 <script>
 /*
   Format: "card trap" (the house style): a dark grid, a big headline with one orange word, and cards that
-  slide in one after another (question, the common mistake, the fix), ending on an orange website pill.
+  arrive as the voice reaches them (question, the common mistake, the fix). Only the current card and the one
+  before it stay on screen. Text is measured and shrunk or wrapped so it never overlaps. Ends on the closing card.
+  Any card may carry cue: { word, n } or { at: 0..1 } to tie it to the voice.
   data = {
     variant: 'dark' | 'blue' | 'clean',   // look; rotate it so back-to-back Reels differ
     title: 'FORGOT *+ c*?',            // use \n for a second line; *orange* marks the accent
@@ -32,7 +34,7 @@
 (function () {
   let draw;
   window.__init = async function ({ data, brand, durationSec }) {
-    const { el, prog, ease, theme, brandBar, captionLayer } = RK;
+    const { el, prog, ease, theme, brandBar, captionLayer, endCard, fit, cueTime } = RK;
     theme(brand);
     const C = brand.colors, F = brand.fonts;
     const root = document.getElementById('root');
@@ -48,7 +50,7 @@
     brandBar(root, brand, true);
     el(root, 'div', { position: 'absolute', right: '72px', top: '124px', font: `500 34px '${F.body.family}'`, color: C.cream, opacity: '0.7' }, brand.handle);
 
-    // headline: lines split on \n, *accent* in orange
+    // headline: lines split on \n, *accent* in orange. Shrinks until it fits, then the cards start below it.
     const title = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', top: '215px', textAlign: 'center', font: `400 118px/1.04 '${F.display.family}'`, color: C.cream });
     String(data.title || data.hook).split('\n').forEach(line => {
       const row = el(title, 'div', {});
@@ -57,8 +59,6 @@
         el(row, 'span', { color: acc ? C.orange : C.cream }, acc ? part.slice(1, -1) : part);
       });
     });
-    const tlines = String(data.title || data.hook).split('\n').length;
-    const top0 = 215 + tlines * 124 + 40;
 
     const icon = (parent, ok) => {
       const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -69,64 +69,98 @@
       p.setAttribute('fill', 'none'); p.setAttribute('stroke', ok ? C.good : C.bad); p.setAttribute('stroke-width', '3.4'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
       s.appendChild(p); parent.appendChild(s); return s;
     };
-    const tex = (parent, latex, size, color) => { const d = el(parent, 'div', { font: `400 ${size}px '${F.body.family}'`, color: color || C.cream }); katex.render(latex, d, { throwOnError: false }); return d; };
+    // A card that is only \text{...} is ordinary words: show it as text so it wraps instead of running off the card.
+    const tex = (parent, latex, size) => {
+      const d = el(parent, 'div', { font: `400 ${size}px/1.2 '${F.body.family}'`, color: C.cream, maxWidth: '100%' });
+      const plain = /^\\text\{([^{}\\$^]*)\}$/.exec(String(latex).trim());
+      if (plain) { d.textContent = plain[1]; return { d, plain: true }; }
+      katex.render(String(latex), d, { throwOnError: false });
+      d.style.whiteSpace = 'nowrap';
+      return { d, plain: false };
+    };
 
-    const H = { question: 150, wrong: 150, right: 150, work: 232, pill: 92 };
-    const GAP = 28;
-    const cards = [];
-    let y = top0;
-    (data.cards || []).forEach(c => {
-      const h = H[c.type] || 150;
-      const card = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', top: y + 'px', height: h + 'px', boxSizing: 'border-box', opacity: '0' });
-      y += h + GAP;
+    const GAP = 28, STAGE_BOTTOM = 1260, INNER = 1080 - 144 - 76;
+    const cards = (data.cards || []).map(c => {
+      const card = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', top: '0px', boxSizing: 'border-box', opacity: '0' });
+      const texts = [];
+      let mark = null, tag = null;
       if (c.type === 'pill') {
-        Object.assign(card.style, { border: `3px solid ${C.orange}`, borderRadius: '999px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,122,61,0.08)' });
-        el(card, 'div', { font: `700 40px '${F.body.family}'`, color: C.cream, textAlign: 'center', padding: '0 30px' }, c.text);
-        cards.push({ card, c });
-        return;
+        Object.assign(card.style, { border: `3px solid ${C.orange}`, borderRadius: '60px', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '92px', padding: '18px 36px', background: 'rgba(255,122,61,0.08)' });
+        texts.push({ d: el(card, 'div', { font: `700 40px/1.25 '${F.body.family}'`, color: C.cream, textAlign: 'center' }, c.text), plain: true });
+        return { card, c, texts };
       }
       const border = c.type === 'wrong' ? 'rgba(229,72,77,0.55)' : c.type === 'right' ? 'rgba(46,194,126,0.55)' : 'rgba(255,255,255,0.10)';
-      Object.assign(card.style, { background: 'rgba(12,42,94,0.78)', border: `2px solid ${border}`, borderRadius: '26px', display: 'flex', alignItems: 'center', gap: '24px', padding: '0 36px' });
-      let mark = null, tag = null;
+      Object.assign(card.style, { background: 'rgba(12,42,94,0.92)', border: `2px solid ${border}`, borderRadius: '26px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '18px 24px', minHeight: '210px', padding: '34px 36px' });
       if (c.type === 'work') {
-        card.style.flexDirection = 'column'; card.style.alignItems = 'flex-start'; card.style.justifyContent = 'center'; card.style.gap = '6px';
-        (c.lines || []).forEach(l => tex(card, l, 46));
-        el(card, 'div', { font: `700 34px '${F.body.family}'`, color: '#5BB8FF' }, c.foot || '');
+        Object.assign(card.style, { flexDirection: 'column', flexWrap: 'nowrap', alignItems: 'flex-start', justifyContent: 'center', gap: '12px' });
+        (c.lines || []).forEach(l => texts.push(tex(card, l, 58)));
+        if (c.foot) texts.push({ d: el(card, 'div', { font: `700 40px/1.25 '${F.body.family}'`, color: '#5BB8FF' }, c.foot), plain: true });
       } else {
-        tex(card, c.latex, c.type === 'question' ? 72 : 78, c.type === 'question' ? C.cream : C.cream);
+        texts.push(tex(card, c.latex, c.type === 'question' ? 92 : 100));
         if (c.type === 'wrong' || c.type === 'right') {
-          el(card, 'div', { flex: '1' });
-          mark = icon(card, c.type === 'right');
-          if (c.tag) tag = el(card, 'div', { font: `700 34px '${F.body.family}'`, color: c.type === 'right' ? C.good : C.bad, border: `2px solid ${c.type === 'right' ? C.good : C.bad}`, borderRadius: '999px', padding: '8px 22px', whiteSpace: 'nowrap', maxWidth: '420px', overflow: 'hidden' }, c.tag);
+          const col = c.type === 'right' ? C.good : C.bad;
+          const side = el(card, 'div', { display: 'flex', alignItems: 'center', gap: '20px', marginLeft: 'auto' });
+          mark = icon(side, c.type === 'right');
+          if (c.tag) tag = el(side, 'div', { font: `700 34px/1.2 '${F.body.family}'`, color: col, border: `2px solid ${col}`, borderRadius: '34px', padding: '8px 22px', maxWidth: '700px' }, c.tag);
         }
       }
-      cards.push({ card, c, mark, tag });
+      return { card, c, texts, mark, tag };
     });
 
-    const ctaTop = Math.min(y + 8, 1390);
-    const cta = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', top: ctaTop + 'px', display: 'flex', justifyContent: 'center', opacity: '0' });
-    el(cta, 'div', { font: `800 50px '${F.body.family}'`, color: C.deepNavy, background: C.orange, padding: '22px 52px', borderRadius: '999px', boxShadow: '0 10px 40px rgba(255,122,61,0.35)' }, brand.site);
+    await document.fonts.ready;
+    fit(title, { maxW: 936, maxH: 260, min: 64 });
+    const under = 215 + title.offsetHeight + 44;
+    const maxCard = (STAGE_BOTTOM - under - GAP) / 2;
+    cards.forEach(k => {
+      // long maths shrinks to the card width; if it would become unreadable it is allowed to wrap, and the card grows
+      k.texts.forEach(x => { if (!x.plain) { fit(x.d, { maxW: INNER, min: 40 }); if (x.d.scrollWidth > INNER + 1) x.d.style.whiteSpace = 'normal'; } });
+      for (let i = 0; i < 20 && k.card.offsetHeight > maxCard; i++) {
+        k.texts.forEach(x => { const f = parseFloat(x.d.style.fontSize); x.d.style.fontSize = Math.max(34, f - 3) + 'px'; });
+      }
+      k.h = k.card.offsetHeight;
+    });
+    // centre the tallest pair in the space under the headline, so the frame never looks half empty
+    const pair = Math.max(0, ...cards.map((k, i) => k.h + (cards[i + 1] ? GAP + cards[i + 1].h : 0)));
+    const top = under + Math.max(0, (STAGE_BOTTOM - under - pair) / 2);
+
     const cap = captionLayer(root, brand, data.captions || [], { top: 1440 });
 
-    const n = cards.length;
-    const t0 = 0.2, t1 = Math.max(t0 + n * 0.8, durationSec - 5.0);
-    const step = n > 1 ? (t1 - t0) / n : 1;
-    const ctaAt = durationSec - 3.3;
+    // the shared closing card: "Free weekly study email" and the address, over everything
+    const end = endCard(root, brand, data.cta || { headline: 'Free weekly study email', sub: brand.site }, durationSec - 2.8);
 
+    // Each card arrives when the voice gets to it (card.cue, else spread over the speech).
+    const words = data.words && data.words.length ? data.words : null;
+    const speechStart = words ? words[0].t0 : 0.4, speechEnd = words ? words[words.length - 1].t1 : durationSec - 3.5;
+    const n = cards.length;
+    let prev = -1;
+    cards.forEach((k, i) => {
+      const cued = cueTime(k.c.cue, words, speechStart, speechEnd);
+      const spread = i === 0 ? 0.2 : speechStart + i * (speechEnd - speechStart) / n;
+      k.at = Math.max(cued ?? spread, prev < 0 ? 0 : prev + 1.0);
+      prev = k.at;
+    });
+
+    // Only the current card and the one before it stay on screen. When a third arrives, the oldest leaves first,
+    // then the previous one moves up, then the new one appears, so text never passes over text.
     draw = function (t) {
       cap(t);
       cards.forEach((k, i) => {
-        const at = t0 + i * step, a = prog(t, at, at + 0.42, ease.back);
-        const o = prog(t, at, at + 0.25, ease.out);
-        k.card.style.opacity = String(o);
-        k.card.style.transform = `translateY(${(1 - Math.min(1, a)) * 36}px)`;
-        if (k.mark) { const m = prog(t, at + 0.35, at + 0.75, ease.back); k.mark.style.transform = `scale(${m})`; k.mark.style.opacity = String(Math.min(1, m)); }
-        if (k.tag) { k.tag.style.opacity = String(prog(t, at + 0.5, at + 0.8)); }
+        const next = cards[i + 1], later = cards[i + 2];
+        const delay = i >= 2 ? 0.4 : 0;
+        const inK = prog(t, k.at + delay, k.at + delay + 0.25);
+        const dim = next ? 1 - 0.35 * prog(t, next.at, next.at + 0.3) : 1;
+        const gone = later ? prog(t, later.at - 0.05, later.at + 0.15) : 0;
+        const low = i > 0 ? top + cards[i - 1].h + GAP : top;
+        const move = i > 0 && next ? prog(t, next.at + 0.15, next.at + 0.4, ease.inOut) : 0;
+        k.card.style.top = (low + (top - low) * (i === 1 && !next ? 0 : move)) + 'px';
+        k.card.style.opacity = String(inK * dim * (1 - gone));
+        k.card.style.transform = `translateY(${(1 - inK) * 30}px)`;
+        if (k.mark) { const m = prog(t, k.at + delay + 0.2, k.at + delay + 0.6, ease.back); k.mark.style.transform = `scale(${m})`; k.mark.style.opacity = String(Math.min(1, m)); }
+        if (k.tag) k.tag.style.opacity = String(prog(t, k.at + delay + 0.3, k.at + delay + 0.6));
       });
-      const c = prog(t, ctaAt, ctaAt + 0.4, ease.back);
-      cta.style.opacity = String(Math.min(1, c));
-      cta.style.transform = `translateY(${(1 - Math.min(1, c)) * 30}px) scale(${0.94 + 0.06 * Math.min(1, c)})`;
+      end(t);
     };
+    draw(0);
   };
   window.__seek = t => draw(t);
 })();

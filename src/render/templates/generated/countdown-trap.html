@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8"><script src="../_shared.js"></script></head><body><script>
 // countdown-trap: a 3-2-1 countdown of exam traps, each with its one-line fix. Kinetic type, no board.
 // data keys: hook, traps: [{ trap, fix }], captions, cta, subjectTag
-const { el, theme, prog, ease, brandBar, captionLayer, endCard } = RK;
+const { el, theme, prog, ease, brandBar, captionLayer, endCard, fit } = RK;
 let draw = () => {};
 window.__init = async ({ data, brand, durationSec }) => {
   theme(brand);
@@ -22,6 +22,14 @@ window.__init = async ({ data, brand, durationSec }) => {
 
   const cap = captionLayer(root, brand, data.captions || []);
   const end = endCard(root, brand, data.cta, durationSec - 3.0);
+
+  await document.fonts.ready;
+  fit(hook, { maxW: 936, maxH: 300, min: 48 });
+  // size each trap and fix once for the longest one, so nothing runs into the line below
+  const trapSize = (() => { const probe = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', font: trap.style.font, visibility: 'hidden' }); const fixProbe = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', font: fix.style.font, visibility: 'hidden' });
+    const size = (node, texts, maxH) => Math.min(...texts.map(x => { node.style.fontSize = node === probe ? '66px' : '54px'; node.textContent = x; return fit(node, { maxW: 936, maxH, min: 36 }); }));
+    const out = [size(probe, traps.map(x => x.trap), 180), size(fixProbe, traps.map(x => x.fix), 140)]; probe.remove(); fixProbe.remove(); return out; })();
+  trap.style.fontSize = trapSize[0] + 'px'; fix.style.fontSize = trapSize[1] + 'px';
 
   const start = 2.2, stop = durationSec - 3.4, seg = (stop - start) / n;
   draw = t => {

@@ -39,6 +39,30 @@ export function checkScript(item, slotCfg = {}, brand) {
   return { ok: problems.length === 0, problems, warnings };
 }
 
+/** How much text each part of a card-trap picture may hold before it stops looking good on a phone. */
+export const TEXT_LIMITS = { title: 40, titleLines: 2, card: 30, tag: 18, pill: 38, line: 30, cards: 5 };
+
+/** Characters a viewer actually sees: LaTeX commands, braces and script markers do not count. */
+export const visibleLength = s => String(s || '').replace(/\\(?:text|mathrm|dfrac|tfrac|frac)\b/g, '').replace(/\\[a-zA-Z]+/g, 'x').replace(/\\.|[{}^_*$]/g, '').trim().length;
+
+function tooLong(item) {
+  if (item.format !== 'card-trap' || !item.data) return [];
+  const out = [], L = TEXT_LIMITS, d = item.data;
+  const check = (what, text, max) => { const n = visibleLength(text); if (n > max) out.push(`${what} is ${n} characters; keep it to ${max} or fewer`); };
+  const lines = String(d.title || item.hook || '').split('\n');
+  if (lines.length > L.titleLines) out.push(`headline has ${lines.length} lines; use ${L.titleLines} at most`);
+  check('headline', lines.join(' '), L.title);
+  if ((d.cards || []).length > L.cards) out.push(`${d.cards.length} cards; use ${L.cards} at most`);
+  (d.cards || []).forEach(c => {
+    if (c.latex) check(`${c.type} card`, c.latex, L.card);
+    if (c.tag) check(`${c.type} tag`, c.tag, L.tag);
+    if (c.text) check('pill', c.text, L.pill);
+    (c.lines || []).forEach(l => check('working line', l, L.line));
+    if (c.foot) check('working footnote', c.foot, L.line);
+  });
+  return out;
+}
+
 /** Design step. `registry` gives format status and variants; `history` is earlier items for the repetition view. */
 export function checkDesign(item, { slot, slotCfg = {}, registry, brand, history = [] } = {}) {
   const problems = [], warnings = [];
@@ -56,6 +80,9 @@ export function checkDesign(item, { slot, slotCfg = {}, registry, brand, history
     const allowed = new Set(Object.values(brand?.colors || {}).map(c => c.toLowerCase()));
     for (const c of Object.values(item.palette)) if (!allowed.has(String(c).toLowerCase())) problems.push(`colour ${c} is not in the brand palette`);
   }
+  // Too much text is rejected for an agent's design. The code fallback is only warned: the template shrinks it to fit,
+  // and a plain Reel is better than an empty slot.
+  (item.design_by === 'auto-fallback' ? warnings : problems).push(...tooLong(item));
   // Fit: maths formats need steps; a format that shows worked steps needs them in the data.
   if (item.hasMaths && f.designElements?.includes('katex-maths') && !(item.steps?.length && item.problemLatex)) problems.push('this format shows worked maths but the item has no problemLatex and steps');
   if (slotCfg.experiment) {

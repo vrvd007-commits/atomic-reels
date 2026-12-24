@@ -93,3 +93,10 @@ A "win" is roughly 10% better than the median.
 NO_CONTRACT, INIT_FAILED, SEEK_THREW, BLANK_FRAME, STATIC, NON_DETERMINISTIC, TEXT_OUTSIDE_SIDE_MARGIN, TEXT_TOO_HIGH,
 TEXT_IN_BOTTOM_UI, TEXT_TOO_SMALL, OFF_BRAND_FONT, RAW_MARKUP, TEXT_OVERLAP, MISSING_CTA, SLOW_FRAME, SLOW_RENDER,
 NETWORK_REQUEST, JS_ERROR, NO_SAMPLE. Each carries the time and the text that triggered it.
+
+## 7. Clean screen (hard rule for every new template)
+
+- Measure text and shrink or wrap it (`RK.fit(node, { maxW, maxH, min })`); never assume a length. Never use fixed positions below text of unknown height.
+- Tie text to the voice with `data.words` (`RK.cueTime(cue, words, start, end)`) and remove it once the voice has moved on. Fade old text out before anything moves into its place.
+- Sample data and `qa` must include deliberately long text. A template that overlaps with long text does not ship.
+- End with `RK.endCard` so the closing card is the same everywhere.

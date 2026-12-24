@@ -30,6 +30,21 @@
     document.body.style.fontFamily = `'${brand.fonts.body.family}', sans-serif`;
   }
 
+  // Shrinks an element's font until it fits inside maxW x maxH, so long text can never spill onto other text.
+  function fit(node, { maxW = Infinity, maxH = Infinity, min = 34 } = {}) {
+    let size = parseFloat(getComputedStyle(node).fontSize);
+    while (size > min && (node.scrollWidth > maxW + 1 || node.scrollHeight > maxH + 1)) { size -= 2; node.style.fontSize = size + 'px'; }
+    return size;
+  }
+
+  // When the voice reaches a cue: { word, n } = the n-th spoken "word"; { at: 0..1 } = that far through the speech.
+  function cueTime(cue, words, start, end) {
+    const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (cue && cue.word && words) { let k = cue.n || 1; for (const w of words) if (norm(w.w) === norm(cue.word) && --k === 0) return w.t0; }
+    if (cue && typeof cue.at === 'number') return start + cue.at * (end - start);
+    return null;
+  }
+
   // Top brand lockup, kept inside the safe zone.
   function brandBar(root, brand, dark = true) {
     const bar = el(root, 'div', { position: 'absolute', left: '72px', top: '120px', display: 'flex', alignItems: 'center', gap: '18px' });
@@ -59,7 +74,9 @@
     const els = pages.map(pg => {
       const d = el(box, 'div', { position: 'absolute', inset: '0', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: '0' });
       const inner = el(d, 'div', { font: `800 62px/1.18 '${fam}'`, textAlign: 'center', maxWidth: '100%' });
-      return { d, t0: pg[0].t0, spans: pg.map((w, i) => ({ w, s: el(inner, 'span', {}, w.w + (i < pg.length - 1 ? ' ' : '')) })) };
+      const spans = pg.map((w, i) => ({ w, s: el(inner, 'span', {}, w.w + (i < pg.length - 1 ? ' ' : '')) }));
+      fit(inner, { maxW: 1080 - 2 * brand.safeZone.side, min: 36 }); // a long word such as the website address must not leave the screen
+      return { d, t0: pg[0].t0, spans };
     });
     const lastEnd = words[words.length - 1].t1;
     return t => {
@@ -100,7 +117,7 @@
     });
     el(card, 'div', { width: '34px', height: '34px', borderRadius: '50%', background: brand.colors.orange });
     el(card, 'div', { font: `400 96px/1.05 '${brand.fonts.display.family}'`, color: brand.colors.cream }, cta.headline);
-    el(card, 'div', { font: `500 48px/1.3 '${brand.fonts.body.family}'`, color: brand.colors.cream, opacity: '0.85' }, cta.sub);
+    if (cta.sub && cta.sub !== brand.site) el(card, 'div', { font: `500 48px/1.3 '${brand.fonts.body.family}'`, color: brand.colors.cream, opacity: '0.85' }, cta.sub);
     el(card, 'div', { font: `800 54px '${brand.fonts.body.family}'`, color: brand.colors.deepNavy, background: brand.colors.orange, padding: '22px 44px', borderRadius: '999px', marginTop: '20px' }, brand.site);
     return t => {
       const k = prog(t, startAt, startAt + 0.35);
@@ -109,5 +126,5 @@
     };
   }
 
-  window.RK = { clamp, ease, prog, el, theme, brandBar, captionLayer, endCard };
+  window.RK = { fit, cueTime, clamp, ease, prog, el, theme, brandBar, captionLayer, endCard };
 })();

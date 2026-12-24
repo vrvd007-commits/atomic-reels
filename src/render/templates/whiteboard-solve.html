@@ -29,7 +29,7 @@
 (function () {
   let draw;
   window.__init = async function ({ data, brand, durationSec }) {
-    const { el, prog, ease, theme, brandBar, captionLayer, endCard } = RK;
+    const { el, prog, ease, theme, brandBar, captionLayer, endCard, fit } = RK;
     theme(brand);
     const root = document.getElementById('root');
     const dark = (data.variant || 'navy') === 'navy';
@@ -57,7 +57,7 @@
         position: 'absolute', left: '72px', right: '72px', top: '820px', textAlign: 'center', fontSize: '124px', color: brand.colors.cream, opacity: '0'
       });
       problem.innerHTML = katex.renderToString(data.problemLatex, { throwOnError: true });
-      el(problem, 'div', { font: `700 46px 'Kalam', cursive`, color: brand.colors.orange, marginTop: '30px' }, 'Differentiate. Show every step.');
+      if (data.prompt) el(problem, 'div', { font: `700 46px 'Kalam', cursive`, color: brand.colors.orange, marginTop: '30px' }, data.prompt);
     }
 
     // the board
@@ -71,7 +71,7 @@
     const n = data.steps.length;
     const rowH = Math.min(280, (boardH - 70) / n);
     const mathFont = Math.min(94, rowH * 0.34);
-    const noteFont = Math.min(46, rowH * 0.16);
+    const noteFont = Math.max(36, Math.min(46, rowH * 0.16));
     const rows = data.steps.map((s, i) => {
       const row = el(board, 'div', { position: 'absolute', left: '56px', right: '56px', top: (40 + i * rowH) + 'px', height: rowH + 'px' });
       const mathBox = el(row, 'div', { position: 'absolute', left: '0', top: '0', height: (rowH * 0.6) + 'px', display: 'flex', alignItems: 'center' });
@@ -88,6 +88,9 @@
       return { clip, note, ring, math, mathBox, mathW: 0 };
     });
     await document.fonts.ready;
+    // long hooks and notes shrink so they never run into the board or the next line of working
+    fit(hook, { maxW: 936, maxH: data.problemLatex ? 480 : 160, min: 48 });
+    rows.forEach(r => { r.note.style.whiteSpace = 'nowrap'; fit(r.note, { maxW: 820, min: 34 }); });
     const maxW = 770; // widest a line may be so it (and the answer ring) stays on the board
     rows.forEach(r => {
       let w = r.math.getBoundingClientRect().width;
@@ -123,7 +126,10 @@
         const a = p.stepsStart + i * per, b = a + per * 0.7;
         const k = prog(t, a, b, ease.inOut);
         r.clip.style.clipPath = `inset(0 ${(1 - k) * 100}% 0 0)`;
-        r.note.style.opacity = String(prog(t, b, b + 0.3));
+        // a step's note leaves once the voice has moved to the next step; the older working stays, dimmed
+        const past = i < n - 1 ? prog(t, p.stepsStart + (i + 1) * per - 0.1, p.stepsStart + (i + 1) * per + 0.3) : 0;
+        r.note.style.opacity = String(prog(t, a + per * 0.25, a + per * 0.25 + 0.3) * (1 - past)); // readable while the step is being written and said
+        r.mathBox.style.opacity = String(1 - 0.45 * past);
         if (k > 0 && k < 1) { penX = 56 + r.mathW * k; penY = 40 + i * rowH + rowH * 0.3; }
         if (r.ring) {
           const rk = prog(t, b + 0.15, b + 0.55, ease.back);

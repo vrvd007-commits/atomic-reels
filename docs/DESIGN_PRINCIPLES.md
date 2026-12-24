@@ -50,3 +50,14 @@ The Design agent reads this file before every design. The Design checker scores 
 
 ## Not covered yet
 These sources cover colour only. Layout, motion pacing and the first-two-seconds hook design still follow docs/FORMAT_SPEC.md.
+
+## Clean screen (hard rule, Virren, 24 Dec)
+
+Where this differs from anything above or below, this wins.
+
+1. **Text never sits on text.** Not for one frame, including while things move.
+2. **Text leaves when it stops being useful.** As the voice moves on, the old text goes. At most the current idea and the one before it (dimmed) stay with the headline. To move something into a used space, fade the old text out first.
+3. **Short text.** Headline at most 40 characters on 2 lines; a card at most 30 characters; a tag 18; the closing pill 38; a working line 30; at most 5 cards. Say the sentence, show the key words or the maths. The checker rejects longer card-trap designs.
+4. **Nothing is clipped or off screen.** Templates shrink or wrap long text, but that is a safety net, not a licence to write long text.
+5. **One closing card.** The last seconds show only "Free weekly study email" and atomicacademics.com.au/study.
+6. **Prove it.** Run `node src/cli.js preview <slot_key or designs.json>` and look at the sheet it prints. Any layout problem means the design is not finished.

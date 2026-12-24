@@ -5,7 +5,7 @@
 // A scripted item has status 'scripted'. Applying a design that passes checkDesign makes it 'planned', which is what the
 // rest of the pipeline (tick, captions, chief) already understands.
 import { daySchedule, localDate, addDays } from '../core/time.js';
-import { checkDesign, DESIGN_FIELD_NAMES } from './checks.js';
+import { checkDesign, visibleLength, TEXT_LIMITS, DESIGN_FIELD_NAMES } from './checks.js';
 import { videoHash, checkAntiRepetition } from '../core/rules.js';
 import { aggregate } from '../learn/score.js';
 import { chooseNext } from '../learn/policy.js';
@@ -33,7 +33,7 @@ export function designBrief({ store, registry, cfg, brand, now = new Date() }) {
   const todo = scriptedItems(store, now).map(i => ({
     slot_key: i.slot_key, scheduled_at: i.scheduledAt, role: slotRole(i.slot_key), duration_sec: cfg.slots.find(s => i.slot_key.endsWith(s.id))?.durationSec,
     subject: i.subject, subjectTag: i.subjectTag, hook: i.hook, script: i.script, lesson: i.lesson, hasMaths: !!i.hasMaths,
-    problemLatex: i.problemLatex, steps: i.steps,
+    problemLatex: i.problemLatex, steps: i.steps, design_feedback: i.design_feedback || undefined,
     suggestion: chooseNext({ registry, records, role: slotRole(i.slot_key), now })
   }));
   return {
@@ -60,6 +60,9 @@ function mergeDesign(item, d, slotCfg, now) {
     out.hypothesis = d.hypothesis || `A ${d.format} look will beat the house card style on watch time for this topic`;
   }
   if (!out.cta) out.cta = { headline: 'Free weekly study email', sub: 'atomicacademics.com.au/study' };
+  // a new design is a new picture: drop the old verdict so the Design checker looks at it again
+  out.design_feedback = null;
+  if (out.reviews?.design) out.reviews = { ...out.reviews, design: undefined };
   out.design_by = d.by || 'design-agent';
   out.designed_at = now.toISOString();
   out.status = 'planned';
@@ -100,14 +103,30 @@ export function applyDesigns({ store, registry, cfg, brand, designs, now = new D
 
 // ---------- fallback: plain code, used only when the Design agent has not dressed a script in time ----------
 
+/** A short two-line headline from the hook: its shortest question or sentence, with the second line in orange. */
+function shortTitle(hook) {
+  const parts = String(hook || '').replace(/\*/g, '').split(/(?<=[.?!:])\s+/).filter(Boolean);
+  const fits = parts.filter(p => visibleLength(p) <= TEXT_LIMITS.title);
+  const pick = fits.find(p => p.endsWith('?')) || fits.at(-1) || parts.join(' ');
+  const words = pick.split(/\s+/);
+  if (words.length < 2) return pick;
+  // break where the two lines come out most even
+  const cuts = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]);
+  const [top, bottom] = cuts.sort((x, y) => Math.max(x[0].length, x[1].length) - Math.max(y[0].length, y[1].length))[0];
+  return `${top}\n*${bottom}*`;
+}
+
 function cardTrapData(item) {
   const L = item.lesson || {};
   if (!L.question || !L.mistake || !L.fix) return null;
-  const cards = [{ type: 'question', latex: L.question }, { type: 'wrong', latex: L.mistake, tag: L.mistakeTag || 'The common mistake' }];
-  if (Array.isArray(L.working) && L.working.length) cards.push({ type: 'work', lines: L.working.slice(0, 3), foot: L.workingFoot });
-  cards.push({ type: 'right', latex: L.fix, tag: L.fixTag || 'The fix' });
-  if (L.tip) cards.push({ type: 'pill', text: L.tip });
-  return { title: item.hook, cards };
+  const short = (s, max) => (visibleLength(s) <= max ? s : undefined);
+  const cards = [{ type: 'question', latex: L.question }, { type: 'wrong', latex: L.mistake, tag: short(L.mistakeTag, TEXT_LIMITS.tag) || 'Mistake' }];
+  // the optional cards are only used when their text is short enough to look good
+  const lines = Array.isArray(L.working) ? L.working.filter(l => short(l, TEXT_LIMITS.line)).slice(0, 3) : [];
+  if (lines.length) cards.push({ type: 'work', lines, foot: short(L.workingFoot, TEXT_LIMITS.line) });
+  cards.push({ type: 'right', latex: L.fix, tag: short(L.fixTag, TEXT_LIMITS.tag) || 'The fix' });
+  if (L.tip && short(L.tip, TEXT_LIMITS.pill)) cards.push({ type: 'pill', text: L.tip });
+  return { title: shortTitle(item.hook), cards };
 }
 
 /**

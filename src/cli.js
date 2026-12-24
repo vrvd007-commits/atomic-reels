@@ -9,6 +9,7 @@ import { sampleItem } from './samples.js';
 import { Registry } from './learn/registry.js';
 import { submitCandidate, learningReport } from './learn/lifecycle.js';
 import { chooseNext } from './learn/policy.js';
+import { qaTemplate } from './render/qa.js';
 
 const load = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'config', f), 'utf8'));
 const brand = load('brand.json');
@@ -77,6 +78,28 @@ if (cmd === 'still') {
   const { execFileSync } = await import('node:child_process');
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...files.flatMap(x => ['-i', x]), '-filter_complex', `${files.map((_, i) => `[${i}:v]scale=360:640[s${i}]`).join(';')};${files.map((_, i) => `[s${i}]`).join('')}hstack=inputs=${files.length}`, '-frames:v', '1', sheet]);
   console.log(sheet);
+} else if (cmd === 'preview') {
+  // node src/cli.js preview <slot_key | designs.json> -> layout check of a real planned Reel, plus six frames to LOOK at
+  const dir = process.env.STATE_DIR || path.join(ROOT, 'data/state');
+  const ledger = JSON.parse(fs.readFileSync(path.join(dir, 'content_ledger.json'), 'utf8')).items;
+  const wanted = rest[0].endsWith('.json') ? JSON.parse(fs.readFileSync(rest[0], 'utf8')) : [{ slot_key: rest[0] }];
+  for (const d of wanted) {
+    const base = ledger.find(i => i.slot_key === d.slot_key);
+    if (!base) { console.log(`${d.slot_key}: no such slot`); process.exitCode = 1; continue; }
+    const item = { ...base, format: d.format || base.format, params: { ...(base.params || {}), ...(d.variant ? { variant: d.variant } : {}) } };
+    for (const k of ['data', 'problemLatex', 'steps', 'cta']) if (d[k] !== undefined) item[k] = d[k];
+    const f = registry.get(item.format);
+    const speech = spokenText(item.script), sec = speech.length / 13, dur = Math.max(15, Math.ceil(sec + 3.5));
+    const data = { ...(item.data || {}), variant: item.params?.variant, hook: item.hook, problemLatex: item.problemLatex, subjectTag: item.subjectTag, steps: item.steps, captions: buildCaptionTrack(speech, { startSec: 0.4, durationSec: sec }), words: buildWordTrack(item.script, { startSec: 0.4, durationSec: sec }), cta: item.cta };
+    const report = await qaTemplate({ template: f.template, data, durationSec: dur, brand, cfg: { sampleCount: 24 } });
+    const files = [];
+    for (const [n, x] of [0, 0.2, 0.4, 0.6, 0.8, 0.98].entries()) files.push(await renderStill({ template: f.template, data, durationSec: dur, t: +(x * dur).toFixed(2), outPath: path.join(ROOT, 'out', `preview-${d.slot_key}-${n}.png`), brand }));
+    const sheet = path.join(ROOT, 'out', `preview-${d.slot_key}.png`);
+    const { execFileSync } = await import('node:child_process');
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...files.flatMap(x => ['-i', x]), '-filter_complex', `${files.map((_, i) => `[${i}:v]scale=360:640[s${i}]`).join(';')};${files.map((_, i) => `[s${i}]`).join('')}hstack=inputs=${files.length}`, '-frames:v', '1', sheet]);
+    console.log(`${d.slot_key}: ${report.ok ? 'layout OK' : 'LAYOUT PROBLEMS ' + JSON.stringify(report.problems)} | look at ${sheet}`);
+    if (!report.ok) process.exitCode = 1;
+  }
 } else if (cmd === 'qa') {
   // node src/cli.js qa <format-id>   -> run the automated gate on a candidate; passing makes it a trial format
   const r = await submitCandidate({ registry, id: rest[0], brand });

@@ -30,7 +30,7 @@ This is the rulebook the Design agent and the Design checker work from. It is wr
 - Ease out, never linear: things arrive fast and settle.
 - One kind of motion per Reel. Cards slide, diagrams draw, or text types; not all three.
 - A beat roughly every 2 to 3 seconds: something new changes on screen. A picture frozen for more than 3 seconds loses viewers (the render check warns above 2.5 seconds and fails above 4).
-- End on the website pill for the last 2 seconds.
+- End on the closing card ("Free weekly study email" and the address) for the last 2 to 3 seconds.
 
 ## 6. Choosing a format (by what the lesson is)
 - **A common mistake with a fix** (most scripts): `card-trap`.
@@ -138,3 +138,14 @@ Virren wants the standard Reels to alternate between two colour worlds, and the 
 ### Known gaps to check in the templates (not yet verified)
 - `whiteboard-solve` cream variant uses orange for some text, which fails contrast on cream (2.5). Switch that text to navy.
 - Frame 0 should already show the headline with no fade-in; confirm for every format.
+
+## Clean screen (hard rule, Virren, 24 Dec)
+
+Where this differs from anything above or below, this wins.
+
+1. **Text never sits on text.** Not for one frame, including while things move.
+2. **Text leaves when it stops being useful.** As the voice moves on, the old text goes. At most the current idea and the one before it (dimmed) stay with the headline. To move something into a used space, fade the old text out first.
+3. **Short text.** Headline at most 40 characters on 2 lines; a card at most 30 characters; a tag 18; the closing pill 38; a working line 30; at most 5 cards. Say the sentence, show the key words or the maths. The checker rejects longer card-trap designs.
+4. **Nothing is clipped or off screen.** Templates shrink or wrap long text, but that is a safety net, not a licence to write long text.
+5. **One closing card.** The last seconds show only "Free weekly study email" and atomicacademics.com.au/study.
+6. **Prove it.** Run `node src/cli.js preview <slot_key or designs.json>` and look at the sheet it prints. Any layout problem means the design is not finished.
