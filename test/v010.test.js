@@ -163,3 +163,24 @@ test('tick: dresses a waiting script with the fallback designer, refuses to post
   assert.deepEqual(uploaded, []); // render check failed: nothing uploaded
   assert.match(res.alerts.map(a => a.text).join(), /render check failed/);
 });
+
+test('a rewritten script or a new design drops the old verdicts so the checkers read it again', async () => {
+  const { store, registry } = mk();
+  await plan([scripted('S1')], store, registry);
+  const k = key('S1'), seen = () => store.ledger().items[0];
+  applyReviews({ store, stage: 'script', now: NOW, verdicts: [{ slot_key: k, verdict: 'fail', issues: ['stale'] }] });
+  await plan([scripted('S1')], store, registry);
+  assert.deepEqual(seen().reviews, {}); assert.equal(seen().blockedReason, null);
+  assert.equal(reviewBrief({ store, stage: 'script', cfg, now: NOW }).to_review.length, 1);
+  applyReviews({ store, stage: 'script', now: NOW, verdicts: [{ slot_key: k, verdict: 'pass' }] });
+  const design = { slot_key: k, format: 'card-trap', variant: 'dark', data: {} };
+  applyDesigns({ store, registry, cfg, brand, now: NOW, designs: [design] });
+  applyReviews({ store, stage: 'design', now: NOW, verdicts: [{ slot_key: k, verdict: 'fail', issues: ['overlap'] }] });
+  applyDesigns({ store, registry, cfg, brand, now: NOW, designs: [design] });
+  assert.equal(seen().reviews.design, undefined); assert.equal(seen().reviews.script.verdict, 'pass');
+  assert.equal(reviewBrief({ store, stage: 'design', cfg, now: NOW }).to_review.length, 1);
+});
+
+test('the closing pill of card and diagram Reels names the offer', () => {
+  for (const f of ['card-trap', 'diagram-build']) assert.match(fs.readFileSync(new URL(`../src/render/templates/${f}.html`, import.meta.url), 'utf8'), /Free weekly study email/);
+});

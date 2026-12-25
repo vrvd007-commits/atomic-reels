@@ -23,6 +23,7 @@
     steps: [{ latex: '...', note: 'Product rule' }, ...],   // last step is the answer
     captions: [{ t0, t1, text }],
     cta: { headline, sub },
+    task: "...",                        // optional line under the problem; default "Show every step."
     pacing: { introEnd, stepsStart, stepsEnd, ctaStart }     // seconds, optional
   }
 */
@@ -57,7 +58,7 @@
         position: 'absolute', left: '72px', right: '72px', top: '820px', textAlign: 'center', fontSize: '124px', color: brand.colors.cream, opacity: '0'
       });
       problem.innerHTML = katex.renderToString(data.problemLatex, { throwOnError: true });
-      el(problem, 'div', { font: `700 46px 'Kalam', cursive`, color: brand.colors.orange, marginTop: '30px' }, 'Differentiate. Show every step.');
+      el(problem, 'div', { font: `700 46px 'Kalam', cursive`, color: brand.colors.orange, marginTop: '30px' }, data.task || 'Show every step.');
     }
 
     // the board

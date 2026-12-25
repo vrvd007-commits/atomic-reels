@@ -60,6 +60,8 @@ function mergeDesign(item, d, slotCfg, now) {
     out.hypothesis = d.hypothesis || `A ${d.format} look will beat the house card style on watch time for this topic`;
   }
   if (!out.cta) out.cta = { headline: 'Free weekly study email', sub: 'atomicacademics.com.au/study' };
+  // A new design has not been checked: drop the old design verdict (the script verdict still stands).
+  if (out.reviews) { const { design, ...kept } = out.reviews; out.reviews = kept; }
   out.design_by = d.by || 'design-agent';
   out.designed_at = now.toISOString();
   out.status = 'planned';

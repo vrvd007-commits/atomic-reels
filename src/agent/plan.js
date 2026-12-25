@@ -42,6 +42,8 @@ export async function ingestPlan({ store, registry, cfg, brand, plan, now = new 
       if (cfg.antiRepetition?.noBackToBackHookStructure && prev && prev.hook_structure === item.hook_structure) problems.push(`hook structure "${item.hook_structure}" repeats the previous post`);
       if (problems.length) { rejected.push({ slot_key: key, problems }); continue; }
       item.status = 'scripted'; item.planned_at = now.toISOString(); delete item.video_hash;
+      // A new script has not been checked: drop every verdict and note that belonged to the old one, so the checkers read it again.
+      Object.assign(item, { reviews: {}, design_feedback: null, blockedReason: null });
       if (existing) store.updateLedgerItem(key, item); else store.addLedgerItem(item);
       accepted.push(key);
       continue;

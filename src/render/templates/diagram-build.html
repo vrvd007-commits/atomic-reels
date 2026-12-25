@@ -117,7 +117,10 @@
     // ---- captions (word by word when the voice timings exist) and the closing pill
     const cap = captionLayer(root, brand, data.captions || [], { top: 1440 });
     const cta = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', top: '1395px', display: 'flex', justifyContent: 'center', opacity: '0' });
-    el(cta, 'div', { font: `800 50px '${F.body.family}'`, color: C.deepNavy, background: C.orange, padding: '22px 52px', borderRadius: '999px', boxShadow: '0 10px 40px rgba(255,122,61,0.35)' }, brand.site);
+    // The closing pill names the offer as well as the address.
+    const pill = el(cta, 'div', { color: C.deepNavy, background: C.orange, padding: '8px 52px', borderRadius: '999px', textAlign: 'center', boxShadow: '0 10px 40px rgba(255,122,61,0.35)' });
+    el(pill, 'div', { font: `700 30px/1.15 '${F.body.family}'` }, (data.cta && data.cta.headline) || 'Free weekly study email');
+    el(pill, 'div', { font: `800 46px/1.15 '${F.body.family}'` }, brand.site);
     const ctaAt = durationSec - 3.3;
 
     draw = function (t) {
