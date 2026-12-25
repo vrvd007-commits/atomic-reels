@@ -8,7 +8,7 @@
 | Research agent | finds new content ideas with evidence (examiner reports, Study Design, what students struggle with) for the Content agent | daily 05:00 | yes | research-agent.md |
 | Content agent | plans SCRIPTS ONLY: what each Reel says, its draft caption and lesson. Never chooses the look | daily 05:30 | yes | content-agent.md |
 | Script checker | reviews each script for correctness, clarity, brand and freshness; sends bad ones back | daily 05:45 | yes | script-checker-agent.md |
-| Design agent | gives each script its format, layout data and colour (the look) | daily 05:55 | yes | design-agent.md |
+| Design agent | gives each script its format, layout data and colour (the look); the Content agent also does this at the end of every run | daily 05:55 | yes | design-agent.md |
 | Design checker | looks at each design (readability, fit with the voice, variety); sends bad ones back | daily 06:15 | yes | design-checker-agent.md |
 | Captions + hashtags | writes the final caption and picks 3-5 tags using what has worked | daily 06:00 | yes | captions-agent.md |
 | Format Studio | invents and tests new formats ahead of need | daily 14:00 | yes | format-studio-agent.md |
