@@ -7,7 +7,7 @@
       "time": "07:30",
       "theme": "winner_iteration",
       "durationSec": [
-        20,
+        14,
         30
       ],
       "renderLeadDays": 1,
@@ -18,7 +18,7 @@
       "time": "12:30",
       "theme": "authority_study",
       "durationSec": [
-        20,
+        14,
         30
       ],
       "renderLeadDays": 1,
@@ -29,7 +29,7 @@
       "time": "16:00",
       "theme": "newsletter_and_study",
       "durationSec": [
-        20,
+        14,
         30
       ],
       "renderLeadDays": 1,
