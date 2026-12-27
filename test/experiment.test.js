@@ -21,5 +21,5 @@ test('plan rejects a standard-slot script over the voice budget but allows a lon
   const std = cfg.slots.find(s => s.id === 'S1'), exp = cfg.slots.find(s => s.id === 'S4');
   assert.equal(std.maxScriptChars, 250);
   assert.equal(exp.maxScriptChars, 450);
-  assert.deepEqual(std.durationSec, [20, 30]);
+  assert.deepEqual(std.durationSec, [14, 30]);
 });
