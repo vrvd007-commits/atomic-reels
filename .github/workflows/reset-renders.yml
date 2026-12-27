@@ -1,0 +1,23 @@
+# Manual only. Forgets finished but unposted renders so the next tick remakes them (for example after a new voice key).
+name: reset-renders
+on:
+  workflow_dispatch: {}
+concurrency: { group: reels-tick, cancel-in-progress: false }
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Reset unposted renders
+        env:
+          RUNNER_ID: github
+          STATE_DIR: ${{ github.workspace }}/data/state
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
+        run: |
+          test -n "$WORKER_URL" && test -n "$WORKER_TOKEN" || { echo "WORKER_URL or WORKER_TOKEN is missing"; exit 1; }
+          node src/agent.js reset-renders
