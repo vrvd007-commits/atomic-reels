@@ -1,7 +1,7 @@
 # Cloud backup runner. Runs every ~10 minutes. The Mac (Neo) is the primary; this one only acts if the Neo has not.
 name: tick
 on:
-  schedule: [{ cron: '*/10 * * * *' }]
+  schedule: [{ cron: '*/10 * * * *' }, { cron: '17 22,1,4,6 * * *' }] # extra tries so the 3D 19:30 Reel is rendered in time
   workflow_dispatch: {}
 concurrency: { group: reels-tick, cancel-in-progress: false }
 jobs:
