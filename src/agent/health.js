@@ -19,8 +19,9 @@ export function healthReport({ store, cfg, now = new Date(), runwayWarnDays = 2,
     if (name.startsWith('_')) continue;
     const min = (now - new Date(v.at)) / 60000;
     // GitHub Actions cron is best effort and often runs only every 3 to 4 hours, so the backup runner gets a longer allowance than the Mac.
-    const stale = name === 'github' ? Math.max(staleRunnerMin, 300) : staleRunnerMin;
-    if (min > stale * 3) add('urgent', 'RUNNER_DOWN', `${name} runner silent for ${Math.round(min / 60)}h`);
+    const stale = name === 'github' ? Math.max(staleRunnerMin, 480) : staleRunnerMin;
+    const down = name === 'github' ? Math.max(staleRunnerMin * 3, 900) : stale * 3; // urgent: GitHub after 15h
+    if (min > down) add('urgent', 'RUNNER_DOWN', `${name} runner silent for ${Math.round(min / 60)}h`);
     else if (min > stale) add('warn', 'RUNNER_STALE', `${name} runner silent for ${Math.round(min)} min`);
   }
   if (!Object.keys(hb).filter(k => !k.startsWith('_')).length) add('warn', 'NO_HEARTBEAT', 'no runner has ever checked in');
