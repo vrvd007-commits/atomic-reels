@@ -1,0 +1,4 @@
+{ "data": { "title": "Who scored *zero*?", "count": 26,
+  "cards": [ { "at": 0.02, "label": "EXAMPLE ONLY", "text": "Not a real exam result" }, { "at": 0.56, "label": "OUT OF 100 STUDENTS", "text": "26 scored 0 of 2 marks" } ],
+  "captions": [ { "t0": 0.3, "t1": 4, "text": "Picture one hundred students" }, { "t0": 4, "t1": 12, "text": "Twenty six of them scored zero" }, { "t0": 12, "t1": 17, "text": "Do not be one of them" } ],
+  "cta": { "headline": "Free weekly study email", "sub": "atomicacademics.com.au/study" } }, "durations": [20] }

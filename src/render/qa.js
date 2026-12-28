@@ -9,7 +9,7 @@ import { chromium } from 'playwright-core';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, findChrome, fontCss } from './engine.js';
+import { ROOT, findChrome, fontCss, gpuArgs } from './engine.js';
 
 export const QA_DEFAULTS = {
   sampleCount: 9,
@@ -87,7 +87,7 @@ export async function qaTemplate({ template, data, durationSec, brand, chromePat
   const external = [];
   const jsErrors = [];
 
-  const browser = await chromium.launch({ executablePath: chromePath || findChrome(), args: ['--no-sandbox', '--disable-gpu', '--font-render-hinting=none', '--allow-file-access-from-files'] });
+  const browser = await chromium.launch({ executablePath: chromePath || findChrome(), args: ['--no-sandbox', ...gpuArgs(template), '--font-render-hinting=none', '--allow-file-access-from-files'] });
   try {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
     await page.route('**/*', route => {

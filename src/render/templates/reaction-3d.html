@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+<script src="../../../assets/katex/katex.min.js"></script>
+<script src="../../../assets/three/three.bundle.js"></script>
+<script src="_shared.js"></script>
+<script src="_three.js"></script>
+<style>html, body { background: #050812; }</style>
+</head>
+<body>
+<div id="root" style="position:relative;width:1080px;height:1920px;overflow:hidden"></div>
+<script>
+/* Format: 3D kitchen-bench reaction (premium experiment): baking soda tips into a glass of vinegar and it foams over.
+   data = { title: 'Where does the *gas* come from?', cards: [{ at: 0..1, label, latex | text }], captions, words, cta }
+   The reaction shown is NaHCO3 + CH3COOH; keep the cards about that reaction. */
+(function () {
+  let draw;
+  window.__init = async function ({ data, brand, durationSec }) {
+    const { theme, clamp, prog } = RK; theme(brand); R3.reseed();
+    const root = document.getElementById('root');
+    const S = R3.stage(root, { fov: 38 }), { T, scene, camera } = S;
+    R3.sky(T, scene, [[0, '#14182a'], [0.5, '#3b2d2b'], [1, '#120d0c']]);
+    scene.add(new T.HemisphereLight('#c9d8ff', '#3a2a20', 0.55));
+    R3.sun(T, scene, '#ffe2bd', 2.8, [9, 16, 8], 14);
+    // timber bench, tiled wall, window light
+    for (let i = -7; i <= 7; i++) R3.mesh(T, scene, new T.RoundedBoxGeometry(2.36, 0.6, 26, 2, 0.08), R3.mat(T, ['#8a5a36', '#7c4f2f', '#966440'][(i + 9) % 3], { roughness: 0.45 }), i * 2.4, -0.3, 0);
+    for (let i = -8; i <= 8; i++) for (let j = 0; j < 12; j++) R3.mesh(T, scene, new T.RoundedBoxGeometry(2.9, 1.4, 0.2, 2, 0.08), R3.mat(T, '#2b4a55', { roughness: 0.25, metalness: 0.2 }), i * 3 + (j % 2) * 1.5, 0.8 + j * 1.5, -13);
+    const glass = new T.MeshPhysicalMaterial({ color: '#dff4ff', transparent: true, opacity: 0.17, roughness: 0.02, metalness: 0, clearcoat: 1, side: T.DoubleSide, depthWrite: false });
+    const cup = R3.mesh(T, scene, new T.CylinderGeometry(2.2, 1.85, 6, 64, 1, true), glass, 0, 3.05, 0); cup.castShadow = false; cup.renderOrder = 3;
+    R3.mesh(T, scene, new T.TorusGeometry(2.2, 0.07, 12, 72), new T.MeshPhysicalMaterial({ color: '#eefaff', transparent: true, opacity: 0.75, roughness: 0.05 }), 0, 6.05, 0).rotation.x = Math.PI / 2;
+    R3.mesh(T, scene, new T.CylinderGeometry(1.85, 1.85, 0.25, 64), glass, 0, 0.13, 0);
+    const liquid = R3.mesh(T, scene, new T.CylinderGeometry(2.0, 1.8, 2.7, 64), new T.MeshPhysicalMaterial({ color: '#f0b64a', transparent: true, opacity: 0.55, roughness: 0.08 }), 0, 1.6, 0); liquid.castShadow = false;
+    // vinegar bottle and soda box for the real-kitchen feel
+    const green = R3.mat(T, '#1f6b4a', { roughness: 0.15, metalness: 0.4 });
+    R3.mesh(T, scene, new T.CylinderGeometry(1.35, 1.35, 5.4, 40), green, -5.6, 2.7, -5); R3.mesh(T, scene, new T.CylinderGeometry(0.45, 1.35, 1.4, 40), green, -5.6, 6.1, -5);
+    R3.mesh(T, scene, new T.CylinderGeometry(0.48, 0.48, 0.7, 24), R3.mat(T, '#e8e2d0'), -5.6, 7.1, -5);
+    R3.mesh(T, scene, new T.RoundedBoxGeometry(3, 4.6, 1.8, 3, 0.2), R3.mat(T, '#e8a23a'), 5.4, 2.3, -5.5).rotation.y = -0.35;
+    R3.mesh(T, scene, new T.RoundedBoxGeometry(2.3, 1.5, 0.1, 2, 0.04), R3.mat(T, '#f6efe0'), 5.05, 2.5, -4.5).rotation.y = -0.35;
+    // spoon
+    const spoon = new T.Group(); scene.add(spoon);
+    const chrome = R3.mat(T, '#d8dde6', { metalness: 1, roughness: 0.18 });
+    R3.mesh(T, spoon, new T.SphereGeometry(1, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), R3.mat(T, '#d8dde6', { metalness: 1, roughness: 0.18, side: T.DoubleSide })).scale.set(1, 0.55, 0.8);
+    R3.mesh(T, spoon, new T.RoundedBoxGeometry(4.4, 0.18, 0.4, 2, 0.08), chrome, 3, -0.05, 0);
+    const powder = R3.mesh(T, spoon, new T.SphereGeometry(0.85, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), R3.mat(T, '#ffffff', { roughness: 1 })); powder.scale.set(1, 0.6, 0.75);
+    const inst = (n, geo, m) => { const i = new T.InstancedMesh(geo, m, n); i.frustumCulled = false; scene.add(i); return i; };
+    const rand = n => Array.from({ length: n }, () => [R3.rnd(), R3.rnd(), R3.rnd(), R3.rnd()]);
+    const grains = inst(260, new T.SphereGeometry(0.075, 8, 6), R3.mat(T, '#ffffff', { roughness: 1 })), gs = rand(260);
+    const foam = inst(1100, new T.SphereGeometry(1, 14, 10), new T.MeshStandardMaterial({ color: '#fff2d6', roughness: 0.18, metalness: 0.15 })), fs = rand(1100);
+    const bubbles = inst(260, new T.SphereGeometry(1, 10, 8), new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.8 })), bs = rand(260);
+    const gas = inst(70, new T.SphereGeometry(1, 16, 12), new T.MeshPhysicalMaterial({ color: '#8fe6ff', transparent: true, opacity: 0.5, roughness: 0.05, emissive: '#1a5a70' })), cs = rand(70);
+    const o = new T.Object3D();
+    const put = (mesh, i, x, y, z, s) => { o.position.set(x, y, z); o.scale.setScalar(Math.max(0.0001, s)); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); };
+    const over = R3.overlay(root, brand, data, durationSec);
+    draw = t => {
+      const u = t / durationSec;
+      const tip = prog(u, 0.08, 0.18, RK.ease.inOut), away = prog(u, 0.27, 0.36, RK.ease.inOut);
+      spoon.position.set(1.0 + away * 8, 8.3 + away * 2, 0); spoon.rotation.z = -0.1 + tip * 0.95;
+      powder.scale.set(1 - prog(u, 0.11, 0.24), 0.6 * (1 - prog(u, 0.11, 0.24)), 0.75);
+      gs.forEach(([a, b, c, d], i) => {
+        const age = (u - (0.12 + a * 0.12)) * durationSec, y = 7.8 - 7 * age * age;
+        put(grains, i, 0.4 - age * 0.9 + (b - 0.5) * 0.7, y, (c - 0.5) * 0.9, age > 0 && y > 3 ? 1 : 0);
+      });
+      const rise = prog(u, 0.2, 0.55, RK.ease.out), level = 2.95 + rise * 3.6, spill = prog(u, 0.42, 0.75);
+      fs.forEach(([a, b, c, d], i) => {
+        const wob = Math.sin(t * 5 + i) * 0.04, ang = a * Math.PI * 2;
+        if (i < 800) { // column of foam rising in the glass, then a dome above the rim
+          const y = 2.95 + b * (level - 2.95), rim = y > 6 ? 2.35 * (1 - (y - 6) / 1.4) : 1.85 + (y / 6) * 0.25, r = Math.sqrt(c) * Math.max(0.3, rim);
+          put(foam, i, r * Math.cos(ang) + wob, y + wob, r * Math.sin(ang), rise > 0.01 ? 0.12 + d * d * 0.3 : 0);
+        } else { // spill down the outside and pool on the bench
+          const s = clamp(spill * 1.7 - b * 0.7), down = clamp(s * 1.6), out = clamp(s * 1.6 - 0.6);
+          const r = 2.25 - down * 0.3 + out * c * 2.6, y = Math.max(0.12, 6.1 - down * 6), an = ang * 0.45 + 0.9;
+          put(foam, i, r * Math.cos(an), y + wob, r * Math.sin(an), s > 0 ? 0.13 + d * 0.22 : 0);
+        }
+      });
+      const fizz = prog(u, 0.18, 0.24);
+      bs.forEach(([a, b, c, d], i) => { const h = (b + t * (0.35 + c * 0.5)) % 1, r = Math.sqrt(d) * 1.75, ang = a * 6.283; put(bubbles, i, r * Math.cos(ang), 0.4 + h * 2.5, r * Math.sin(ang), fizz * (0.035 + c * 0.09)); });
+      const free = prog(u, 0.48, 0.6);
+      cs.forEach(([a, b, c, d], i) => { const h = (b + t * (0.07 + c * 0.08)) % 1; put(gas, i, (a - 0.5) * (3 + h * 8) + Math.sin(t + i) * 0.3, 6.6 + h * 9, (d - 0.5) * 5, free * (0.12 + c * 0.22) * clamp((1 - h) * 4)); });
+      for (const m of [grains, foam, bubbles, gas]) m.instanceMatrix.needsUpdate = true;
+      R3.path(T, camera, [[0, [10, 12, 27], [0, 5.4, 0]], [0.2, [2, 10, 25], [0, 5, 0]], [0.45, [-5, 6.5, 23], [0, 4.6, 0]], [0.7, [4, 9, 28], [0, 5.5, 0]], [1, [-3, 11, 32], [0, 6, 0]]], u);
+      S.draw(); over(t);
+    };
+    draw(0);
+  };
+  window.__seek = t => draw(t);
+})();
+</script>
+</body>
+</html>

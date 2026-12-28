@@ -1,0 +1,4 @@
+{ "data": { "title": "This bridge is *a graph*", "span": 100, "height": 20, "x": 25,
+  "cards": [ { "at": 0.02, "label": "THE ARCH", "text": "100 m wide, 20 m high" }, { "at": 0.46, "label": "TURNING POINT (0, 20)", "latex": "y = 20 - \\dfrac{x^2}{125}" }, { "at": 0.68, "label": "25 m FROM THE CENTRE", "latex": "y = 20 - \\dfrac{625}{125} = 15\\text{ m}" } ],
+  "captions": [ { "t0": 0.3, "t1": 4, "text": "This bridge is a graph" }, { "t0": 4, "t1": 10, "text": "Put the origin under the top of the arch" }, { "t0": 10, "t1": 16, "text": "Sub in 25 and you get 15 metres" } ],
+  "cta": { "headline": "Free weekly study email", "sub": "atomicacademics.com.au/study" } }, "durations": [20] }

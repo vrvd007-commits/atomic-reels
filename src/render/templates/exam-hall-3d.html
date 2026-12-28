@@ -1,0 +1,77 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+<script src="../../../assets/katex/katex.min.js"></script>
+<script src="../../../assets/three/three.bundle.js"></script>
+<script src="_shared.js"></script>
+<script src="_three.js"></script>
+<style>html, body { background: #050812; }</style>
+</head>
+<body>
+<div id="root" style="position:relative;width:1080px;height:1920px;overflow:hidden"></div>
+<script>
+/* Format: 3D exam hall (premium experiment): 100 desks, and the share of students that a real statistic is about light up.
+   data = { title: 'How many got *zero*?', count: 26 (out of 100, from the examiner report), tag: 'scored 0',
+            cards: [{ at: 0..1, label, latex | text }], captions, words, cta } */
+(function () {
+  let draw;
+  window.__init = async function ({ data, brand, durationSec }) {
+    const { theme, clamp, prog, el } = RK; theme(brand); R3.reseed();
+    const root = document.getElementById('root');
+    const S = R3.stage(root, { fov: 42 }), { T, scene, camera } = S;
+    R3.sky(T, scene, [[0, '#090d1c'], [1, '#1c1a26']]);
+    scene.fog = new T.Fog('#14131f', 45, 110);
+    scene.add(new T.HemisphereLight('#bcd0ff', '#2a1c14', 0.6));
+    R3.sun(T, scene, '#ffe6c4', 2.6, [-18, 26, 12], 30);
+    for (let i = -14; i <= 14; i++) R3.mesh(T, scene, new T.BoxGeometry(2.38, 0.4, 80), R3.mat(T, ['#9a6c43', '#8d6039', '#a5764b'][(i + 15) % 3], { roughness: 0.3 }), i * 2.4, -0.2, -10);
+    for (const x of [-20, 20]) for (let z = -35; z < 15; z += 9) {
+      R3.mesh(T, scene, new T.BoxGeometry(0.4, 9, 4.5), new T.MeshStandardMaterial({ color: '#dbe7ff', emissive: '#9db8ff', emissiveIntensity: 0.9 }), x, 7, z);
+      R3.mesh(T, scene, new T.BoxGeometry(1, 16, 1), R3.mat(T, '#2a2430'), x, 8, z + 4.5);
+    }
+    R3.mesh(T, scene, new T.BoxGeometry(42, 18, 0.5), R3.mat(T, '#2b2735'), 0, 9, -36);
+    const clock = new T.Group(); clock.position.set(0, 9, -35.6); scene.add(clock);
+    R3.mesh(T, clock, new T.CylinderGeometry(2.4, 2.4, 0.3, 48), R3.mat(T, '#f4efe4')).rotation.x = Math.PI / 2;
+    const hand = new T.Group(); clock.add(hand); R3.mesh(T, hand, new T.BoxGeometry(0.16, 1.9, 0.1), R3.mat(T, '#c0392b'), 0, 0.95, 0.3);
+    const count = Math.round(clamp(data.count ?? 26, 0, 100));
+    const order = Array.from({ length: 100 }, (_, i) => [R3.rnd(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const rank = []; order.forEach((idx, r) => { rank[idx] = r; });
+    const wood = R3.mat(T, '#d9b68a', { roughness: 0.4 }), steel = R3.mat(T, '#3a3f4b', { metalness: 0.8, roughness: 0.35 }), paper = R3.mat(T, '#fdfcf7', { roughness: 0.9 });
+    const skin = new T.Color('#e8d3bd');
+    const desks = Array.from({ length: 100 }, (_, i) => {
+      const g = new T.Group(); g.position.set((i % 10 - 4.5) * 2.7, 0, (Math.floor(i / 10) - 4.5) * 3.1); scene.add(g);
+      R3.mesh(T, g, new T.RoundedBoxGeometry(1.7, 0.12, 1.05, 2, 0.04), wood, 0, 1.35, -0.2);
+      for (const x of [-0.72, 0.72]) for (const z of [-0.6, 0.2]) R3.mesh(T, g, new T.CylinderGeometry(0.045, 0.045, 1.3, 8), steel, x, 0.67, z);
+      const sheet = paper.clone(); R3.mesh(T, g, new T.BoxGeometry(0.6, 0.02, 0.8), sheet, 0, 1.43, -0.2);
+      const shirt = R3.mat(T, '#56637f');
+      R3.mesh(T, g, new T.CapsuleGeometry(0.34, 0.55, 6, 14), shirt, 0, 1.35, 0.75);
+      const head = R3.mesh(T, g, new T.SphereGeometry(0.29, 18, 14), R3.mat(T, '#e8d3bd'), 0, 2.13, 0.68);
+      R3.mesh(T, g, new T.RoundedBoxGeometry(0.95, 0.12, 0.85, 2, 0.04), steel, 0, 0.82, 0.82);
+      R3.mesh(T, g, new T.RoundedBoxGeometry(0.95, 0.9, 0.1, 2, 0.04), steel, 0, 1.3, 1.25);
+      return { g, shirt, head, sheet };
+    });
+    const num = el(root, 'div', { position: 'absolute', left: '72px', right: '72px', top: '400px', textAlign: 'center', font: `400 110px '${brand.fonts.display.family}'`, color: brand.colors.orange, textShadow: '0 4px 8px #000, 0 0 40px #000, 0 0 40px #000' });
+    const over = R3.overlay(root, brand, data, durationSec);
+    const grey = new T.Color('#56637f'), red = new T.Color('#ff5a36');
+    draw = t => {
+      const u = t / durationSec, lit = prog(u, 0.22, 0.55, RK.ease.inOut) * count;
+      desks.forEach((d, i) => {
+        const k = clamp(lit - rank[i]);
+        d.shirt.color.copy(grey).lerp(red, k); d.shirt.emissive.set('#ff3b14').multiplyScalar(0.55 * k);
+        d.head.material.color.copy(skin).lerp(red, k); d.sheet.color.set('#fdfcf7').lerp(red, k); d.sheet.emissive.set('#ff2a00').multiplyScalar(0.7 * k); d.head.material.emissive.copy(d.shirt.emissive);
+        d.g.position.y = 0.35 * Math.sin(Math.PI * k);
+        d.head.rotation.x = 0; d.head.position.y = 2.13 + 0.03 * Math.sin(t * 2.2 + i);
+      });
+      num.textContent = u > 0.22 ? `${Math.round(lit)} in 100` : ''; num.style.opacity = u > 0.22 ? '1' : '0';
+      hand.rotation.z = -t * 0.9;
+      R3.path(T, camera, [[0, [-9, 3.4, 24], [0, 2.5, 0]], [0.22, [-13, 16, 33], [0, 0, -1]], [0.55, [0, 44, 30], [0, -1, 0]], [0.8, [10, 30, 34], [0, 0, 0]], [1, [5, 5, 23], [0, 2, -8]]], u);
+      S.draw(); over(t);
+    };
+    draw(0);
+  };
+  window.__seek = t => draw(t);
+})();
+</script>
+</body>
+</html>

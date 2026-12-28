@@ -8,7 +8,7 @@ import { daySchedule, localDate, addDays } from '../core/time.js';
 import { checkDesign, DESIGN_FIELD_NAMES } from './checks.js';
 import { videoHash, checkAntiRepetition } from '../core/rules.js';
 import { aggregate } from '../learn/score.js';
-import { chooseNext } from '../learn/policy.js';
+import { chooseNext, next3d, is3d } from '../learn/policy.js';
 import { learningReport } from '../learn/lifecycle.js';
 
 const slug = s => String(s || 'reel').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'reel';
@@ -34,7 +34,7 @@ export function designBrief({ store, registry, cfg, brand, now = new Date() }) {
     slot_key: i.slot_key, scheduled_at: i.scheduledAt, role: slotRole(i.slot_key), duration_sec: cfg.slots.find(s => i.slot_key.endsWith(s.id))?.durationSec,
     subject: i.subject, subjectTag: i.subjectTag, hook: i.hook, script: i.script, lesson: i.lesson, hasMaths: !!i.hasMaths,
     problemLatex: i.problemLatex, steps: i.steps,
-    suggestion: chooseNext({ registry, records, role: slotRole(i.slot_key), now })
+    suggestion: slotRole(i.slot_key) === 'experiment' ? { action: 'use', format: i.lesson?.scene?.format || next3d(registry, ledger), reason: '19:30 is a 3D scene' } : chooseNext({ registry, records, role: 'standard', now })
   }));
   return {
     generated_at: now.toISOString(), brand_colours: brand.colors, safe_zone: brand.safeZone, formats, to_design: todo,
@@ -124,12 +124,14 @@ export function autoDesign(item, { registry, cfg, store, now = new Date(), rng =
   const lastFormat = before[0]?.format;
   const lastVariant = before[0]?.params?.variant || before[0]?.visual_variant;
   const builders = { 'card-trap': it => { const d = cardTrapData(it); return d && { data: d }; }, 'whiteboard-solve': it => (it.steps?.length && it.problemLatex ? {} : null) };
+  for (const f of registry.list().filter(is3d)) builders[f.id] = it => (it.lesson?.scene?.format === f.id ? { data: it.lesson.scene } : null);
   const usable = id => { const f = registry.get(id); return f && ['active', 'trial'].includes(f.status) && builders[id] && builders[id](item); };
   const bannedFormats = new Set(slotCfg?.experiment ? before.filter(h => !h.is_experiment).slice(0, 3).map(h => h.format) : [lastFormat].filter(Boolean));
   const records = store.performance().videos;
   const pick = chooseNext({ registry, records, role: slotCfg?.experiment ? 'experiment' : 'standard', rng, now, lastFormat });
-  const order = [pick.format, 'card-trap', 'whiteboard-solve'].filter(Boolean);
-  const format = order.find(id => !bannedFormats.has(id) && usable(id));
+  const order = [slotCfg?.experiment ? item.lesson?.scene?.format : null, pick.format, 'card-trap', 'whiteboard-solve'].filter(Boolean);
+  // A scripted 3D scene always wins the experiment slot; the variety rule only applies to the flat layouts.
+  const format = order.find(id => (is3d(registry.get(id)) || !bannedFormats.has(id)) && usable(id));
   if (!format) return null;
   const f = registry.get(format);
   const variants = (f.variants || []).filter(v => v !== lastVariant);

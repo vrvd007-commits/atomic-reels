@@ -1,0 +1,106 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+<script src="../../../assets/katex/katex.min.js"></script>
+<script src="../../../assets/three/three.bundle.js"></script>
+<script src="_shared.js"></script>
+<script src="_three.js"></script>
+<style>html, body { background: #050812; }</style>
+</head>
+<body>
+<div id="root" style="position:relative;width:1080px;height:1920px;overflow:hidden"></div>
+<script>
+/* Format: 3D parabolic bridge (premium experiment). A real-world arch bridge at dusk; the camera flies in,
+   then the parabola is traced over the arch and read off.
+   data = { title: 'A bridge is *a graph*', span: 100, height: 20 (metres), x: 25 (the point to read, |x| < span/2),
+            cards: [{ at: 0..1, label, latex | text }], captions, words, cta } */
+(function () {
+  let draw;
+  window.__init = async function ({ data, brand, durationSec }) {
+    const { theme, clamp, prog } = RK; theme(brand); R3.reseed();
+    const root = document.getElementById('root');
+    const S = R3.stage(root, { fov: 46 }), { T, scene, camera } = S;
+    const span = data.span || 100, H = data.height || 20, qx = data.x ?? span / 4, k = 48 / span, half = 24, hh = H * k;
+    const yb = x => hh * (1 - (x / half) * (x / half));
+    R3.sky(T, scene, [[0, '#0a1433'], [0.42, '#35356e'], [0.56, '#e8784a'], [0.62, '#ffb267'], [1, '#1a1c38']]);
+    scene.fog = new T.Fog('#3a2f55', 90, 320);
+    scene.add(new T.HemisphereLight('#8ea6ff', '#3a2418', 0.7));
+    R3.sun(T, scene, '#ffb27a', 3.0, [-40, 26, 30], 45);
+    // water with ripples
+    const wg = new T.PlaneGeometry(600, 600, 180, 180); wg.rotateX(-Math.PI / 2);
+    const water = R3.mesh(T, scene, wg, R3.mat(T, '#07172f', { roughness: 0.14, metalness: 0.9, envMapIntensity: 0.35 }), 0, -3, 0); water.castShadow = false;
+    const base = wg.attributes.position.array.slice();
+    const steel = R3.mat(T, '#d9552c', { roughness: 0.35, metalness: 0.65 }), cable = R3.mat(T, '#cfd6e6', { metalness: 0.9, roughness: 0.3 });
+    const stone = R3.mat(T, '#8a7d72', { roughness: 0.95 }), road = R3.mat(T, '#23262e', { roughness: 0.8 });
+    const lamp = new T.MeshStandardMaterial({ color: '#fff', emissive: '#ffd08a', emissiveIntensity: 3 });
+    const deckY = hh * 0.34;
+    for (const z of [-3, 3]) {
+      const curve = new T.CatmullRomCurve3(Array.from({ length: 41 }, (_, i) => { const x = -half + i * half / 20; return new T.Vector3(x, yb(x), z); }));
+      R3.mesh(T, scene, new T.TubeGeometry(curve, 120, 0.45, 12), steel);
+      for (let x = -half + 2.4; x < half; x += 2.4) {
+        const top = yb(x), len = Math.abs(top - deckY);
+        if (len > 0.2) R3.mesh(T, scene, new T.CylinderGeometry(0.07, 0.07, len, 8), cable, x, (top + deckY) / 2, z);
+        R3.mesh(T, scene, new T.SphereGeometry(0.13, 8, 8), lamp, x, top + 0.55, z).castShadow = false;
+      }
+    }
+    for (let x = -half + 4; x < half; x += 6) R3.mesh(T, scene, new T.BoxGeometry(0.3, 0.3, 6), steel, x, yb(x), 0);
+    R3.mesh(T, scene, new T.BoxGeometry(2 * half + 18, 0.55, 6.6), road, 0, deckY, 0);
+    for (const z of [-3.35, 3.35]) R3.mesh(T, scene, new T.BoxGeometry(2 * half + 18, 0.18, 0.18), cable, 0, deckY + 0.9, z);
+    for (const s of [-1, 1]) {
+      R3.mesh(T, scene, new T.RoundedBoxGeometry(6, 5, 9.5, 3, 0.35), stone, s * (half + 1.6), -1.6, 0);
+      R3.mesh(T, scene, new T.BoxGeometry(2, deckY + 3, 7), stone, s * (half + 9), deckY / 2 - 1.5, 0);
+      // wooded banks
+      R3.mesh(T, scene, new T.CylinderGeometry(20, 24, 3.2, 40), R3.mat(T, '#1d3326', { roughness: 1 }), s * (half + 27), -2.2, -6);
+      for (let i = 0; i < 70; i++) {
+        const x = s * (half + 11 + R3.rnd() * 28), z = -22 + R3.rnd() * 26, h = 1.6 + R3.rnd() * 2.4;
+        if (Math.abs(z) < 5) continue;
+        R3.mesh(T, scene, new T.ConeGeometry(h * 0.34, h, 9), R3.mat(T, i % 3 ? '#1f4a34' : '#2b5a38'), x, -0.6 + h / 2, z);
+      }
+    }
+    for (let i = 0; i < 90; i++) { // far city lights
+      const h = 3 + R3.rnd() * 14, x = -110 + i * 2.5, z = -130 - R3.rnd() * 40;
+      R3.mesh(T, scene, new T.BoxGeometry(2, h, 2), R3.mat(T, '#1b1d35'), x, -3 + h / 2, z);
+      R3.mesh(T, scene, new T.BoxGeometry(0.35, 0.35, 0.1), lamp, x, -3 + h * R3.rnd(), z + 1.05);
+    }
+    const cars = ['#2f55d4', '#f2f2f2', '#e5484d', '#2ec27e'].map((c, i) => {
+      const g = new T.Group(); scene.add(g);
+      const paint = R3.mat(T, c, { metalness: 0.6, roughness: 0.25 });
+      R3.mesh(T, g, new T.RoundedBoxGeometry(2.2, 0.6, 1.2, 3, 0.2), paint, 0, 0.55, 0);
+      R3.mesh(T, g, new T.RoundedBoxGeometry(1.1, 0.5, 1.05, 3, 0.18), paint, -0.15, 1.02, 0);
+      for (const x of [-0.7, 0.7]) for (const z of [-0.6, 0.6]) R3.mesh(T, g, new T.CylinderGeometry(0.27, 0.27, 0.2, 16), road, x, 0.3, z).rotation.x = Math.PI / 2;
+      R3.mesh(T, g, new T.BoxGeometry(0.1, 0.16, 0.9), lamp, 1.12 * (i % 2 ? -1 : 1), 0.6, 0);
+      g.rotation.y = i % 2 ? Math.PI : 0; return g;
+    });
+    // the maths, drawn in the world in front of the near arch
+    const glow = c => new T.MeshBasicMaterial({ color: c, toneMapped: false, fog: false, depthTest: false });
+    const pts = Array.from({ length: 101 }, (_, i) => { const x = -half + i * half / 50; return new T.Vector3(x, yb(x), 3.6); });
+    const trace = R3.mesh(T, scene, new T.TubeGeometry(new T.CatmullRomCurve3(pts), 300, 0.24, 8), glow('#3fe0ff')); trace.renderOrder = 5;
+    const axes = new T.Group(); scene.add(axes);
+    for (const [w, h, x, y] of [[2 * half + 4, 0.14, 0, 0], [0.14, hh + 4, 0, hh / 2 + 1]]) R3.mesh(T, axes, new T.BoxGeometry(w, h, 0.1), glow('#ffffff'), x, y, 3.6).renderOrder = 4;
+    const X = qx * k;
+    const drop = R3.mesh(T, scene, new T.BoxGeometry(0.22, 1, 0.1), glow('#ff7a3d'), X, 0, 3.7), dot = R3.mesh(T, scene, new T.SphereGeometry(0.62, 20, 20), glow('#ff7a3d'), X, yb(X), 3.8);
+    drop.renderOrder = dot.renderOrder = 6;
+    const over = R3.overlay(root, brand, data, durationSec);
+    const mid = hh * 0.45;
+    draw = t => {
+      const u = t / durationSec, p = wg.attributes.position;
+      for (let i = 0; i < p.count; i++) { const x = base[i * 3], z = base[i * 3 + 2]; p.array[i * 3 + 1] = 0.16 * Math.sin(x * 0.35 + t * 1.6) + 0.12 * Math.sin(z * 0.55 - t * 2.1); }
+      p.needsUpdate = true; wg.computeVertexNormals();
+      cars.forEach((c, i) => { const dir = i % 2 ? -1 : 1, s = ((t * (7 + i) + i * 19) % 70) - 35; c.position.set(s * dir, deckY + 0.28, dir * 1.45); });
+      R3.path(T, camera, [[0, [-52, 9, 46], [-6, mid, 0]], [0.28, [-24, 16, 62], [0, mid, 0]], [0.45, [0, mid + 2, 96], [0, mid - 1, 0]], [0.82, [3, mid + 3, 90], [0, mid - 1, 0]], [1, [30, 14, 60], [0, mid, 0]]], u);
+      const tr = prog(u, 0.4, 0.55, RK.ease.inOut);
+      trace.geometry.setDrawRange(0, Math.floor(trace.geometry.index.count * tr / 48) * 48); trace.visible = tr > 0;
+      axes.visible = u > 0.46;
+      const q = prog(u, 0.66, 0.74); drop.visible = dot.visible = q > 0;
+      drop.scale.y = Math.max(0.01, yb(X) * q); drop.position.y = yb(X) * q / 2; dot.scale.setScalar(clamp(q * 1.2));
+      S.draw(); over(t);
+    };
+    draw(0);
+  };
+  window.__seek = t => draw(t);
+})();
+</script>
+</body>
+</html>

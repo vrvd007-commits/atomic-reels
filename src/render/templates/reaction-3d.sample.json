@@ -1,0 +1,4 @@
+{ "data": { "title": "Where does the *gas* come from?",
+  "cards": [ { "at": 0.02, "label": "IN YOUR KITCHEN", "text": "Vinegar + baking soda" }, { "at": 0.34, "label": "THE REACTION", "latex": "\\mathrm{NaHCO_3 + CH_3COOH \\to}" }, { "at": 0.48, "label": "PRODUCTS", "latex": "\\mathrm{CH_3COONa + H_2O + CO_2}" }, { "at": 0.64, "label": "4.20 g SODA, EXCESS VINEGAR", "latex": "n = \\dfrac{4.20}{84.0} = 0.0500\\text{ mol}" }, { "at": 0.78, "label": "GAS VOLUME AT SLC", "latex": "V = 0.0500 \\times 24.8 = 1.24\\text{ L}" } ],
+  "captions": [ { "t0": 0.3, "t1": 4, "text": "Where does all that gas come from?" }, { "t0": 4, "t1": 10, "text": "The soda reacts with the acid" }, { "t0": 10, "t1": 17, "text": "4.2 grams makes 1.24 litres of gas" } ],
+  "cta": { "headline": "Free weekly study email", "sub": "atomicacademics.com.au/study" } }, "durations": [20] }

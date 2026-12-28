@@ -36,12 +36,13 @@
     theme(brand);
     const C = brand.colors, F = brand.fonts;
     const root = document.getElementById('root');
-    const variant = data.variant || 'dark';
+    // One ground for every variant: the near-black grid that performed best on the account.
+    const variant = 'dark';
     // three looks of the same house style, so consecutive Reels are not identical: dark (orange glow), blue (blue glow), clean (no grid, navy gradient)
     const glow = variant === 'blue' ? `radial-gradient(1000px 800px at 85% 92%, rgba(47,85,212,0.38), rgba(47,85,212,0) 70%)`
-      : variant === 'clean' ? `linear-gradient(180deg, ${C.navy}, ${C.deepNavy} 70%)`
+      : variant === 'clean' ? `linear-gradient(180deg, ${C.navy}, ${'#070B17'} 70%)`
       : `radial-gradient(900px 700px at 50% 6%, rgba(255,122,61,0.10), rgba(255,122,61,0) 70%)`;
-    root.style.background = variant === 'clean' ? glow : `${glow}, ${C.deepNavy}`;
+    root.style.background = variant === 'clean' ? glow : `${glow}, ${'#070B17'}`;
     if (variant !== 'clean') el(root, 'div', { position: 'absolute', inset: '0', opacity: '0.55',
       backgroundImage: 'linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px)',
       backgroundSize: '54px 54px' });

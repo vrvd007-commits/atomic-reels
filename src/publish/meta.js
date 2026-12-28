@@ -69,7 +69,7 @@ export class MetaPublisher {
 
   async createContainer({ videoUrl, caption }) {
     const b = await this.call('POST', `${this.igUserId}/media`, {
-      media_type: 'REELS', video_url: videoUrl, caption, share_to_feed: true,
+      media_type: 'REELS', video_url: videoUrl, caption, share_to_feed: true, thumb_offset: 7000, // cover from mid-video, so the grid shows the picture
       ...(this.isAiGenerated ? { is_ai_generated: true } : {})
     });
     return b.id;

@@ -39,10 +39,11 @@
     theme(brand);
     const C = brand.colors, F = brand.fonts;
     const root = document.getElementById('root');
-    const variant = data.variant || 'dark';
-    root.style.background = variant === 'blue' ? `radial-gradient(1000px 800px at 85% 95%, rgba(47,85,212,0.40), rgba(47,85,212,0) 70%), ${C.deepNavy}`
-      : variant === 'clean' ? `linear-gradient(180deg, ${C.navy}, ${C.deepNavy} 70%)`
-      : `radial-gradient(1000px 800px at 50% 0%, rgba(255,122,61,0.08), rgba(255,122,61,0) 70%), ${C.deepNavy}`;
+    // One ground for every variant: the near-black grid that performed best on the account.
+    const variant = 'dark';
+    root.style.background = variant === 'blue' ? `radial-gradient(1000px 800px at 85% 95%, rgba(47,85,212,0.40), rgba(47,85,212,0) 70%), ${'#070B17'}`
+      : variant === 'clean' ? `linear-gradient(180deg, ${C.navy}, ${'#070B17'} 70%)`
+      : `radial-gradient(1000px 800px at 50% 0%, rgba(255,122,61,0.08), rgba(255,122,61,0) 70%), ${'#070B17'}`;
     brandBar(root, brand, true);
     el(root, 'div', { position: 'absolute', right: '72px', top: '124px', font: `500 34px '${F.body.family}'`, color: C.cream, opacity: '0.7' }, brand.handle);
     const col = { orange: C.orange, blue: '#7C8CFF', red: C.bad || '#E5484D', green: C.good || '#2EC27E', dim: 'rgba(255,249,241,0.35)', cream: C.cream };

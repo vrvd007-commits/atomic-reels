@@ -73,6 +73,51 @@
       ],
       "idea": "3-2-1 of exam traps each with a one-line fix",
       "variants": []
+    },
+    {
+      "id": "bridge-3d",
+      "label": "3D parabolic bridge",
+      "template": "bridge-3d",
+      "origin": "seed",
+      "status": "trial",
+      "designElements": [
+        "3d",
+        "camera-flight",
+        "real-world",
+        "graph-overlay"
+      ],
+      "idea": "A real arch bridge in 3D; the parabola is traced over it and read off",
+      "variants": []
+    },
+    {
+      "id": "reaction-3d",
+      "label": "3D kitchen reaction",
+      "template": "reaction-3d",
+      "origin": "seed",
+      "status": "trial",
+      "designElements": [
+        "3d",
+        "camera-flight",
+        "real-world",
+        "particles"
+      ],
+      "idea": "Baking soda into vinegar, foaming over in 3D, then the equation and gas volume",
+      "variants": []
+    },
+    {
+      "id": "exam-hall-3d",
+      "label": "3D exam hall of 100",
+      "template": "exam-hall-3d",
+      "origin": "seed",
+      "status": "trial",
+      "designElements": [
+        "3d",
+        "camera-flight",
+        "real-world",
+        "data-viz"
+      ],
+      "idea": "One hundred desks in 3D; the share from an examiner report statistic lights up",
+      "variants": []
     }
   ],
   "ideaBank": {

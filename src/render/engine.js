@@ -22,6 +22,12 @@ export function findChrome(env = process.env) {
   throw new Error('No Chrome or Chromium found. Set CHROME_PATH, or run: npx playwright-core install chromium');
 }
 
+/** 3D templates (ids ending -3d) need WebGL: the Mac's GPU, or software drawing on a machine without one. */
+export function gpuArgs(template, platform = process.platform) {
+  if (!String(template).endsWith('-3d')) return ['--disable-gpu'];
+  return platform === 'darwin' ? ['--use-angle=metal', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+}
+
 /** @font-face rules pointing at the fonts shipped in assets/fonts, so every machine renders identically. */
 export function fontCss(brand) {
   const rules = [];
@@ -47,7 +53,7 @@ export async function renderVideo({ template, data, durationSec, audioPath, outP
 
   const browser = await chromium.launch({
     executablePath: chromePath || findChrome(),
-    args: ['--no-sandbox', '--disable-gpu', '--font-render-hinting=none', '--allow-file-access-from-files']
+    args: ['--no-sandbox', ...gpuArgs(template), '--font-render-hinting=none', '--allow-file-access-from-files']
   });
   let ff;
   try {
@@ -96,7 +102,7 @@ export async function renderVideo({ template, data, durationSec, audioPath, outP
 /** Grab one still of a template at time t, for design review without rendering a whole video. */
 export async function renderStill({ template, data, durationSec, t, outPath, brand, chromePath }) {
   const { width, height } = brand.video;
-  const browser = await chromium.launch({ executablePath: chromePath || findChrome(), args: ['--no-sandbox', '--disable-gpu', '--allow-file-access-from-files'] });
+  const browser = await chromium.launch({ executablePath: chromePath || findChrome(), args: ['--no-sandbox', ...gpuArgs(template), '--allow-file-access-from-files'] });
   try {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
     await page.goto(pathToFileURL(path.join(ROOT, 'src/render/templates', `${template}.html`)).href);
