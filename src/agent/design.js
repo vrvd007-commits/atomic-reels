@@ -5,6 +5,7 @@
 // A scripted item has status 'scripted'. Applying a design that passes checkDesign makes it 'planned', which is what the
 // rest of the pipeline (tick, captions, chief) already understands.
 import { daySchedule, localDate, addDays } from '../core/time.js';
+import { readResearch } from './research.js';
 import { checkDesign, DESIGN_FIELD_NAMES } from './checks.js';
 import { videoHash, checkAntiRepetition } from '../core/rules.js';
 import { aggregate } from '../learn/score.js';
@@ -41,6 +42,7 @@ export function designBrief({ store, registry, cfg, brand, now = new Date() }) {
     already_designed_nearby: ledger.filter(i => i.status !== 'scripted' && new Date(i.scheduledAt) > new Date(now.getTime() - 2 * 86400000)).sort((a, b) => String(a.scheduledAt).localeCompare(String(b.scheduledAt)))
       .map(i => ({ slot_key: i.slot_key, format: i.format, variant: i.params?.variant || i.visual_variant, is_experiment: !!i.is_experiment })),
     learning: learningReport({ registry, records, now }),
+    research: readResearch(store), // the newest research and experiment ideas: they shape the look, never the script
     playbook: 'docs/DESIGN_PLAYBOOK.md', notes_from_previous_days: (store.performance().notes || []).slice(-10)
   };
 }

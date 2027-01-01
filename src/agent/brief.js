@@ -1,6 +1,7 @@
 import { daySchedule, localDate, addDays } from '../core/time.js';
 import { learningReport } from '../learn/lifecycle.js';
 import { chooseNext } from '../learn/policy.js';
+import { readResearch } from './research.js';
 import { relScore, baselines, isMeasured } from '../learn/score.js';
 
 /**
@@ -31,6 +32,6 @@ export function buildBrief({ store, registry, cfg, offer, now = new Date(), hori
   const blocked = ledger.filter(i => i.status === 'blocked').map(i => ({ slot_key: i.slot_key, reason: i.blockedReason }));
   const upcoming = ledger.filter(i => !['published'].includes(i.status) && new Date(i.scheduledAt) > now).map(i => ({ slot_key: i.slot_key, format: i.format, hook: i.hook, hook_structure: i.hook_structure, variant: i.visual_variant || i.params?.variant }));
   return { generated_at: now.toISOString(), today, offer, learning: learningReport({ registry, records, now }), recent, needs, upcoming, blocked,
-    research: store.performance().research || null, // the Research agent's newest ideas: use the ones that fit, cite none as fact without evidence
+    research: readResearch(store), // the Research agent's newest ideas: use the ones that fit, cite none as fact without evidence
     notes_from_previous_days: (store.performance().notes || []).slice(-20) };
 }

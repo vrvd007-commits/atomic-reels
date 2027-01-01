@@ -1,6 +1,7 @@
 /**
  * Research agent output: a short, sourced brief of new content ideas that the Content agent reads.
- * Stored inside performance_memory.json (`research`) so it syncs through the hub like everything else.
+ * Stored in its own research.json on the hub, newest wins. It used to sit inside performance_memory.json, where a runner
+ * holding an older copy wrote it back over each new brief (a local copy beats the hub's when that file is merged).
  */
 export function saveResearch(store, brief, now = new Date()) {
   const problems = [];
@@ -17,9 +18,11 @@ export function saveResearch(store, brief, now = new Date()) {
     else clean.push({ subject: i.subject, topic: String(i.topic).slice(0, 120), angle: String(i.angle).slice(0, 300), evidence: String(i.evidence).slice(0, 300), source: i.source ? String(i.source).slice(0, 200) : undefined });
   }
   if (problems.length) return { ok: false, problems };
-  const p = store.performance();
-  p.research = { at: now.toISOString(), summary: String(brief.summary || '').slice(0, 400), ideas: clean.slice(0, 12) };
-  store.savePerformance(p);
+  store.writeJson('research.json', { at: now.toISOString(), summary: String(brief.summary || '').slice(0, 400), ideas: clean.slice(0, 12) });
   return { ok: true, saved: clean.length };
 }
-export const readResearch = store => store.performance().research || null;
+/** The newest brief. The old place is still read, so nothing is lost before the first save to research.json. */
+export function readResearch(store) {
+  return [store.readJson('research.json', null), store.performance().research].filter(Boolean)
+    .sort((a, b) => String(b.at).localeCompare(String(a.at)))[0] || null;
+}

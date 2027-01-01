@@ -43,7 +43,12 @@ export function mergeHeartbeat(local = {}, remote = {}) {
   return out;
 }
 
+export function mergeResearch(local = {}, remote = {}) {
+  return String(local.at || '') > String(remote.at || '') ? local : remote;
+}
+
 export const MERGES = {
+  'research.json': mergeResearch,
   'slots.json': mergeSlots, 'publish_log.json': mergeLog, 'content_ledger.json': mergeLedger,
   'performance_memory.json': mergePerf, 'format_registry.json': mergeRegistry, 'heartbeat.json': mergeHeartbeat
 };

@@ -39,11 +39,11 @@ test('doctor: a failed slot gives one diagnosis with a fix and a phone message; 
   assert.match(msg, /PROBLEM:.*WHY:.*FIX: 1\)/); assert.match(msg, /2026-12-21-S1/);
 });
 
-test('research: needs sourced ideas, keeps them in performance memory', () => {
+test('research: needs sourced ideas, keeps them in research.json', () => {
   const store = mk();
   assert.equal(saveResearch(store, { ideas: [{ topic: 'x' }] }).ok, false);
   const idea = (n) => ({ subject: 'methods', topic: `Topic number ${n}`, angle: 'A common mistake shown as a trap and its fix', evidence: 'Examiner report 2024 Q3' });
   const r = saveResearch(store, { summary: 'new ideas', ideas: [idea(1), idea(2), idea(3)] }, NOW);
   assert.equal(r.ok, true);
-  assert.equal(store.performance().research.ideas.length, 3);
+  assert.equal(store.readJson('research.json').ideas.length, 3);
 });
